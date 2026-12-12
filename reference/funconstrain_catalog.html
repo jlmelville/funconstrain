@@ -83,10 +83,13 @@ problem and these columns:</p><ul><li><p><code>number</code>, <code>name</code>,
 <li><p><code>n_default</code> is the default parameter dimension;</p></li>
 <li><p><code>m_configurable</code> reports whether <code>m</code> is a factory argument; and</p></li>
 <li><p><code>m_default</code> is the effective <code>m</code> at <code>n_default</code>.</p></li>
-</ul><p><code>funconstrain_problem()</code> returns a plain list with <code>fn</code>, <code>gr</code>, <code>he</code>, and
-<code>fg</code> callbacks; a concrete numeric <code>x0</code>; and <code>problem</code>, <code>configuration</code>,
-and <code>reference</code> metadata. The callbacks accept only vectors whose length
-equals <code>configuration$effective$n</code>.</p>
+</ul><p><code>funconstrain_problem()</code> returns a plain list with <code>fn</code>, <code>gr</code>, <code>he</code>, <code>fg</code>
+and <code>hvp</code> callbacks, a concrete numeric <code>x0</code> and metadata in <code>problem</code>,
+<code>configuration</code> and <code>reference</code>. Each parameter vector must have length
+<code>configuration$effective$n</code>. The Hessian-vector product <code>hvp(par, v)</code>
+also takes a numeric direction <code>v</code> of that length. It returns the
+product as a numeric vector. Variable-dimensional problems compute
+it without forming the Hessian.</p>
 <p><code>configuration</code> records normalized explicit requests under <code>requested</code>
 (omitted values remain <code>NULL</code>) and concrete integer values under
 <code>effective</code>.</p>
@@ -132,6 +135,10 @@ Testing unconstrained optimization software.
 <span class="r-in"><span><span class="va">variable_n</span> <span class="op">&lt;-</span> <span class="fu">funconstrain_problem</span><span class="op">(</span><span class="st">"chebyquad"</span>, n <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">variable_n</span><span class="op">$</span><span class="va">x0</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 10</span>
+<span class="r-in"><span><span class="va">direction</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">variable_n</span><span class="op">$</span><span class="va">x0</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">variable_n</span><span class="op">$</span><span class="fu">hvp</span><span class="op">(</span><span class="va">variable_n</span><span class="op">$</span><span class="va">x0</span>, <span class="va">direction</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] -22.244124  -1.339306  15.747580 -23.203332  -1.916781  25.523910</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] -17.363183 -14.202051  46.540509 -73.142236</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">configurable_m</span> <span class="op">&lt;-</span> <span class="fu">funconstrain_problem</span><span class="op">(</span><span class="st">"jenn_samp"</span>, m <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">configurable_m</span><span class="op">$</span><span class="va">configuration</span><span class="op">$</span><span class="va">effective</span></span></span>

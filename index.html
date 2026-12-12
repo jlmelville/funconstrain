@@ -117,7 +117,7 @@
 <div class="section level2">
 <h2 id="is-the-implementation-efficient">Is the implementation efficient?<a class="anchor" aria-label="anchor" href="#is-the-implementation-efficient"></a>
 </h2>
-<p>I aim to keep the mathematics easy to follow and translate into other languages. The implementations use vectorized arithmetic and explicit loops. When an optimizer needs both the objective and gradient at the same point, <code>fg()</code> can save work by sharing intermediate results. Hessians are dense matrices, so their storage grows quadratically with the number of parameters.</p>
+<p>I aim to keep the mathematics easy to follow and translate into other languages. The implementations use vectorized arithmetic and explicit loops. When an optimizer needs both the objective and gradient at the same point, <code>fg()</code> can save work by sharing intermediate results. Hessians are dense matrices, so their storage grows quadratically with the number of parameters. If you only need the Hessian times a vector, use <code>hvp(par, v)</code>. All 35 problems provide it. The variable-dimensional problems compute the product directly, while the small fixed-dimensional problems reuse <code>he(par)</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a>

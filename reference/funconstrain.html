@@ -107,6 +107,11 @@ the value of the objective function.</p></li>
 of length <code>n</code> and returns the gradient vector of the same length.</p></li>
 <li><p><code>he</code>: The Hessian function of the objective. This takes a numeric vector
 of length <code>n</code> and returns an <code>n</code> by <code>n</code> numeric matrix.</p></li>
+<li><p><code>hvp</code>: The Hessian-vector product. <code>hvp(par, v)</code> takes two numeric
+vectors of length <code>n</code> and returns the Hessian at <code>par</code> times <code>v</code> as a
+numeric vector of length <code>n</code>. Fixed-dimensional problems multiply the
+small Hessian by <code>v</code>. Variable-dimensional problems compute the
+product directly, without allocating the Hessian.</p></li>
 <li><p><code>fg</code>: A function which calculates both the objective function and the
 gradient in one call. This takes a numeric vector of length <code>n</code> and returns
 a list with two members: <code>fn</code>, the scalar objective function; and <code>gr</code>, the

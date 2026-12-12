@@ -112,7 +112,10 @@ languages. The implementations use vectorized arithmetic and explicit
 loops. When an optimizer needs both the objective and gradient at the
 same point, `fg()` can save work by sharing intermediate results.
 Hessians are dense matrices, so their storage grows quadratically with
-the number of parameters.
+the number of parameters. If you only need the Hessian times a vector,
+use `hvp(par, v)`. All 35 problems provide it. The variable-dimensional
+problems compute the product directly, while the small fixed-dimensional
+problems reuse `he(par)`.
 
 ## See also
 

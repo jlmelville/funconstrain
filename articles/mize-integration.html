@@ -95,7 +95,8 @@ with:</p>
 <span>  fn <span class="op">=</span> <span class="va">problem</span><span class="op">$</span><span class="va">fn</span>,</span>
 <span>  gr <span class="op">=</span> <span class="va">problem</span><span class="op">$</span><span class="va">gr</span>,</span>
 <span>  fg <span class="op">=</span> <span class="va">problem</span><span class="op">$</span><span class="va">fg</span>,</span>
-<span>  hs <span class="op">=</span> <span class="va">problem</span><span class="op">$</span><span class="va">he</span></span>
+<span>  hs <span class="op">=</span> <span class="va">problem</span><span class="op">$</span><span class="va">he</span>,</span>
+<span>  hvp <span class="op">=</span> <span class="va">problem</span><span class="op">$</span><span class="va">hvp</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">mize</span><span class="fu">::</span><span class="fu"><a href="https://jlmelville.github.io/mize/reference/mize.html" class="external-link">mize</a></span><span class="op">(</span></span>
@@ -140,6 +141,29 @@ supply an inverse-Hessian callback; BFGS updates its approximation
 internally rather than calling one.</p>
 </div>
 <div class="section level2">
+<h2 id="try-a-hessian-vector-product">Try a Hessian-vector product<a class="anchor" aria-label="anchor" href="#try-a-hessian-vector-product"></a>
+</h2>
+<p>Truncated Newton uses the Hessian times a direction. You can check
+the product against the full Hessian on a small problem.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/funconstrain_catalog.html">funconstrain_problem</a></span><span class="op">(</span><span class="st">"ex_rosen"</span>, n <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">x0</span><span class="op">)</span></span>
+<span><span class="va">product</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">hvp</span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">x0</span>, <span class="va">v</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">product</span>, <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="fu">he</span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">x0</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">v</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">product</span></span>
+<span><span class="co">#&gt; [1]  2290   880  5910  2240  9530  3600 13150  4960</span></span></code></pre></div>
+<p>On a large problem, skip the dense check. The variable-dimensional
+factories compute the product directly. With a version of mize that
+supports <code>fg$hvp</code>, the following fit uses that callback.
+Check <code>nhvp</code> to see how often. Older versions ignore the
+extra callback and use gradient differences.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tn</span> <span class="op">&lt;-</span> <span class="fu">mize</span><span class="fu">::</span><span class="fu"><a href="https://jlmelville.github.io/mize/reference/mize.html" class="external-link">mize</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">x0</span>, <span class="va">p</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"fn"</span>, <span class="st">"gr"</span>, <span class="st">"fg"</span>, <span class="st">"hvp"</span><span class="op">)</span><span class="op">]</span>, method <span class="op">=</span> <span class="st">"TN"</span><span class="op">)</span></span>
+<span><span class="va">tn</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">intersect</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ng"</span>, <span class="st">"nhvp"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">tn</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; $ng</span></span>
+<span><span class="co">#&gt; [1] 225</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="follow-the-optimization">Follow the optimization<a class="anchor" aria-label="anchor" href="#follow-the-optimization"></a>
 </h2>
 <p>With <code>store_progress = TRUE</code>, <code>mize</code> records
@@ -149,7 +173,7 @@ the solution. Progress storage does not request an otherwise-unneeded
 objective value for the starting row, so the article evaluates that
 value once for the plot. This display-only call is outside the objective
 count in <code>fit$nf</code>.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">objective_trace</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">$</span><span class="va">progress</span><span class="op">$</span><span class="va">f</span></span>
 <span><span class="va">objective_trace</span><span class="op">[[</span><span class="fl">1L</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">problem</span><span class="op">$</span><span class="fu">fn</span><span class="op">(</span><span class="va">problem</span><span class="op">$</span><span class="va">x0</span><span class="op">)</span></span>
 <span></span>
@@ -179,7 +203,7 @@ iteration.</p>
 across problems also calls for consistent stopping controls and result
 summaries. <code>funconstrain</code> therefore installs a small
 sourceable example harness:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">harness_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span></span>
 <span>  <span class="st">"examples"</span>,</span>
 <span>  <span class="st">"mize-harness.R"</span>,</span>
@@ -189,7 +213,7 @@ sourceable example harness:</p>
 <span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="va">harness_path</span><span class="op">)</span></span></code></pre></div>
 <p>Declare the problems and dimensions you want to run. Use
 <code>NA</code> to accept a default dimension:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">problem_set</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rosen"</span>, <span class="st">"ex_rosen"</span>, <span class="st">"jenn_samp"</span><span class="op">)</span>,</span>
 <span>  n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA_integer_</span>, <span class="fl">4L</span>, <span class="cn">NA_integer_</span><span class="op">)</span>,</span>
@@ -234,7 +258,7 @@ sourceable example harness:</p>
 <span><span class="co">#&gt; 3 jenn_samp 2 20 converged                    74                   74</span></span>
 <span><span class="co">#&gt;   final_objective gradient_inf_norm</span></span>
 <span><span class="co">#&gt; 1        5.59e-16          6.23e-07</span></span>
-<span><span class="co">#&gt; 2        9.65e-24          1.02e-11</span></span>
+<span><span class="co">#&gt; 2        9.64e-24          1.02e-11</span></span>
 <span><span class="co">#&gt; 3        1.45e+03          4.70e-07</span></span></code></pre></div>
 <p>All three runs use the same method and stopping rule. The same
 harness handles a fixed problem, a chosen parameter dimension, and a
@@ -242,11 +266,14 @@ chosen residual count. Objective values are problem-specific, so compare
 each run with its own start or applicable reference rather than
 comparing final objectives across rows.</p>
 <p>The table uses the stopping status and evaluation totals reported by
-<code>mize</code>. The harness also retains <code>nh</code> and
-<code>nhi</code> in <code>run$work$native</code>; both are zero for
-these BFGS runs. The final objective and gradient norm are checked
-afterward with the original problem callbacks, outside the optimizer’s
-counts, so every row receives the same final-quality calculation.</p>
+<code>mize</code>. The harness also retains <code>nh</code>,
+<code>nhi</code> and, when available, <code>nhvp</code> in
+<code>run$work$native</code>. These counts are zero for the BFGS runs.
+The harness records calls to the product directly in
+<code>run$work$physical[["hvp"]]</code>. The final objective and
+gradient norm are checked afterward with the original problem callbacks,
+outside the optimizer’s counts, so every row receives the same
+final-quality calculation.</p>
 </div>
 <div class="section level2">
 <h2 id="reproduce-a-run">Reproduce a run<a class="anchor" aria-label="anchor" href="#reproduce-a-run"></a>
@@ -256,7 +283,7 @@ dimensions, package versions and platform. Installs from GitHub also
 retain the <code>mize</code> source commit; release installs may not
 include commit metadata. A compact summary is often enough for a
 report:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rosen_run</span> <span class="op">&lt;-</span> <span class="va">suite</span><span class="op">$</span><span class="va">runs</span><span class="op">$</span><span class="va">rosen</span></span>
 <span><span class="va">mize_commit</span> <span class="op">&lt;-</span> <span class="va">rosen_run</span><span class="op">$</span><span class="va">provenance</span><span class="op">$</span><span class="va">mize_commit</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">mize_commit</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>

@@ -4,8 +4,10 @@
 }
 
 /* Leave room for the mobile sidebar margins even with a vertical scrollbar. */
-.template-article .row > aside {
-  max-width: calc(100% - 1rem);
+@media (max-width: 767.98px) {
+  .row > aside {
+    width: calc(100% - 1rem);
+  }
 }
 
 [data-bs-theme="dark"] .navbar .text-danger {

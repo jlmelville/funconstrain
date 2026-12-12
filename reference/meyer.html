@@ -57,6 +57,9 @@ the scalar objective value.</p></li>
 the gradient vector.</p></li>
 <li><p><code>he</code>: Hessian function. It takes a numeric parameter vector and returns the
 Hessian matrix of second derivatives.</p></li>
+<li><p><code>hvp</code>: Hessian-vector product. <code>hvp(par, v)</code> returns the Hessian at
+<code>par</code> times <code>v</code> as a numeric vector. Supply numeric vectors of the same
+length. Variable-dimensional problems compute the product directly.</p></li>
 <li><p><code>fg</code>: Combined objective and gradient function. It takes a numeric
 parameter vector and returns a list with members <code>fn</code> and <code>gr</code>.</p></li>
 <li><p><code>x0</code>: Suggested starting point. For fixed-dimension problems this is a

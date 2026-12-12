@@ -44,10 +44,13 @@ and these columns:
 
 - `m_default` is the effective `m` at `n_default`.
 
-`funconstrain_problem()` returns a plain list with `fn`, `gr`, `he`, and
-`fg` callbacks; a concrete numeric `x0`; and `problem`, `configuration`,
-and `reference` metadata. The callbacks accept only vectors whose length
-equals `configuration$effective$n`.
+`funconstrain_problem()` returns a plain list with `fn`, `gr`, `he`,
+`fg` and `hvp` callbacks, a concrete numeric `x0` and metadata in
+`problem`, `configuration` and `reference`. Each parameter vector must
+have length `configuration$effective$n`. The Hessian-vector product
+`hvp(par, v)` also takes a numeric direction `v` of that length. It
+returns the product as a numeric vector. Variable-dimensional problems
+compute it without forming the Hessian.
 
 `configuration` records normalized explicit requests under `requested`
 (omitted values remain `NULL`) and concrete integer values under
@@ -95,6 +98,10 @@ fixed$fn(fixed$x0)
 variable_n <- funconstrain_problem("chebyquad", n = 10)
 length(variable_n$x0)
 #> [1] 10
+direction <- seq_along(variable_n$x0)
+variable_n$hvp(variable_n$x0, direction)
+#>  [1] -22.244124  -1.339306  15.747580 -23.203332  -1.916781  25.523910
+#>  [7] -17.363183 -14.202051  46.540509 -73.142236
 
 configurable_m <- funconstrain_problem("jenn_samp", m = 20)
 configurable_m$configuration$effective

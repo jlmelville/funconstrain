@@ -67,6 +67,12 @@ The return value is a list containing the core problem contract:
 - `he`: The Hessian function of the objective. This takes a numeric
   vector of length `n` and returns an `n` by `n` numeric matrix.
 
+- `hvp`: The Hessian-vector product. `hvp(par, v)` takes two numeric
+  vectors of length `n` and returns the Hessian at `par` times `v` as a
+  numeric vector of length `n`. Fixed-dimensional problems multiply the
+  small Hessian by `v`. Variable-dimensional problems compute the
+  product directly, without allocating the Hessian.
+
 - `fg`: A function which calculates both the objective function and the
   gradient in one call. This takes a numeric vector of length `n` and
   returns a list with two members: `fn`, the scalar objective function;

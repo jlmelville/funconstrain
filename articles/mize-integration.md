@@ -28,7 +28,8 @@ fg <- list(
   fn = problem$fn,
   gr = problem$gr,
   fg = problem$fg,
-  hs = problem$he
+  hs = problem$he,
+  hvp = problem$hvp
 )
 
 fit <- mize::mize(
@@ -73,6 +74,35 @@ also be passed to Hessian-based methods. Consequently `fit$nh` is zero.
 `fit$nhi` is also zero because this adapter does not supply an
 inverse-Hessian callback; BFGS updates its approximation internally
 rather than calling one.
+
+## Try a Hessian-vector product
+
+Truncated Newton uses the Hessian times a direction. You can check the
+product against the full Hessian on a small problem.
+
+``` r
+
+p <- funconstrain_problem("ex_rosen", n = 8)
+v <- seq_along(p$x0)
+product <- p$hvp(p$x0, v)
+stopifnot(isTRUE(all.equal(product, as.vector(p$he(p$x0) %*% v))))
+product
+#> [1]  2290   880  5910  2240  9530  3600 13150  4960
+```
+
+On a large problem, skip the dense check. The variable-dimensional
+factories compute the product directly. With a version of mize that
+supports `fg$hvp`, the following fit uses that callback. Check `nhvp` to
+see how often. Older versions ignore the extra callback and use gradient
+differences.
+
+``` r
+
+tn <- mize::mize(p$x0, p[c("fn", "gr", "fg", "hvp")], method = "TN")
+tn[intersect(c("ng", "nhvp"), names(tn))]
+#> $ng
+#> [1] 225
+```
 
 ## Follow the optimization
 
@@ -177,7 +207,7 @@ suite_table
 #> 3 jenn_samp 2 20 converged                    74                   74
 #>   final_objective gradient_inf_norm
 #> 1        5.59e-16          6.23e-07
-#> 2        9.65e-24          1.02e-11
+#> 2        9.64e-24          1.02e-11
 #> 3        1.45e+03          4.70e-07
 ```
 
@@ -188,9 +218,11 @@ run with its own start or applicable reference rather than comparing
 final objectives across rows.
 
 The table uses the stopping status and evaluation totals reported by
-`mize`. The harness also retains `nh` and `nhi` in `run$work$native`;
-both are zero for these BFGS runs. The final objective and gradient norm
-are checked afterward with the original problem callbacks, outside the
+`mize`. The harness also retains `nh`, `nhi` and, when available, `nhvp`
+in `run$work$native`. These counts are zero for the BFGS runs. The
+harness records calls to the product directly in
+`run$work$physical[["hvp"]]`. The final objective and gradient norm are
+checked afterward with the original problem callbacks, outside the
 optimizer’s counts, so every row receives the same final-quality
 calculation.
 
