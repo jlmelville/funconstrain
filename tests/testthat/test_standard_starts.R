@@ -4,7 +4,9 @@
 # and regular grids are written as formulas to keep the vectors readable.
 test_that("standard starts and their objective values agree with Algorithm 566", {
   grid <- (1:35) / 36
-  start <- function(x, f) list(x = x, f = f)
+  start <- function(x, f, f_tol = 1e-12) {
+    list(x = x, f = f, f_tol = f_tol)
+  }
   cases <- list(
     rosen = start(c(-1.2, 1), 24.2),
     freud_roth = start(c(0.5, -2), 400.5),
@@ -34,7 +36,9 @@ test_that("standard starts and their objective values agree with Algorithm 566",
     penalty_1 = start(1:25, 30522862.6115),
     penalty_2 = start(rep(0.5, 25), 6440.173705011648),
     var_dim = start(1 - (1:30) / 30, 9866553758.867443),
-    trigon = start(rep(1 / 30, 30), 0.002638451935414307),
+    # Subtracting the cosine sum from 30 amplifies rounding differences
+    # between summation methods to about 4e-12 relative error in f.
+    trigon = start(rep(1 / 30, 30), 0.002638451935414307, f_tol = 1e-11),
     brown_al = start(rep(0.5, 30), 6968.249999998137),
     disc_bv = start(grid * (grid - 1), 2.608691069991344e-5),
     disc_ie = start(grid * (grid - 1), 0.2045277321300974),
@@ -53,7 +57,7 @@ test_that("standard starts and their objective values agree with Algorithm 566",
     expect_equal(
       problem$fn(problem$x0),
       expected$f,
-      tolerance = 1e-12,
+      tolerance = expected$f_tol,
       info = name
     )
   }
