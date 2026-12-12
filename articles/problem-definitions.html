@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">funconstrain</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.1</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -522,6 +522,10 @@ y_i=25+\{-50\log(t_i)\}^{2/3}.
 <p><span class="math display">
 r_i(x)=\exp\left\{-\frac{|x_2-y_i|^{x_3}}{x_1}\right\}-t_i.
 </span></p>
+<p>The scale <span class="math inline">x_1</span> must be nonzero. If
+<span class="math inline">x_2=y_i</span> and <span class="math inline">x_3&lt;0</span>, the exponential and its derivatives
+tend to zero for positive scale. For negative scale the exponential
+diverges and the callbacks reject this point.</p>
 <p><strong>Source note:</strong> The published equation has a
 typographical glyph where the subtraction in <span class="math inline">|x_2-y_i|</span> should appear; the corrected form
 above agrees with the authors’ Algorithm 566 source and the package.</p>
@@ -603,7 +607,7 @@ r_i(x)&amp;=a_i(x)^2+b_i(x)^2.
 </span></p>
 <p><strong>Objective note:</strong> This problem squares <span class="math inline">a_i^2+b_i^2</span> once more in the shared objective
 <span class="math inline">F(x)=\sum_i r_i(x)^2</span>.</p>
-<p><strong>Start:</strong> <span class="math inline">x^{(0)}=(25,5,-5,1)</span></p>
+<p><strong>Start:</strong> <span class="math inline">x^{(0)}=(25,5,-5,-1)</span></p>
 </div>
 <div class="section level2">
 <h2 id="problem-17-osborne-1">17. Osborne 1 Function<a class="anchor" aria-label="anchor" href="#problem-17-osborne-1"></a>

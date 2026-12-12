@@ -222,6 +222,10 @@ The residual is
 
 r_i(x)=\exp\left\\-\frac{\|x_2-y_i\|^{x_3}}{x_1}\right\\-t_i.
 
+The scale x_1 must be nonzero. If x_2=y_i and x_3\<0, the exponential
+and its derivatives tend to zero for positive scale. For negative scale
+the exponential diverges and the callbacks reject this point.
+
 **Source note:** The published equation has a typographical glyph where
 the subtraction in \|x_2-y_i\| should appear; the corrected form above
 agrees with the authors’ Algorithm 566 source and the package.
@@ -299,7 +303,7 @@ b_i(x)&=x_3+x_4\sin(t_i)-\cos(t_i),\\ r_i(x)&=a_i(x)^2+b_i(x)^2.
 **Objective note:** This problem squares a_i^2+b_i^2 once more in the
 shared objective F(x)=\sum_i r_i(x)^2.
 
-**Start:** x^{(0)}=(25,5,-5,1)
+**Start:** x^{(0)}=(25,5,-5,-1)
 
 ## 17. Osborne 1 Function
 

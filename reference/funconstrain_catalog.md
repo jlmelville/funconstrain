@@ -64,6 +64,10 @@ applicability rule. `source_configuration` is a partial rule: `n` and
 `m` are exact values, `_min` and `_max` suffixes are inclusive bounds,
 and an omitted component applies to every package-supported value.
 
+An applicable reference matches the chosen dimensions. Stored values can
+be rounded. Evaluate the gradient at the solver's own result when
+checking convergence.
+
 ## References
 
 Moré, J. J., Garbow, B. S., & Hillstrom, K. E. (1981). Testing

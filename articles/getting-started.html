@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">funconstrain</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.1</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -208,13 +208,20 @@ problem whose residual count can be chosen independently, supply
 <p>Extended Rosenbrock derives <code>m = 4</code> from the chosen
 <code>n = 4</code>. The Jennrich–Sampson problem keeps its fixed
 <code>n = 2</code> and uses the requested <code>m = 20</code>.</p>
+<p>For large configurations, check the starting objective and gradient
+before timing a solver. Even with a finite starting vector, the
+exponentials in Jennrich–Sampson can overflow as <code>m</code>
+grows.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">initial</span> <span class="op">&lt;-</span> <span class="va">sampled</span><span class="op">$</span><span class="fu">fg</span><span class="op">(</span><span class="va">sampled</span><span class="op">$</span><span class="va">x0</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">initial</span><span class="op">$</span><span class="va">fn</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">initial</span><span class="op">$</span><span class="va">gr</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="check-a-reference-before-using-it">Check a reference before using it<a class="anchor" aria-label="anchor" href="#check-a-reference-before-using-it"></a>
 </h2>
 <p>Before comparing a result with a stored minimum, check that the
 reference applies to the problem you resolved:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fmin_reference</span> <span class="op">&lt;-</span> <span class="va">problem</span><span class="op">$</span><span class="va">reference</span><span class="op">$</span><span class="va">fmin</span></span>
 <span><span class="va">objective_gap</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">fmin_reference</span><span class="op">$</span><span class="va">status</span>, <span class="st">"applicable"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">final_objective</span> <span class="op">-</span> <span class="va">fmin_reference</span><span class="op">$</span><span class="va">value</span></span>
@@ -230,7 +237,7 @@ reference applies to the problem you resolved:</p>
 <span><span class="co">#&gt; 1       applicable      9.59e-18</span></span></code></pre></div>
 <p>Minimum values and minimizer locations are checked separately.
 Extended Rosenbrock at <code>n = 4</code> shows why:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  reference <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Minimum value"</span>, <span class="st">"Minimizer location"</span><span class="op">)</span>,</span>
 <span>  status <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -250,6 +257,76 @@ stored minimizer belongs to the package’s <code>n = 8</code> example.
 Check the status of the particular reference you intend to use. The <a href="../reference/funconstrain_catalog.html"><code>funconstrain_problem()</code>
 reference</a> documents the complete status and diagnostic
 vocabulary.</p>
+</div>
+<div class="section level2">
+<h2 id="when-success-is-hard-to-interpret">When success is hard to interpret<a class="anchor" aria-label="anchor" href="#when-success-is-hard-to-interpret"></a>
+</h2>
+<div class="section level3">
+<h3 id="a-solver-can-find-a-local-minimum">A solver can find a local minimum<a class="anchor" aria-label="anchor" href="#a-solver-can-find-a-local-minimum"></a>
+</h3>
+<p>Try BFGS from the standard Freudenstein and Roth start. Compare the
+result with the known global value of zero.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/funconstrain_catalog.html">funconstrain_problem</a></span><span class="op">(</span><span class="st">"freud_roth"</span><span class="op">)</span></span>
+<span><span class="va">local_fit</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/optim.html" class="external-link">optim</a></span><span class="op">(</span><span class="va">fr</span><span class="op">$</span><span class="va">x0</span>, <span class="va">fr</span><span class="op">$</span><span class="va">fn</span>, <span class="va">fr</span><span class="op">$</span><span class="va">gr</span>, method <span class="op">=</span> <span class="st">"BFGS"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  code <span class="op">=</span> <span class="va">local_fit</span><span class="op">$</span><span class="va">convergence</span>,</span>
+<span>  objective <span class="op">=</span> <span class="va">fr</span><span class="op">$</span><span class="fu">fn</span><span class="op">(</span><span class="va">local_fit</span><span class="op">$</span><span class="va">par</span><span class="op">)</span>,</span>
+<span>  gradient_norm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">fr</span><span class="op">$</span><span class="fu">gr</span><span class="op">(</span><span class="va">local_fit</span><span class="op">$</span><span class="va">par</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  reference <span class="op">=</span> <span class="va">fr</span><span class="op">$</span><span class="va">reference</span><span class="op">$</span><span class="va">fmin</span><span class="op">$</span><span class="va">status</span>,</span>
+<span>  minimum <span class="op">=</span> <span class="va">fr</span><span class="op">$</span><span class="va">reference</span><span class="op">$</span><span class="va">fmin</span><span class="op">$</span><span class="va">value</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;   code objective gradient_norm  reference minimum</span></span>
+<span><span class="co">#&gt; 1    0  48.98425  0.0002286172 applicable       0</span></span></code></pre></div>
+<p>The local minimum near <code>(11.41, -0.897)</code> has an objective
+of about 48.98. Reaching it can give a successful convergence code. The
+global minimum is at <code>(5, 4)</code>.</p>
+</div>
+<div class="section level3">
+<h3 id="a-zero-gradient-can-occur-at-a-saddle-point">A zero gradient can occur at a saddle point<a class="anchor" aria-label="anchor" href="#a-zero-gradient-can-occur-at-a-saddle-point"></a>
+</h3>
+<p>In the three-variable Brown almost-linear problem, the gradient
+vanishes at <code>(0, 0, 4)</code>. A small step along
+<code>(1, 1, -3)</code> keeps the two linear residuals zero and reduces
+the squared product residual.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bal</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/funconstrain_catalog.html">funconstrain_problem</a></span><span class="op">(</span><span class="st">"brown_al"</span>, n <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">saddle</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">bal</span><span class="op">$</span><span class="fu">fg</span><span class="op">(</span><span class="va">saddle</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $fn</span></span>
+<span><span class="co">#&gt; [1] 1</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $gr</span></span>
+<span><span class="co">#&gt; [1] 0 0 0</span></span>
+<span><span class="va">bal</span><span class="op">$</span><span class="fu">fn</span><span class="op">(</span><span class="va">saddle</span> <span class="op">+</span> <span class="fl">0.1</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="op">-</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.927369</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="rounding-can-have-a-large-effect-on-the-gradient">Rounding can have a large effect on the gradient<a class="anchor" aria-label="anchor" href="#rounding-can-have-a-large-effect-on-the-gradient"></a>
+</h3>
+<p>An applicable reference matches the requested dimensions. Its
+precision depends on the problem. A rounded minimum value can even give
+a slightly negative objective gap. On Meyer, rounding the solution
+coordinates barely changes the objective but has a dramatic effect on
+the gradient.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_problem</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/funconstrain_catalog.html">funconstrain_problem</a></span><span class="op">(</span><span class="st">"meyer"</span><span class="op">)</span></span>
+<span><span class="va">solution</span> <span class="op">&lt;-</span> <span class="va">fit_problem</span><span class="op">$</span><span class="va">reference</span><span class="op">$</span><span class="va">xmin</span><span class="op">$</span><span class="va">value</span></span>
+<span><span class="va">quality</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">values</span> <span class="op">&lt;-</span> <span class="va">fit_problem</span><span class="op">$</span><span class="fu">fg</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>objective <span class="op">=</span> <span class="va">values</span><span class="op">$</span><span class="va">fn</span>, gradient_norm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">values</span><span class="op">$</span><span class="va">gr</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
+<span>  stored <span class="op">=</span> <span class="fu">quality</span><span class="op">(</span><span class="va">solution</span><span class="op">)</span>,</span>
+<span>  rounded <span class="op">=</span> <span class="fu">quality</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.0056096</span>, <span class="fl">6181.35</span>, <span class="fl">345.2237</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">comparison</span></span>
+<span><span class="co">#&gt;         objective gradient_norm</span></span>
+<span><span class="co">#&gt; stored   87.94586  8.072046e-04</span></span>
+<span><span class="co">#&gt; rounded  87.94593  5.718958e+04</span></span></code></pre></div>
+<p>Keep the full precision of the solver’s returned parameters when you
+evaluate its gradient. Round the numbers for display afterwards.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="next-steps">Next steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>

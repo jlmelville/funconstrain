@@ -58,10 +58,14 @@ parameters.
   functions `m = n`.
 
 - Minima: `f = 0` at `(a, a, a, ..., a ^ (1 - n))`, where `a` satisfies
-  `n * a ^ n - (n + 1) * a ^ (n - 1) + 1 = 0`; `f = 1` at
-  `c(0, 0, ..., n + 1)`. The returned `fmin` is the
-  dimension-independent zero value, while the returned `xmin` is the
+  `n * a ^ n - (n + 1) * a ^ (n - 1) + 1 = 0`. The returned `fmin` is
+  the dimension-independent zero value, while the returned `xmin` is the
   `n = 4` example.
+
+For `n >= 3`, the point `c(rep(0, n - 1), n + 1)` is stationary with
+objective value 1. It is a saddle point. Setting the first `n - 1`
+coordinates to a small positive `t` and the last to `n + 1 - n * t`
+keeps all linear residuals zero and decreases the objective.
 
 The number of parameters, `n`, in the objective function is not
 specified when invoking this function. It is implicitly set by the

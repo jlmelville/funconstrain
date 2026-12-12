@@ -64,7 +64,7 @@ parameters.
 - Dimensions: Number of parameters `n = 4`, number of summand functions
   `m >= n`.
 
-- Minima: `f = 85822.2` if `m = 20`. The returned `fmin` and `xmin`
+- Minima: `f = 85822.2...` if `m = 20`. The returned `fmin` and `xmin`
   describe the `m = 20` example; a different `m` has different reference
   values.
 

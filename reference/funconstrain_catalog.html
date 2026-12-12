@@ -11,7 +11,7 @@ an optional dimension request to a concrete, solver-neutral problem."></head><bo
 
     <a class="navbar-brand me-2" href="../index.html">funconstrain</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.1</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -100,6 +100,9 @@ configuration mismatch, no single stored minimizer, and an unencoded
 applicability rule. <code>source_configuration</code> is a partial rule: <code>n</code> and <code>m</code>
 are exact values, <code>_min</code> and <code>_max</code> suffixes are inclusive bounds, and an
 omitted component applies to every package-supported value.</p>
+<p>An applicable reference matches the chosen dimensions. Stored values can
+be rounded. Evaluate the gradient at the solver's own result when checking
+convergence.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

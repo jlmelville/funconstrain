@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">funconstrain</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.1</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -93,9 +93,14 @@ runs the selected test problems and methods. The source tree includes
 c("L-BFGS-B", "lbfgs", "lbfgsb3c", "lbfgs")
 FALSE</code></pre>
 <p>The lines specify the sink file name, test problem numbers,
-<code>optimx</code> methods, and whether experimental bounds constraints
-should be used. Duplicate problem numbers and method names are reduced
-to their first occurrence before running.</p>
+<code>optimx</code> methods, and whether experimental bounds should be
+used. Problems run once each in increasing numerical order. Methods
+retain their first occurrence.</p>
+<p>The report path is relative to the working directory unless you
+supply an absolute path. Choose a file other than the RFO input. An
+interrupted run leaves an existing report intact. For a new report, you
+can inspect the partial log. A completed report can include failures
+from individual solvers.</p>
 </div>
 <div class="section level2">
 <h2 id="optional-packages">Optional packages<a class="anchor" aria-label="anchor" href="#optional-packages"></a>

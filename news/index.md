@@ -1,5 +1,44 @@
 # Changelog
 
+## funconstrain 0.1.2
+
+### Benchmark corrections
+
+- The standard start for Brown and Dennis is now `c(25, 5, -5, -1)`, as
+  in Algorithm 566. Use the previous start `c(25, 5, -5, 1)` explicitly
+  to reproduce earlier comparisons.
+- Gradients from `gr()` and `fg()` now label named parameters correctly
+  for
+  [`powell_bs()`](https://jlmelville.github.io/funconstrain/reference/powell_bs.md),
+  [`brown_bs()`](https://jlmelville.github.io/funconstrain/reference/brown_bs.md),
+  [`beale()`](https://jlmelville.github.io/funconstrain/reference/beale.md),
+  [`helical()`](https://jlmelville.github.io/funconstrain/reference/helical.md),
+  [`powell_s()`](https://jlmelville.github.io/funconstrain/reference/powell_s.md)
+  and
+  [`brown_al()`](https://jlmelville.github.io/funconstrain/reference/brown_al.md).
+- Helical Valley gives consistent results for positive and negative zero
+  on the y-axis.
+- Gulf rejects zero scale. At zero distance with a negative exponent,
+  the callbacks use the smooth limit for positive scale and reject
+  negative scale.
+- Meyer, Jennrich–Sampson, Powell badly scaled and Brown and Dennis have
+  more precise stored solutions. The two rank-one linear examples now
+  use closed-form solutions.
+- The help for Brown almost-linear identifies the stationary point with
+  objective value 1 as a saddle. The Jennrich–Sampson examples clarify
+  that bounds are optional.
+
+### Solver integration and performance
+
+- [`fufnrun()`](https://jlmelville.github.io/funconstrain/reference/fufnrun.md)
+  protects its input file and preserves an existing report if the run
+  throws an error. Completed reports still include solver failures.
+- [`disc_ie()`](https://jlmelville.github.io/funconstrain/reference/disc_ie.md)
+  and
+  [`chebyquad()`](https://jlmelville.github.io/funconstrain/reference/chebyquad.md)
+  compute dense Hessians faster at their default dimensions. The
+  Chebyquad calculation now stores an `m` by `n` Jacobian.
+
 ## funconstrain 0.1.1
 
 ### Bug fixes and minor improvements

@@ -57,7 +57,8 @@ parameters.
 - Dimensions: Number of parameters `n = 2`, number of summand functions
   `m = 2`.
 
-- Minima: `f = 0` at `(1.098... e-5, 9.106...) `,
+- Minima: `f = 0` at approximately `(1.09816e-5, 9.10615)` and at the
+  point obtained by swapping the coordinates.
 
 ## References
 

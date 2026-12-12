@@ -111,6 +111,16 @@ Extended Rosenbrock derives `m = 4` from the chosen `n = 4`. The
 Jennrich–Sampson problem keeps its fixed `n = 2` and uses the requested
 `m = 20`.
 
+For large configurations, check the starting objective and gradient
+before timing a solver. Even with a finite starting vector, the
+exponentials in Jennrich–Sampson can overflow as `m` grows.
+
+``` r
+
+initial <- sampled$fg(sampled$x0)
+stopifnot(is.finite(initial$fn), all(is.finite(initial$gr)))
+```
+
 ## Check a reference before using it
 
 Before comparing a result with a stored minimum, check that the
@@ -159,6 +169,80 @@ belongs to the package’s `n = 8` example. Check the status of the
 particular reference you intend to use. The [`funconstrain_problem()`
 reference](https://jlmelville.github.io/funconstrain/reference/funconstrain_catalog.md)
 documents the complete status and diagnostic vocabulary.
+
+## When success is hard to interpret
+
+### A solver can find a local minimum
+
+Try BFGS from the standard Freudenstein and Roth start. Compare the
+result with the known global value of zero.
+
+``` r
+
+fr <- funconstrain_problem("freud_roth")
+local_fit <- stats::optim(fr$x0, fr$fn, fr$gr, method = "BFGS")
+data.frame(
+  code = local_fit$convergence,
+  objective = fr$fn(local_fit$par),
+  gradient_norm = max(abs(fr$gr(local_fit$par))),
+  reference = fr$reference$fmin$status,
+  minimum = fr$reference$fmin$value
+)
+#>   code objective gradient_norm  reference minimum
+#> 1    0  48.98425  0.0002286172 applicable       0
+```
+
+The local minimum near `(11.41, -0.897)` has an objective of about
+48.98. Reaching it can give a successful convergence code. The global
+minimum is at `(5, 4)`.
+
+### A zero gradient can occur at a saddle point
+
+In the three-variable Brown almost-linear problem, the gradient vanishes
+at `(0, 0, 4)`. A small step along `(1, 1, -3)` keeps the two linear
+residuals zero and reduces the squared product residual.
+
+``` r
+
+bal <- funconstrain_problem("brown_al", n = 3)
+saddle <- c(0, 0, 4)
+bal$fg(saddle)
+#> $fn
+#> [1] 1
+#> 
+#> $gr
+#> [1] 0 0 0
+bal$fn(saddle + 0.1 * c(1, 1, -3))
+#> [1] 0.927369
+```
+
+### Rounding can have a large effect on the gradient
+
+An applicable reference matches the requested dimensions. Its precision
+depends on the problem. A rounded minimum value can even give a slightly
+negative objective gap. On Meyer, rounding the solution coordinates
+barely changes the objective but has a dramatic effect on the gradient.
+
+``` r
+
+fit_problem <- funconstrain_problem("meyer")
+solution <- fit_problem$reference$xmin$value
+quality <- function(x) {
+  values <- fit_problem$fg(x)
+  c(objective = values$fn, gradient_norm = max(abs(values$gr)))
+}
+comparison <- rbind(
+  stored = quality(solution),
+  rounded = quality(c(0.0056096, 6181.35, 345.2237))
+)
+comparison
+#>         objective gradient_norm
+#> stored   87.94586  8.072046e-04
+#> rounded  87.94593  5.718958e+04
+```
+
+Keep the full precision of the solver’s returned parameters when you
+evaluate its gradient. Round the numbers for display afterwards.
 
 ## Next steps
 

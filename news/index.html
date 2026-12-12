@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">funconstrain</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.1</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,25 @@
       <small>Source: <a href="https://github.com/jlmelville/funconstrain/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.1.2" id="funconstrain-012">funconstrain 0.1.2<a class="anchor" aria-label="anchor" href="#funconstrain-012"></a></h2>
+<div class="section level3">
+<h3 id="benchmark-corrections-0-1-2">Benchmark corrections<a class="anchor" aria-label="anchor" href="#benchmark-corrections-0-1-2"></a></h3>
+<ul><li>The standard start for Brown and Dennis is now <code>c(25, 5, -5, -1)</code>, as in Algorithm 566. Use the previous start <code>c(25, 5, -5, 1)</code> explicitly to reproduce earlier comparisons.</li>
+<li>Gradients from <code>gr()</code> and <code>fg()</code> now label named parameters correctly for <code><a href="../reference/powell_bs.html">powell_bs()</a></code>, <code><a href="../reference/brown_bs.html">brown_bs()</a></code>, <code><a href="../reference/beale.html">beale()</a></code>, <code><a href="../reference/helical.html">helical()</a></code>, <code><a href="../reference/powell_s.html">powell_s()</a></code> and <code><a href="../reference/brown_al.html">brown_al()</a></code>.</li>
+<li>Helical Valley gives consistent results for positive and negative zero on the y-axis.</li>
+<li>Gulf rejects zero scale. At zero distance with a negative exponent, the callbacks use the smooth limit for positive scale and reject negative scale.</li>
+<li>Meyer, Jennrich–Sampson, Powell badly scaled and Brown and Dennis have more precise stored solutions. The two rank-one linear examples now use closed-form solutions.</li>
+<li>The help for Brown almost-linear identifies the stationary point with objective value 1 as a saddle. The Jennrich–Sampson examples clarify that bounds are optional.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="solver-integration-and-performance-0-1-2">Solver integration and performance<a class="anchor" aria-label="anchor" href="#solver-integration-and-performance-0-1-2"></a></h3>
+<ul><li>
+<code><a href="../reference/fufnrun.html">fufnrun()</a></code> protects its input file and preserves an existing report if the run throws an error. Completed reports still include solver failures.</li>
+<li>
+<code><a href="../reference/disc_ie.html">disc_ie()</a></code> and <code><a href="../reference/chebyquad.html">chebyquad()</a></code> compute dense Hessians faster at their default dimensions. The Chebyquad calculation now stores an <code>m</code> by <code>n</code> Jacobian.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.1" id="funconstrain-011">funconstrain 0.1.1<a class="anchor" aria-label="anchor" href="#funconstrain-011"></a></h2>
 <div class="section level3">

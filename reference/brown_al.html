@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">funconstrain</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.1</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,11 +80,15 @@ problems, and numeric for <code><a href="linfun_fr.html">linfun_fr()</a></code>,
 parameters.</p><ul><li><p>Dimensions: Number of parameters <code>n</code> variable, number of summand
 functions <code>m = n</code>.</p></li>
 <li><p>Minima: <code>f = 0</code> at <code>(a, a, a, ..., a ^ (1 - n))</code>, where
-<code>a</code> satisfies <code>n * a ^ n - (n + 1) * a ^ (n - 1) + 1 = 0</code>;
-<code>f = 1</code> at <code>c(0, 0, ..., n + 1)</code>. The returned <code>fmin</code> is the
+<code>a</code> satisfies <code>n * a ^ n - (n + 1) * a ^ (n - 1) + 1 = 0</code>.
+The returned <code>fmin</code> is the
 dimension-independent zero value, while the returned <code>xmin</code> is the
 <code>n = 4</code> example.</p></li>
-</ul><p>The number of parameters, <code>n</code>, in the objective function is not
+</ul><p>For <code>n &gt;= 3</code>, the point <code>c(rep(0, n - 1), n + 1)</code> is stationary with
+objective value 1. It is a saddle point. Setting the first <code>n - 1</code>
+coordinates to a small positive <code>t</code> and the last to <code>n + 1 - n * t</code>
+keeps all linear residuals zero and decreases the objective.</p>
+<p>The number of parameters, <code>n</code>, in the objective function is not
 specified when invoking this function. It is implicitly set by the length of
 the parameter vector passed to the objective and gradient functions that this
 function creates. See the 'Examples' section.</p>

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">funconstrain</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.1</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,7 +56,7 @@
 <dl><dt id="arg-m">m<a class="anchor" aria-label="anchor" href="#arg-m"></a></dt>
 <dd><p>Number of summand functions in the objective function. Should be
 between 3 and 100, according to the MGH paper. Default value is 99, which
-Jamil and Xang (2013) list as the only valid value.</p></dd>
+Jamil and Yang (2013) list as the only valid value.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -91,10 +91,15 @@ parameters.</p><ul><li><p>Dimensions: Number of parameters <code>n = 3</code>, n
 functions <code>3 &lt;= m &lt;= 100</code>.</p></li>
 <li><p>Minima: <code>f = 0</code> at <code>(50, 25, 1.5)</code> for every valid <code>m</code>. The returned
 <code>fmin</code> and <code>xmin</code> are applicable to all valid <code>m</code>.</p></li>
-</ul><p>Note that the equation as published by Moré, Garbow and Hillstrom (1981)
+</ul><p>The scale <code>x1</code> must be nonzero. At an observation with <code>x2 = y_i</code> and
+a negative exponent <code>x3</code>, the exponential and its derivatives have limit
+zero for positive scale. For negative scale the exponential diverges and
+the callbacks raise an error. For nonnegative exponents a finite objective
+can still have an undefined gradient or Hessian.</p>
+<p>Note that the equation as published by Moré, Garbow and Hillstrom (1981)
 contains an error, where the symbol 'mi' should be interpreted as a minus
-sign. The corrected version can be found in Jamil and Xang (2013), and no
-doubt several other publications. The Jamil and Xang equation unfortunately
+sign. The corrected version can be found in Jamil and Yang (2013), and no
+doubt several other publications. The Jamil and Yang equation unfortunately
 contains its own minor errors, but you can piece together the correct
 equation from these two sources without too much trouble.</p>
     </div>

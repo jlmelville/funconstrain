@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">funconstrain</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.1</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,14 +88,15 @@ problems, and numeric for <code><a href="linfun_fr.html">linfun_fr()</a></code>,
     <p>The objective function is the sum of <code>m</code> functions, each of <code>n</code>
 parameters.</p><ul><li><p>Dimensions: Number of parameters <code>n = 2</code>, number of summand
 functions <code>m &gt;= n</code>.</p></li>
-<li><p>Minima: <code>f = 124.362...</code> at <code>(x1 = x2 = 0.2578)</code> for
+<li><p>Minima: <code>f = 124.362...</code> at approximately <code>x1 = x2 = 0.2578</code> for
 <code>m = 10</code>. The returned <code>fmin</code> and <code>xmin</code> describe this <code>m = 10</code>
 example; a different <code>m</code> has different reference values.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
-    <p>This test problem isn't really unconstrained. <code>x1</code> must take
-a value between <code>(-1, 1)</code>. Included for the sake of completeness.</p>
+    <p>Both parameters are unrestricted. Large positive trial values can
+cause exponential overflow. Optional bounds can help a solver avoid
+overflow, but change the optimization problem.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -113,12 +114,9 @@ Application of stepwise regression to non-linear estimation.
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Use m = 10 summand functions</span></span></span>
 <span class="r-in"><span><span class="va">fun</span> <span class="op">&lt;-</span> <span class="fu">jenn_samp</span><span class="op">(</span>m <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># Optimize using the standard starting point</span></span></span>
-<span class="r-in"><span><span class="co"># Set 'lower' and 'upper' parameter to constrain par[1]. Only works with</span></span></span>
-<span class="r-in"><span><span class="co"># L-BFGS-B.</span></span></span>
 <span class="r-in"><span><span class="va">x0</span> <span class="op">&lt;-</span> <span class="va">fun</span><span class="op">$</span><span class="va">x0</span></span></span>
-<span class="r-in"><span><span class="va">res_x0</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/optim.html" class="external-link">optim</a></span><span class="op">(</span>par <span class="op">=</span> <span class="va">x0</span>, fn <span class="op">=</span> <span class="va">fun</span><span class="op">$</span><span class="va">fn</span>, gr <span class="op">=</span> <span class="va">fun</span><span class="op">$</span><span class="va">gr</span>, method <span class="op">=</span></span></span>
-<span class="r-in"><span><span class="st">"L-BFGS-B"</span>, lower <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, upper <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co"># Use your own starting point</span></span></span>
+<span class="r-in"><span><span class="va">res_x0</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/optim.html" class="external-link">optim</a></span><span class="op">(</span><span class="va">x0</span>, <span class="va">fun</span><span class="op">$</span><span class="va">fn</span>, <span class="va">fun</span><span class="op">$</span><span class="va">gr</span>, method <span class="op">=</span> <span class="st">"BFGS"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># A bounded variant with both parameters restricted to [-1, 1]</span></span></span>
 <span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/optim.html" class="external-link">optim</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.2</span><span class="op">)</span>, <span class="va">fun</span><span class="op">$</span><span class="va">fn</span>, <span class="va">fun</span><span class="op">$</span><span class="va">gr</span>, method <span class="op">=</span> <span class="st">"L-BFGS-B"</span>,</span></span>
 <span class="r-in"><span>lower <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, upper <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>

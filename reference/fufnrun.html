@@ -9,7 +9,7 @@ functions in this package and report the results."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">funconstrain</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.1</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,10 +57,20 @@ functions in this package and report the results.</p>
 
 
 <dl><dt id="arg-filename">filename<a class="anchor" aria-label="anchor" href="#arg-filename"></a></dt>
-<dd><p>path to an RFO file contain information on the functions and
-methods from optimx to use.</p></dd>
+<dd><p>Path to the RFO specification file.</p></dd>
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The four lines specify the report path, problem numbers, quoted method
+names, and a bounds flag (<code>TRUE</code> or <code>FALSE</code>). Problems run in increasing
+order. Methods retain their first occurrence. Relative paths are resolved
+from the working directory.</p>
+<p>The report must differ from the input file. An existing report is replaced
+only after the run completes, including when a solver returns a failure
+code. If an error interrupts a run with a new report, the partial log
+remains available.</p>
+    </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
