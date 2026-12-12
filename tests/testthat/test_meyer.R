@@ -1,6 +1,4 @@
 testfun <- meyer()
-min_x <- c(5.60963766837e-03, 6.18134616768e+03, 3.45223628592e+02)
-min_fx <- 87.9458 # can only reach 87.94586
 test_that("Gradient matches finite differences at the ill-scaled start", {
   expect_gfd(testfun, testfun$x0)
 })
@@ -23,14 +21,10 @@ test_that("Hessian singular branch raises an error", {
     regexp = "^Hessian is undefined at this parameter value$"
   )
 })
-test_that("Gradient is near stationary at stated minima", {
-  gr0 <- testfun$gr(min_x)
-  # The first component is scale-sensitive at this rounded, ill-conditioned
-  # point; the current value is about -65.
-  expect_lt(abs(gr0[1]), 100)
-  expect_equal(gr0[2], 0, tolerance = 1e-3) # 8.8e-4
-  expect_equal(gr0[3], 0, tolerance = 1e-1) # 0.013
-})
-test_that("Function value is correct at stated minima", {
-  expect_equal(testfun$fn(min_x), min_fx, tolerance = 1e-5)
+test_that("the stored Meyer solution retains enough digits for its scale", {
+  # Cancellation in the first component amplifies rounding of the parameters.
+  gradient <- testfun$gr(testfun$xmin)
+  expect_true(all(abs(gradient) < c(0.05, 1e-6, 1e-5)))
+  expect_equal(testfun$fmin, 87.94585517085, tolerance = 1e-11)
+  expect_equal(testfun$fn(testfun$xmin), testfun$fmin, tolerance = 1e-10)
 })

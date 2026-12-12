@@ -61,9 +61,12 @@ beale <- function() {
       f2 <- 2.25 - x * (1 - yy)
       f3 <- 2.625 - x * (1 - yyy)
 
-      c(
-        2 * (y - 1) * f1 + 2 * (yy - 1) * f2 + 2 * (yyy - 1) * f3,
-        2 * x * f1 + 4 * x * y * f2 + 6 * x * yy * f3
+      stats::setNames(
+        c(
+          2 * (y - 1) * f1 + 2 * (yy - 1) * f2 + 2 * (yyy - 1) * f3,
+          2 * x * f1 + 4 * x * y * f2 + 6 * x * yy * f3
+        ),
+        names(par)
       )
     },
     he = function(par) {
@@ -101,9 +104,12 @@ beale <- function() {
 
       list(
         fn = f1 * f1 + f2 * f2 + f3 * f3,
-        gr = c(
-          2 * (y - 1) * f1 + 2 * (yy - 1) * f2 + 2 * (yyy - 1) * f3,
-          2 * x * f1 + 4 * x * y * f2 + 6 * x * yy * f3
+        gr = stats::setNames(
+          c(
+            2 * (y - 1) * f1 + 2 * (yy - 1) * f2 + 2 * (yyy - 1) * f3,
+            2 * x * f1 + 4 * x * y * f2 + 6 * x * yy * f3
+          ),
+          names(par)
         )
       )
     },

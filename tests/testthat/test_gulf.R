@@ -1,4 +1,25 @@
 testfun <- gulf()
+test_that("a negative power has a smooth zero-distance limit at positive scale", {
+  for (m in c(50, 100)) {
+    t <- m / 100
+    x <- c(50, 25 + (-50 * log(t))^(2 / 3), -1)
+    shorter <- gulf(m - 1)
+    full <- gulf(m)
+    expect_equal(full$fn(x) - shorter$fn(x), t^2)
+    expect_equal(full$gr(x), shorter$gr(x))
+    expect_equal(full$fg(x), list(fn = full$fn(x), gr = shorter$gr(x)))
+    expect_equal(full$he(x), shorter$he(x))
+  }
+})
+
+test_that("Gulf rejects zero scale and divergent zero-distance terms", {
+  full <- gulf(100)
+  for (callback in c("fn", "gr", "fg", "he")) {
+    expect_error(full[[callback]](c(0, 2.5, 0.15)), "scale")
+    expect_error(full[[callback]](c(-50, 25, -1)), "zero distance")
+  }
+})
+
 test_that("Gulf endpoint limits include zero and nonzero curvature", {
   for (p in c(1, 1.5, 2)) {
     x <- c(50, 25, p)

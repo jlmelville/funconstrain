@@ -1,6 +1,4 @@
 testfun <- brown_den()
-min_x <- c(-11.5944399, 13.2036301, -0.4034394, 0.2367788)
-min_fx <- 85822.2
 
 test_that("Off-start derivatives match finite differences", {
   par <- c(1, 0.5, 0.2, -0.3)
@@ -11,9 +9,9 @@ test_that("Off-start derivatives match finite differences", {
   expect_equal(fg$gr, testfun$gr(par))
 })
 test_that("Gradient is zero at stated minima", {
-  gr0 <- testfun$gr(min_x)
-  expect_equal(gr0, rep(0, 4), tolerance = 1e-2)
+  expect_lt(max(abs(testfun$gr(testfun$xmin))), 1e-7)
 })
 test_that("Function value is correct at stated minima", {
-  expect_equal(testfun$fn(min_x), min_fx, tolerance = 1.e-2)
+  expect_equal(testfun$fn(testfun$xmin), 85822.201626356, tolerance = 1e-12)
+  expect_equal(testfun$fmin, testfun$fn(testfun$xmin), tolerance = 1e-12)
 })

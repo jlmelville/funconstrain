@@ -48,25 +48,23 @@ parameters.
 \itemize{
 \item Dimensions: Number of parameters \code{n = 2}, number of summand
 functions \code{m >= n}.
-\item Minima: \verb{f = 124.362...} at \code{(x1 = x2 = 0.2578)} for
+\item Minima: \verb{f = 124.362...} at approximately \code{x1 = x2 = 0.2578} for
 \code{m = 10}. The returned \code{fmin} and \code{xmin} describe this \code{m = 10}
 example; a different \code{m} has different reference values.
 }
 }
 \note{
-This test problem isn't really unconstrained. \code{x1} must take
-a value between \verb{(-1, 1)}. Included for the sake of completeness.
+Both parameters are unrestricted. Large positive trial values can
+cause exponential overflow. Optional bounds can help a solver avoid
+overflow, but change the optimization problem.
 }
 \examples{
 # Use m = 10 summand functions
 fun <- jenn_samp(m = 10)
 # Optimize using the standard starting point
-# Set 'lower' and 'upper' parameter to constrain par[1]. Only works with
-# L-BFGS-B.
 x0 <- fun$x0
-res_x0 <- stats::optim(par = x0, fn = fun$fn, gr = fun$gr, method =
-"L-BFGS-B", lower = -1, upper = 1)
-# Use your own starting point
+res_x0 <- stats::optim(x0, fun$fn, fun$gr, method = "BFGS")
+# A bounded variant with both parameters restricted to [-1, 1]
 res <- stats::optim(c(0.1, 0.2), fun$fn, fun$gr, method = "L-BFGS-B",
 lower = -1, upper = 1)
 

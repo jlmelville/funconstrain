@@ -12,10 +12,10 @@
 #'   `(0.0056, 6181.4, 345.2)`, with `f = 88`.
 #'
 #' @note
-#' The gradient is large even at the optimal value, and enormous if using the
-#' level of precision given by Meyer and Roth (smallest gradient component is at
-#' least 1e4). It is not recommended to rely on the typical gradient norm
-#' termination conditions if using this test function.
+#' The gradient vanishes at the exact solution. Rounding the coordinates can
+#' make the first gradient component very large while barely changing the
+#' objective. The stored solution uses additional digits. Check the gradient
+#' at the point returned by your solver and allow for the parameter scales.
 #'
 #' The Hessian is undefined when a denominator in its formula is exactly zero,
 #' so `he()` raises an error at that parameter value.
@@ -158,7 +158,7 @@ meyer <- function() {
       )
     },
     x0 = c(0.02, 4000, 250),
-    fmin = 87.9458,
-    xmin = c(0.0056096, 6181.35, 345.2237) # Approximate.
+    fmin = 87.94585517085112,
+    xmin = c(0.005609636471028053, 6181.346346286372, 345.2236346241365)
   )
 }

@@ -10,16 +10,22 @@
 #' - Minima: `f = 0` at `(50, 25, 1.5)` for every valid `m`. The returned
 #'   `fmin` and `xmin` are applicable to all valid `m`.
 #'
+#' The scale `x1` must be nonzero. At an observation with `x2 = y_i` and
+#' a negative exponent `x3`, the exponential and its derivatives have limit
+#' zero for positive scale. For negative scale the exponential diverges and
+#' the callbacks raise an error. For nonnegative exponents a finite objective
+#' can still have an undefined gradient or Hessian.
+#'
 #' Note that the equation as published by Moré, Garbow and Hillstrom (1981)
 #' contains an error, where the symbol 'mi' should be interpreted as a minus
-#' sign. The corrected version can be found in Jamil and Xang (2013), and no
-#' doubt several other publications. The Jamil and Xang equation unfortunately
+#' sign. The corrected version can be found in Jamil and Yang (2013), and no
+#' doubt several other publications. The Jamil and Yang equation unfortunately
 #' contains its own minor errors, but you can piece together the correct
 #' equation from these two sources without too much trouble.
 #'
 #' @param m Number of summand functions in the objective function. Should be
 #'   between 3 and 100, according to the MGH paper. Default value is 99, which
-#'   Jamil and Xang (2013) list as the only valid value.
+#'   Jamil and Yang (2013) list as the only valid value.
 #' @template factory-return
 #' @references
 #' Moré, J. J., Garbow, B. S., & Hillstrom, K. E. (1981).
@@ -57,67 +63,72 @@ gulf <- function(m = 99) {
     label = "m"
   )
 
-  p66 <- 2 / 3
+  ti <- seq_len(m) * 0.01
+  y <- 25 + (-50 * log(ti))^(2 / 3)
+
+  check_domain <- function(x) {
+    validate_dimension(length(x), "Gulf", min = 3L, max = 3L)
+    if (x[1] == 0) {
+      stop("Gulf: scale must be nonzero", call. = FALSE)
+    }
+    if (x[1] < 0 && x[3] < 0 && any(x[2] == y)) {
+      stop("Gulf: exponential diverges at zero distance", call. = FALSE)
+    }
+  }
+
+  fg <- function(par) {
+    par <- promote_integer(par)
+    check_domain(par)
+    x1 <- par[1]
+    x3 <- par[3]
+    distance <- par[2] - y
+    power <- abs(distance)^x3
+    fi <- expm1(-power / x1) + (1 - ti)
+
+    # For nonnegative powers the squared residual starts with |d|^(2*x3)
+    # at ti = 1, but with a constant plus |d|^x3 for interior observations.
+    zero <- distance == 0
+    if (x3 >= 0 && any(x3 <= ifelse(ti[zero] == 1, 0.5, 1))) {
+      stop(
+        "Gulf: gradient is undefined at zero distance for this exponent",
+        call. = FALSE
+      )
+    }
+
+    # All admissible zero-distance terms have zero gradient. Exclude them
+    # before multiplying the vanishing exponential by an infinite power.
+    d <- distance[!zero]
+    p <- power[!zero]
+    weight <- 2 * exp(-p / x1) * fi[!zero] * p
+    dx <- sum(weight / (x1 * x1))
+    dy <- -sum(weight * x3 / (x1 * d))
+    dz <- -sum(weight * log(abs(d)) / x1)
+    list(fn = sum(fi * fi), gr = c(dx, dy, dz))
+  }
 
   list(
     fn = function(par) {
       par <- promote_integer(par)
-      validate_dimension(length(par), "Gulf", min = 3L, max = 3L)
-      x1 <- par[1]
-      x2 <- par[2]
-      x3 <- par[3]
-
-      ti <- 1:m * 0.01
-      y <- 25 + (-50 * log(ti))^p66
-      fi <- expm1(-(abs(x2 - y)^x3) / x1) + (1 - ti)
+      check_domain(par)
+      fi <- expm1(-(abs(par[2] - y)^par[3]) / par[1]) + (1 - ti)
       sum(fi * fi)
     },
-    gr = function(par) {
-      par <- promote_integer(par)
-      validate_dimension(length(par), "Gulf", min = 3L, max = 3L)
-      x1 <- par[1]
-      x2 <- par[2]
-      x3 <- par[3]
-
-      ti <- 1:m * 0.01
-      y <- 25 + (-50 * log(ti))^p66
-
-      x2y <- x2 - y
-      ax2y <- abs(x2y)
-      x2yz <- ax2y^x3
-      e <- exp(-x2yz / x1)
-      fi <- expm1(-x2yz / x1) + (1 - ti)
-      efxyz2 <- 2 * e * fi * x2yz
-
-      # At zero distance the squared residual starts with |d|^(2*x3)
-      # for ti = 1, but with a constant plus |d|^x3 for interior observations.
-      zero <- which(x2y == 0)
-      if (any(x3 <= ifelse(ti[zero] == 1, 0.5, 1))) {
-        stop(
-          "Gulf: gradient is undefined at zero distance for this exponent",
-          call. = FALSE
-        )
-      }
-      nonzero <- x2y != 0
-      dx <- sum(efxyz2 / (x1 * x1))
-      dy <- -sum(efxyz2[nonzero] * x3 / (x1 * x2y[nonzero]))
-      dz <- -sum(efxyz2[nonzero] * log(ax2y[nonzero]) / x1)
-
-      c(dx, dy, dz)
-    },
+    gr = function(par) fg(par)$gr,
     he = function(par) {
       par <- promote_integer(par)
-      validate_dimension(length(par), "Gulf", min = 3L, max = 3L)
+      check_domain(par)
       x1 <- par[1]
       x2 <- par[2]
       x3 <- par[3]
       h <- matrix(0.0, ncol = 3, nrow = 3)
       zero_h22 <- 0
-      d1 <- p66
       for (i in 1:m) {
-        arg <- 0.01 * i
-        r <- (-50.0 * log(arg))^d1 + 25.0 - x2
+        arg <- ti[i]
+        r <- y[i] - x2
         if (isTRUE(r == 0)) {
+          if (x3 < 0) {
+            next
+          }
           # All other entries vanish. The endpoint has leading term
           # |r|^(2*x3)/x1^2; an interior residual has -(2/x1)*(1-arg)*|r|^x3.
           threshold <- if (arg == 1) 1 else 2
@@ -158,43 +169,7 @@ gulf <- function(m = 99) {
       h[3, 2] <- h[2, 3]
       h
     },
-    fg = function(par) {
-      par <- promote_integer(par)
-      validate_dimension(length(par), "Gulf", min = 3L, max = 3L)
-      x1 <- par[1]
-      x2 <- par[2]
-      x3 <- par[3]
-
-      ti <- 1:m * 0.01
-      y <- 25 + (-50 * log(ti))^p66
-
-      x2y <- x2 - y
-      ax2y <- abs(x2y)
-      x2yz <- ax2y^x3
-      e <- exp(-x2yz / x1)
-      fi <- expm1(-x2yz / x1) + (1 - ti)
-      efxyz2 <- 2 * e * fi * x2yz
-
-      zero <- which(x2y == 0)
-      if (any(x3 <= ifelse(ti[zero] == 1, 0.5, 1))) {
-        stop(
-          "Gulf: gradient is undefined at zero distance for this exponent",
-          call. = FALSE
-        )
-      }
-      nonzero <- x2y != 0
-      dx <- sum(efxyz2 / (x1 * x1))
-      dy <- -sum(efxyz2[nonzero] * x3 / (x1 * x2y[nonzero]))
-      dz <- -sum(efxyz2[nonzero] * log(ax2y[nonzero]) / x1)
-
-      fsum <- sum(fi * fi)
-      grad <- c(dx, dy, dz)
-
-      list(
-        fn = fsum,
-        gr = grad
-      )
-    },
+    fg = fg,
     x0 = c(5, 2.5, 0.15),
     fmin = 0,
     xmin = c(50, 25, 1.5)

@@ -114,7 +114,6 @@ penalty_2 <- function() {
     },
     he = function(x) {
       x <- promote_integer(x)
-      # ?? failing? Why?
       n <- validate_dimension(length(x), "Penalty Function II")
       h <- matrix(0.0, nrow = n, ncol = n)
       t1 <- -1.0
@@ -134,7 +133,6 @@ penalty_2 <- function() {
             1.0e-5 * s1 * (s3 + s1 - 1.0 / d1 + 2.0 * s1) / 50.0
           h[j - 1, j - 1] <- h[j - 1, j - 1] + 1.0e-5 * s2 * (s2 + s3) / 50.0
           for (k in 1:(j - 1)) {
-            t1 <- exp(k / 10.0)
             h[k, j] <- 8.0 * (n - j + 1) * (n - k + 1) * x[j] * x[k]
           }
           h[j - 1, j] <- h[j - 1, j] + 1.0e-5 * s1 * s2 / 50.0

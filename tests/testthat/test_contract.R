@@ -23,6 +23,26 @@ test_that("problem factories expose documented core fields", {
   expect_all_checks(actual)
 })
 
+test_that("gradient labels follow parameter order when present", {
+  checks <- list()
+  for (name in problem_factory_names()) {
+    problem <- get_problem_factory(name)()
+    x <- standard_x0(problem)
+    expected <- unname(problem$gr(x))
+    names(x) <- paste0("p", seq_along(x))
+    gr <- problem$gr(x)
+    combined <- problem$fg(x)$gr
+    checks[[name]] <- c(
+      gr_values = identical(unname(gr), expected),
+      gr_names = is.null(names(gr)) || identical(names(gr), names(x)),
+      fg_values = identical(unname(combined), expected),
+      fg_names = is.null(names(combined)) ||
+        identical(names(combined), names(x))
+    )
+  }
+  expect_all_checks(checks)
+})
+
 test_that("fixed-dimensional callbacks reject wrong-length parameters", {
   cases <- list(
     list(name = "rosen", n = 2L, problem = "Rosenbrock"),
@@ -92,6 +112,17 @@ test_that("reported xmin values evaluate to reported fmin values", {
   })
 
   expect_all_checks(checks)
+})
+
+test_that("stored rank-one solutions satisfy the weighted sum constraints", {
+  plain <- linfun_r1()
+  zeros <- linfun_r1z()
+  expect_equal(sum((1:5) * plain$xmin), 3 / 201, tolerance = 1e-14)
+  expect_equal(sum((2:4) * zeros$xmin[2:4]), 3 / 197, tolerance = 1e-14)
+  for (problem in list(plain, zeros)) {
+    expect_lt(max(abs(problem$gr(problem$xmin))), 1e-8)
+    expect_equal(problem$fn(problem$xmin), problem$fmin, tolerance = 1e-13)
+  }
 })
 
 test_that("linfun_r1z handles empty interiors at n=1 and n=2", {

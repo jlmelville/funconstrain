@@ -10,8 +10,11 @@ test_that("integral accumulations agree with the dense residual Jacobian", {
     jacobian <- diag(n) + 1.5 * h * kernel %*% diag(shifted^2, n)
     expected_fn <- sum(residual^2)
     expected_gr <- as.vector(2 * crossprod(jacobian, residual))
+    curvature <- 6 * h * shifted * as.vector(kernel %*% residual)
+    expected_he <- 2 * crossprod(jacobian) + diag(curvature, n)
     expect_equal(problem$fn(x), expected_fn, tolerance = 1e-12)
     expect_equal(problem$gr(x), expected_gr, tolerance = 1e-12)
+    expect_equal(problem$he(x), expected_he, tolerance = 1e-12)
     expect_equal(
       problem$fg(x),
       list(fn = expected_fn, gr = expected_gr),

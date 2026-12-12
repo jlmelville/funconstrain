@@ -48,7 +48,7 @@ parameters.
 \itemize{
 \item Dimensions: Number of parameters \code{n = 4}, number of summand
 functions \code{m >= n}.
-\item Minima: \code{f = 85822.2} if \code{m = 20}. The returned \code{fmin} and \code{xmin}
+\item Minima: \verb{f = 85822.2...} if \code{m = 20}. The returned \code{fmin} and \code{xmin}
 describe the \code{m = 20} example; a different \code{m} has different reference
 values.
 }

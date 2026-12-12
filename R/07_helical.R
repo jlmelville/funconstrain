@@ -47,6 +47,9 @@ helical <- function() {
   }
 
   theta <- function(x1, x2) {
+    if (x1 == 0) {
+      return(0.25 * sign(x2))
+    }
     res <- one_div_2pi * atan(x2 / x1)
     if (x1 < 0) {
       res <- res + 0.5
@@ -98,7 +101,7 @@ helical <- function() {
       dy <- (-100 * x * fx) / (pi * r2) + (20 * y * fy) / sxy
       dz <- 20 * fx + 2 * z
 
-      c(dx, dy, dz)
+      stats::setNames(c(dx, dy, dz), names(par))
     },
     he = function(par) {
       par <- promote_integer(par)
@@ -114,12 +117,7 @@ helical <- function() {
       check_derivative_domain(x1, x2)
       h <- matrix(0.0, nrow = 3, ncol = 3)
 
-      if (x1 == 0.0) {
-        th <- 0.25 * sign(x2)
-      } else {
-        th <- atan(x2 / x1) / (2.0 * pi)
-        if (x1 < 0.0) th <- th + 0.5
-      }
+      th <- theta(x1, x2)
       arg <- x1^2 + x2^2
       piarg <- pi * arg
       piarg2 <- piarg * arg
@@ -169,7 +167,7 @@ helical <- function() {
       dz <- 20 * fx + 2 * z
 
       fsum <- fx * fx + fy * fy + fz * fz
-      grad <- c(dx, dy, dz)
+      grad <- stats::setNames(c(dx, dy, dz), names(par))
 
       list(
         fn = fsum,

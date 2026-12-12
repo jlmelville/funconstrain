@@ -7,12 +7,13 @@
 #'
 #' - Dimensions: Number of parameters `n = 2`, number of summand
 #'   functions `m >= n`.
-#' - Minima: `f = 124.362...` at `(x1 = x2 = 0.2578)` for
+#' - Minima: `f = 124.362...` at approximately `x1 = x2 = 0.2578` for
 #'   `m = 10`. The returned `fmin` and `xmin` describe this `m = 10`
 #'   example; a different `m` has different reference values.
 #'
-#' @note This test problem isn't really unconstrained. `x1` must take
-#' a value between `(-1, 1)`. Included for the sake of completeness.
+#' @note Both parameters are unrestricted. Large positive trial values can
+#' cause exponential overflow. Optional bounds can help a solver avoid
+#' overflow, but change the optimization problem.
 #'
 #' @param m Number of summand functions in the objective function. Should be
 #'   equal to or greater than 2.
@@ -31,12 +32,9 @@
 #' # Use m = 10 summand functions
 #' fun <- jenn_samp(m = 10)
 #' # Optimize using the standard starting point
-#' # Set 'lower' and 'upper' parameter to constrain par[1]. Only works with
-#' # L-BFGS-B.
 #' x0 <- fun$x0
-#' res_x0 <- stats::optim(par = x0, fn = fun$fn, gr = fun$gr, method =
-#' "L-BFGS-B", lower = -1, upper = 1)
-#' # Use your own starting point
+#' res_x0 <- stats::optim(x0, fun$fn, fun$gr, method = "BFGS")
+#' # A bounded variant with both parameters restricted to [-1, 1]
 #' res <- stats::optim(c(0.1, 0.2), fun$fn, fun$gr, method = "L-BFGS-B",
 #' lower = -1, upper = 1)
 #'
@@ -139,7 +137,7 @@ jenn_samp <- function(m = 10) {
       )
     },
     x0 = c(0.3, 0.4),
-    fmin = 124.362,
-    xmin = c(0.2578, 0.2578) # for m = 10 (approx.)
+    fmin = 124.36218235561485,
+    xmin = rep(0.2578252136703641, 2)
   )
 }

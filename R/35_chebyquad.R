@@ -140,86 +140,44 @@ chebyquad <- function(m = NULL) {
       x <- promote_integer(x)
       n <- validate_dimension(length(x), "Chebyquad")
       current_m <- effective_m(n)
-      h <- matrix(0.0, nrow = n, ncol = n)
-      fvec <- rep(0.0, current_m)
-      gvec <- rep(0.0, current_m)
-      for (j in 1:n) {
-        t1 <- 1.0
-        t2 <- 2.0 * x[j] - 1.0
-        t <- 2.0 * t2
-        for (i in seq_len(current_m)) {
-          fvec[i] <- fvec[i] + t2
-          th <- t * t2 - t1
-          t1 <- t2
-          t2 <- th
-        }
-      }
-      d1 <- 1.0 / n
+      y <- 2 * x - 1
+      jacobian <- matrix(0, current_m, n)
+      curvature <- numeric(n)
+
+      # T0 and T1 at y, with derivatives taken with respect to x.
+      t0 <- rep(1, n)
+      t1 <- y
+      dt0 <- numeric(n)
+      dt1 <- rep(2, n)
+      d2t0 <- numeric(n)
+      d2t1 <- numeric(n)
       for (i in seq_len(current_m)) {
-        fvec[i] <- d1 * fvec[i]
-        if ((i %% 2) == 0) {
-          fvec[i] <- fvec[i] + 1.0 / (i^2 - 1.0)
+        if (i > 1) {
+          # Differentiate T[i] = 2 * y * T[i - 1] - T[i - 2] twice.
+          ti <- 2 * y * t1 - t0
+          dti <- 4 * t1 + 2 * y * dt1 - dt0
+          d2ti <- 8 * dt1 + 2 * y * d2t1 - d2t0
+          t0 <- t1
+          t1 <- ti
+          dt0 <- dt1
+          dt1 <- dti
+          d2t0 <- d2t1
+          d2t1 <- d2ti
         }
-      }
-      d2 <- 2.0 * d1
-      for (j in 1:n) {
-        h[j, j] <- 4.0 * d1
-        t1 <- 1.0
-        t2 <- 2.0 * x[j] - 1.0
-        t <- 2.0 * t2
-        s1 <- 0.0
-        s2 <- 2.0
-        p1 <- 0.0
-        p2 <- 0.0
-        gvec[1] <- s2
-        if (current_m > 1) {
-          for (i in 2:current_m) {
-            th <- 4.0 * t2 + t * s2 - s1
-            s1 <- s2
-            s2 <- th
-            th <- t * t2 - t1
-            t1 <- t2
-            t2 <- th
-            th <- 8.0 * s1 + t * p2 - p1
-            p1 <- p2
-            p2 <- th
-            gvec[i] <- s2
-            h[j, j] <- h[j, j] + fvec[i] * th + d1 * s2^2
-          }
+
+        residual <- sum(t1) / n
+        if (i %% 2 == 0) {
+          residual <- residual + 1 / (i^2 - 1)
         }
-        h[j, j] <- d2 * h[j, j]
-        if (j > 1) {
-          # needed for R
-          for (k in 1:(j - 1)) {
-            h[k, j] <- 0.0
-            tt1 <- 1.0
-            tt2 <- 2.0 * x[k] - 1.0
-            tt <- 2.0 * tt2
-            ss1 <- 0.0
-            ss2 <- 2.0
-            for (i in seq_len(current_m)) {
-              h[k, j] <- h[k, j] + ss2 * gvec[i]
-              tth <- 4.0 * tt2 + tt * ss2 - ss1
-              ss1 <- ss2
-              ss2 <- tth
-              tth <- tt * tt2 - tt1
-              tt1 <- tt2
-              tt2 <- tth
-            }
-            h[k, j] <- d2 * d1 * h[k, j]
-          }
-        } # end if
+        jacobian[i, ] <- dt1 / n
+        curvature <- curvature + residual * d2t1
       }
 
-      if (n > 1) {
-        for (j in 1:(n - 1)) {
-          # symmetrize
-          for (k in (j + 1):n) {
-            h[k, j] <- h[j, k]
-          }
-        }
-      }
-      h
+      # Each residual is a sum of univariate polynomials, so its own
+      # Hessian contributes only to the diagonal of the exact Hessian.
+      hessian <- 2 * crossprod(jacobian)
+      diag(hessian) <- diag(hessian) + (2 / n) * curvature
+      hessian
     },
 
     fg = function(par) {

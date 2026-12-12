@@ -119,7 +119,8 @@ linfun_r1 <- function(m = 100) {
       }
       rep(1, n)
     },
-    fmin = 24.62687,
-    xmin = c(0.72754410, 0.4550882, 0.18263229, -0.08982361, -0.3622795) # n = 5 case
+    # One solution of the weighted sum constraint at n = 5, m = 100.
+    fmin = 100 * 99 / (2 * 201),
+    xmin = c(3 / 201, 0, 0, 0, 0)
   )
 }

@@ -7,10 +7,20 @@
 fufnrun(filename = "RFO.txt")
 }
 \arguments{
-\item{filename}{path to an RFO file contain information on the functions and
-methods from optimx to use.}
+\item{filename}{Path to the RFO specification file.}
 }
 \description{
 Use the information in an RFO file to run methods from optimx on the
 functions in this package and report the results.
+}
+\details{
+The four lines specify the report path, problem numbers, quoted method
+names, and a bounds flag (\code{TRUE} or \code{FALSE}). Problems run in increasing
+order. Methods retain their first occurrence. Relative paths are resolved
+from the working directory.
+
+The report must differ from the input file. An existing report is replaced
+only after the run completes, including when a solver returns a failure
+code. If an error interrupts a run with a new report, the partial log
+remains available.
 }

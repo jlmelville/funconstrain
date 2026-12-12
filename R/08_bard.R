@@ -97,23 +97,6 @@ bard <- function() {
     he = function(par) {
       par <- promote_integer(par)
       validate_dimension(length(par), "Bard", min = 3L, max = 3L)
-      y8 <- c(
-        0.14,
-        0.18,
-        0.22,
-        0.25,
-        0.29,
-        0.32,
-        0.35,
-        0.39,
-        0.37,
-        0.58,
-        0.73,
-        0.96,
-        1.34,
-        2.10,
-        4.39
-      )
 
       x1 <- par[1]
       x2 <- par[2]
@@ -126,7 +109,7 @@ bard <- function() {
 
         s1 <- d2 * x2 + d3 * x3
         if (s1 != 0.0) {
-          t1 <- y8[i] - (x1 + (d1 / s1))
+          t1 <- y[i] - (x1 + (d1 / s1))
           t2 <- d1 / s1^2
           t3 <- -2.0 * d1 / s1^3
           s2 <- t1 * t3 + t2^2

@@ -45,11 +45,16 @@ parameters.
 \item Dimensions: Number of parameters \code{n} variable, number of summand
 functions \code{m = n}.
 \item Minima: \code{f = 0} at \verb{(a, a, a, ..., a ^ (1 - n))}, where
-\code{a} satisfies \code{n * a ^ n - (n + 1) * a ^ (n - 1) + 1 = 0};
-\code{f = 1} at \code{c(0, 0, ..., n + 1)}. The returned \code{fmin} is the
+\code{a} satisfies \code{n * a ^ n - (n + 1) * a ^ (n - 1) + 1 = 0}.
+The returned \code{fmin} is the
 dimension-independent zero value, while the returned \code{xmin} is the
 \code{n = 4} example.
 }
+
+For \code{n >= 3}, the point \code{c(rep(0, n - 1), n + 1)} is stationary with
+objective value 1. It is a saddle point. Setting the first \code{n - 1}
+coordinates to a small positive \code{t} and the last to \code{n + 1 - n * t}
+keeps all linear residuals zero and decreases the objective.
 
 The number of parameters, \code{n}, in the objective function is not
 specified when invoking this function. It is implicitly set by the length of

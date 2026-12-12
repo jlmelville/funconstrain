@@ -69,6 +69,40 @@ test_that("rejected RFO configurations never create or overwrite output", {
   expect_all_checks(checks)
 })
 
+test_that("the RFO file cannot be its own report, including path aliases", {
+  testthat::local_mocked_bindings(
+    require_optimx = function() NULL,
+    fufn = function(...) stop("execution reached"),
+    .package = "funconstrain"
+  )
+  rfo <- tempfile("input-")
+  paths <- c(rfo, file.path(dirname(rfo), ".", basename(rfo)))
+  if (.Platform$OS.type == "unix") {
+    link <- tempfile("link-")
+    writeLines("", rfo)
+    if (file.symlink(rfo, link)) paths <- c(paths, link)
+  }
+  for (path in paths) {
+    config <- c(path, "1", '"BFGS"', "FALSE")
+    writeLines(config, rfo)
+    expect_error(fufnrun(rfo), "output.*input")
+    expect_identical(readLines(rfo), config)
+  }
+})
+
+test_that("a method error leaves an existing report intact", {
+  testthat::skip_if_not_installed("optimx")
+  rfo <- tempfile("rfo-")
+  output <- tempfile("report-")
+  sentinel <- charToRaw("previous report\r\n")
+  writeBin(sentinel, output)
+  writeLines(c(output, "1", '"BFGZ"', "FALSE"), rfo)
+  depth <- sink.number()
+  capture.output(expect_error(fufnrun(rfo)))
+  expect_identical(sink.number(), depth)
+  expect_identical(readBin(output, "raw", 1000), sentinel)
+})
+
 test_that("valid RFO whitespace, descending ranges, sorting and duplicates survive", {
   testthat::skip_if_not_installed("optimx")
   seen <- integer()
@@ -160,7 +194,7 @@ test_that("fufn validates problem numbers before requiring optimx", {
     above_range = capture_error_message(fufn(36))
   )
   expected <- c(
-    null = "ffn needs a function number fnum",
+    null = "fufn needs a function number fnum",
     setNames(
       rep(
         "fufn: fnum must be a finite whole-number scalar",
@@ -290,6 +324,7 @@ test_that("fufnrun closes file and sink resources on normal completion", {
 
   rfo <- tempfile("rfo-")
   sink_file <- tempfile("rfo-sink-")
+  writeLines("previous report", sink_file)
   writeLines(c(sink_file, "1", 'c("L-BFGS-B")', "FALSE"), rfo)
 
   start_sinks <- sink.number()
@@ -310,5 +345,6 @@ test_that("fufnrun closes file and sink resources on normal completion", {
   expect_identical(open_file_connections(rfo), integer())
   expect_equal(sink.number(), start_sinks)
   expect_true(file.exists(sink_file))
+  expect_false("previous report" %in% readLines(sink_file))
   expect_true(any(grepl("END : rosen", readLines(sink_file), fixed = TRUE)))
 })

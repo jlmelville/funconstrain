@@ -7,7 +7,7 @@
 #'
 #' - Dimensions: Number of parameters `n = 4`, number of summand
 #'   functions `m >= n`.
-#' - Minima: `f = 85822.2` if `m = 20`. The returned `fmin` and `xmin`
+#' - Minima: `f = 85822.2...` if `m = 20`. The returned `fmin` and `xmin`
 #'   describe the `m = 20` example; a different `m` has different reference
 #'   values.
 #'
@@ -144,8 +144,13 @@ brown_den <- function(m = 20) {
         gr = grad
       )
     },
-    x0 = c(25, 5, -5, 1),
-    fmin = 85822.2,
-    xmin = c(-11.59444, 13.20363, -0.4034395, 0.2367788)
+    x0 = c(25, 5, -5, -1),
+    fmin = 85822.20162635634,
+    xmin = c(
+      -11.594439904762165,
+      13.203630051207204,
+      -0.40343948817685954,
+      0.2367787744557363
+    )
   )
 }

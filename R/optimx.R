@@ -8,7 +8,7 @@
 #' @export
 fufn <- function(fnum) {
   if (is.null(fnum)) {
-    stop("ffn needs a function number fnum")
+    stop("fufn needs a function number fnum")
   }
   fnum <- validate_dimension(
     fnum,
@@ -81,13 +81,19 @@ fufn_problem_n <- function(spec) {
 #' Use the information in an RFO file to run methods from optimx on the
 #' functions in this package and report the results.
 #'
-#' @param filename path to an RFO file contain information on the functions and
-#' methods from optimx to use.
+#' The four lines specify the report path, problem numbers, quoted method
+#' names, and a bounds flag (`TRUE` or `FALSE`). Problems run in increasing
+#' order. Methods retain their first occurrence. Relative paths are resolved
+#' from the working directory.
+#'
+#' The report must differ from the input file. An existing report is replaced
+#' only after the run completes, including when a solver returns a failure
+#' code. If an error interrupts a run with a new report, the partial log
+#' remains available.
+#'
+#' @param filename Path to the RFO specification file.
 #' @export
 fufnrun <- function(filename = "RFO.txt") {
-  # fufnrun.R -- J C Nash 2024-4-8
-  ## ?? fixing kkt
-  # RFO.txt is input file
   require_optimx()
 
   config <- readLines(filename, warn = FALSE)
@@ -115,7 +121,21 @@ fufnrun <- function(filename = "RFO.txt") {
     }
   }
 
-  # Rejected configuration must not create or overwrite the output file.
+  # Keep the previous report until the entire run succeeds. A sibling file
+  # allows replacement by rename without first deleting the destination.
+  staging <- sfname
+  replace <- file.exists(sfname)
+  if (replace) {
+    sfname <- normalizePath(sfname, mustWork = TRUE)
+    if (sfname == normalizePath(filename, mustWork = TRUE)) {
+      stop("RFO output must differ from the input file", call. = FALSE)
+    }
+    if (dir.exists(sfname)) {
+      stop("RFO output must be a file", call. = FALSE)
+    }
+    staging <- tempfile("rfo-", tmpdir = dirname(sfname))
+    on.exit(unlink(staging), add = TRUE)
+  }
   sink_open <- FALSE
   on.exit(
     {
@@ -123,10 +143,11 @@ fufnrun <- function(filename = "RFO.txt") {
         sink()
       }
     },
-    add = TRUE
+    add = TRUE,
+    after = FALSE
   )
   cat("opening sink file ", sfname, "\n")
-  sink(sfname, split = TRUE)
+  sink(staging, split = TRUE)
   sink_open <- TRUE
   cat("sink file name=", sfname, "\n")
   cat("Final problem numbers:\n")
@@ -135,9 +156,7 @@ fufnrun <- function(filename = "RFO.txt") {
   print(methc)
   cat("have.bounds:", have_bounds, "\n")
   for (iprob in probc) {
-    # loop over problems
     tfun <- fufn(fnum = iprob)
-    # print(tfun)
     cat("Problem:", tfun$fname, "\n")
     x0 <- tfun$x0
     if (have_bounds) {
@@ -152,7 +171,6 @@ fufnrun <- function(filename = "RFO.txt") {
     tgr <- tfun$ffgr
     the <- tfun$ffhe
     nx0 <- length(x0)
-    #   cat("about to call opm\n")
 
     if (have_bounds) {
       t21 <- optimx::opm(
@@ -179,9 +197,10 @@ fufnrun <- function(filename = "RFO.txt") {
     print(summary(t21, order = 'value', par.select = 1:min(nx0, 5)))
     cat("END :", tfun$fname, "\n\n")
   }
-  if (sink_open) {
-    sink()
-    sink_open <- FALSE
+  sink()
+  sink_open <- FALSE
+  if (replace && !file.rename(staging, sfname)) {
+    stop("Could not replace RFO report: ", sfname, call. = FALSE)
   }
 }
 

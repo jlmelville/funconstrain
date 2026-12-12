@@ -58,9 +58,12 @@ brown_bs <- function() {
 
       f3 <- x * y - 2
 
-      c(
-        2 * y * f3 + 2 * (x - 1e6),
-        2 * x * f3 + 2 * (y - 2e-6)
+      stats::setNames(
+        c(
+          2 * y * f3 + 2 * (x - 1e6),
+          2 * x * f3 + 2 * (y - 2e-6)
+        ),
+        names(par)
       )
     },
     he = function(par) {
@@ -97,9 +100,12 @@ brown_bs <- function() {
 
       list(
         fn = f1 * f1 + f2 * f2 + f3 * f3,
-        gr = c(
-          2 * y * f3 + 2 * f1,
-          2 * x * f3 + 2 * f2
+        gr = stats::setNames(
+          c(
+            2 * y * f3 + 2 * f1,
+            2 * x * f3 + 2 * f2
+          ),
+          names(par)
         )
       )
     },

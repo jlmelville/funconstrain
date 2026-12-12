@@ -75,76 +75,27 @@ disc_ie <- function() {
     he = function(x) {
       x <- promote_integer(x)
       n <- validate_dimension(length(x), "Discrete Integral Equation")
-      w1 <- rep(0, n)
-      w2 <- rep(0, n + 1)
-      gvec <- rep(0, n)
-      h <- matrix(0.0, nrow = n, ncol = n)
-      #       for (j in 1:n){
-      #          for (i in 1:j) {
-      #             h[i,j] <- 0.0
-      #          }
-      #       }
+      h <- 1 / (n + 1)
+      t <- seq_len(n) * h
+      z <- x + t + 1
+      residual <- x + 0.5 * h * integral_sum(z^3, t)
+      d <- 1.5 * h * z^2
 
-      d1 <- 1.0 / (n + 1.0)
-      w1[1] <- d1 * (x[1] + d1 + 1.0)^3
-      w2[n] <- (1.0 - n * d1) * (x[n] + n * d1 + 1.0)^3
-      w2[n + 1] <- 0.0
-      if (n > 1) {
-        for (i in 2:n) {
-          t1 <- i * d1
-          t2 <- (n - i + 1) * d1
-          w1[i] <- w1[i - 1] + t1 * (x[i] + t1 + 1.0)^3
-          w2[n - i + 1] <- w2[n - i + 2] +
-            (1.0 - t2) * (x[n - i + 1] + t2 + 1.0)^3
-        }
+      # J = I + K diag(d). Apply J' to each column of J using the
+      # linear-time integral sums, and mirror the populated triangle.
+      hessian <- matrix(0, n, n)
+      for (j in seq_len(n)) {
+        v <- d[j] * pmin(t, t[j]) * (1 - pmax(t, t[j]))
+        v[j] <- v[j] + 1
+        column <- 2 * (v + d * integral_sum(v, t))
+        rows <- j:n
+        hessian[rows, j] <- column[rows]
+        hessian[j, rows] <- column[rows]
       }
 
-      for (i in 1:n) {
-        #          cat("i:",i)
-        t1 <- i * d1
-        t <- x[i] + 0.5 * d1 * ((1.0 - t1) * w1[i] + t1 * w2[i + 1])
-
-        for (j in 1:i) {
-          #             cat(" j:",j)
-          t2 <- j * d1
-          gvec[j] <- 1.5 * d1 * (1.0 - t1) * t2 * (x[j] + t2 + 1.0)^2
-
-          h[j, j] <- h[j, j] +
-            2.0 * t * (3.0 * d1 * (1.0 - t1) * t2 * (x[j] + t2 + 1.0))
-        }
-
-        gvec[i] <- gvec[i] + 1.0
-
-        #          cat("new j loop\n")
-        if (i < n) {
-          for (j in (i + 1):n) {
-            #               cat(" j:",j)
-            t2 <- j * d1
-            gvec[j] <- 1.5 * d1 * t1 * (1.0 - t2) * (x[j] + t2 + 1.0)^2
-            h[j, j] <- h[j, j] +
-              2.0 * t * (3.0 * d1 * t1 * (1.0 - t2) * (x[j] + t2 + 1.0))
-          }
-        }
-        #          cat("new k loop\n")
-        for (k in 1:n) {
-          #             cat(" k:",j)
-          for (j in 1:k) {
-            #             cat(" j:",j)
-            h[j, k] <- h[j, k] + 2.0 * gvec[j] * gvec[k]
-          }
-          #             cat("\n")
-        }
-      }
-
-      if (n > 1) {
-        for (j in 1:(n - 1)) {
-          # symmetrize
-          for (k in (j + 1):n) {
-            h[k, j] <- h[j, k]
-          }
-        }
-      }
-      h
+      # Only the diagonal receives curvature from the cubic residuals.
+      diag(hessian) <- diag(hessian) + 6 * h * z * integral_sum(residual, t)
+      hessian
     },
     fg = function(par) {
       par <- promote_integer(par)

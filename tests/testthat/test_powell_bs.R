@@ -1,6 +1,4 @@
 testfun <- powell_bs()
-min_x <- c(1.098177e-5, 9.106)
-min_fx <- 0
 test_that("Gradient matches finite differences when the first coordinate is zero", {
   expect_gfd(testfun, testfun$x0)
 })
@@ -13,9 +11,8 @@ test_that("Off-start derivatives match finite differences", {
   expect_equal(fg$gr, testfun$gr(par))
 })
 test_that("Gradient is zero at stated minima", {
-  gr0 <- testfun$gr(min_x)
-  expect_equal(gr0, c(0, 0), tolerance = 1e-2)
+  expect_lt(max(abs(testfun$gr(testfun$xmin))), 1e-8)
 })
 test_that("Function value is correct at stated minima", {
-  expect_equal(testfun$fn(min_x), min_fx, tolerance = 1e-6)
+  expect_lt(testfun$fn(testfun$xmin), 1e-24)
 })

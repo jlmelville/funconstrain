@@ -177,7 +177,8 @@ linfun_r1z <- function(m = 100) {
       }
       rep(1, n)
     },
-    fmin = 26.12690,
-    xmin = c(1.0000000, 0.380360581, 7.054087e-02, -0.23927884, 1.0000000) # n = 5 case
+    # The first active column has weight 2 at n = 5, m = 100.
+    fmin = (100^2 + 3 * 100 - 6) / (2 * 197),
+    xmin = c(0, 3 / (2 * 197), 0, 0, 0)
   )
 }

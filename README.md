@@ -76,33 +76,26 @@ failed to find such a package.
 
 ## Are the functions correct?
 
-There are unit tests for each test problem which ensure that:
+The tests compare all 35 standard starting points and initial objective values
+at the package defaults with values from [Netlib Algorithm 566](https://netlib.org/toms/566.gz).
+They also check the callbacks against each other, compare derivatives with
+finite differences at selected points, and evaluate stored solutions at the
+dimensions they describe.
 
-- The analytical gradients match finite difference estimates at the suggested starting point.
-- The Hessians have the expected shape and symmetry at the suggested starting point.
-- If the location of a minima was given in the paper, that the analytical gradient is close to zero
-at that location.
-- If the location of a minima was given in the paper, that the objective function has the correct
-value at that location.
-- Running the L-BFGS or BFGS method as implemented in the `stats::optim` function gets to the
-specified minimum.
-- *July 7 2026*: I verified the gradient and Hessian values at the test locations via an independent
-implementation in PyTorch, comparing the analytic results with the autodiff output.
+An optimizer can report success at a local minimum or stop at a saddle point.
+The [getting-started article](https://jlmelville.github.io/funconstrain/articles/getting-started.html)
+shows how to check the result.
+
+In a separate check on July 7, 2026, I compared the analytical gradients and
+Hessians at the test locations with automatic differentiation in PyTorch.
 
 ## Is the implementation efficient?
 
-Not really. My goal was correctness, and to make the code clear. Also perhaps, to be useful if
-anyone ever wants to translate these into other languages without having to know a lot of idiomatic
-R.
-
-I have made use of vectorized arithmetic operation rather than explicit `for` loops where possible
-as well as using functions like `sum`. Also, I am pretty profligate in storing pre-computed
-vectors, trading off memory consumption for clarity and potentially fast vectorized computations (I
-have not done any profiling). But I consciously eschewed the use of  `apply` `sweep` or other
-cleverness.
-
-I think I have elided the most gratuitous inefficiencies, such as unnecessary recomputation of
-values inside loops.
+I aim to keep the mathematics easy to follow and translate into other
+languages. The implementations use vectorized arithmetic and explicit loops.
+When an optimizer needs both the objective and gradient at the same point,
+`fg()` can save work by sharing intermediate results. Hessians are dense
+matrices, so their storage grows quadratically with the number of parameters.
 
 ## See also
 

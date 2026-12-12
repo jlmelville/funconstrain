@@ -7,7 +7,8 @@
 #'
 #' - Dimensions: Number of parameters `n = 2`, number of summand
 #'   functions `m = 2`.
-#' - Minima: `f = 0` at `(1.098... e-5, 9.106...) `,
+#' - Minima: `f = 0` at approximately `(1.09816e-5, 9.10615)` and
+#'   at the point obtained by swapping the coordinates.
 #'
 #' @template factory-return
 #' @references
@@ -63,9 +64,12 @@ powell_bs <- function() {
       a <- 2e4 * (1e4 * x * y - 1)
       b <- 2 * (exp(-x) + exp(-y) - 1.0001)
 
-      c(
-        y * a - exp(-x) * b,
-        x * a - exp(-y) * b
+      stats::setNames(
+        c(
+          y * a - exp(-x) * b,
+          x * a - exp(-y) * b
+        ),
+        names(par)
       )
     },
     he = function(par) {
@@ -106,14 +110,17 @@ powell_bs <- function() {
 
       list(
         fn = f1 * f1 + f2 * f2,
-        gr = c(
-          y * a - exp(-x) * b,
-          x * a - exp(-y) * b
+        gr = stats::setNames(
+          c(
+            y * a - exp(-x) * b,
+            x * a - exp(-y) * b
+          ),
+          names(par)
         )
       )
     },
     x0 = c(0, 1),
     fmin = 0,
-    xmin = c(1.0982e-5, 9.1061)
+    xmin = c(1.0981593296998175e-5, 9.106146739866524)
   )
 }

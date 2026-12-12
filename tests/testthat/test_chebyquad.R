@@ -32,6 +32,14 @@ chebyquad_objective <- function(par, m) {
 }
 
 testfun <- chebyquad()
+test_that("Chebyquad Hessian includes endpoint curvature for m > n", {
+  # At x = (0, 1), the first three residuals are 0, 4/3, 0.
+  # T2(2x - 1) has second derivative 16, shared over two coordinates.
+  jacobian <- rbind(c(1, 1), c(-4, 4), c(9, 9))
+  expected <- 2 * crossprod(jacobian) + diag(rep(2 * (4 / 3) * 8, 2))
+  expect_equal(chebyquad(m = 3)$he(c(0, 1)), expected, tolerance = 1e-13)
+})
+
 test_that("large Chebyquad residual counts do not overflow integer indices", {
   m <- 50000L
   problem <- chebyquad(m)

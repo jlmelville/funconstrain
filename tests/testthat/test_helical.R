@@ -37,6 +37,17 @@ test_that("Gradient is finite on the smooth positive y-axis", {
   }
 })
 
+test_that("signed zeros give the same angle on the y-axis", {
+  x <- c(0, 1, 2.5)
+  y <- x
+  y[1] <- -x[1]
+  expect_identical(1 / y[1], -Inf)
+  for (callback in c("fn", "gr", "fg", "he")) {
+    expect_equal(testfun[[callback]](y), testfun[[callback]](x))
+  }
+  expect_equal(testfun$fn(c(y[1], -1, 2.5)), testfun$fn(c(0, -1, 2.5)))
+})
+
 test_that("Gradient remains correct at an ordinary off-axis point", {
   par <- c(1, 1, 0)
   angular_radial <- 200 * (sqrt(2) - 1) / sqrt(2)

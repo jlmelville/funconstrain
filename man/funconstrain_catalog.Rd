@@ -48,6 +48,10 @@ configuration mismatch, no single stored minimizer, and an unencoded
 applicability rule. \code{source_configuration} is a partial rule: \code{n} and \code{m}
 are exact values, \verb{_min} and \verb{_max} suffixes are inclusive bounds, and an
 omitted component applies to every package-supported value.
+
+An applicable reference matches the chosen dimensions. Stored values can
+be rounded. Evaluate the gradient at the solver's own result when checking
+convergence.
 }
 \description{
 \code{funconstrain_catalog()} lists the 35 Moré--Garbow--Hillstrom test problems

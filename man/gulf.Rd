@@ -9,7 +9,7 @@ gulf(m = 99)
 \arguments{
 \item{m}{Number of summand functions in the objective function. Should be
 between 3 and 100, according to the MGH paper. Default value is 99, which
-Jamil and Xang (2013) list as the only valid value.}
+Jamil and Yang (2013) list as the only valid value.}
 }
 \value{
 A list containing the core problem contract:
@@ -53,10 +53,16 @@ functions \verb{3 <= m <= 100}.
 \code{fmin} and \code{xmin} are applicable to all valid \code{m}.
 }
 
+The scale \code{x1} must be nonzero. At an observation with \code{x2 = y_i} and
+a negative exponent \code{x3}, the exponential and its derivatives have limit
+zero for positive scale. For negative scale the exponential diverges and
+the callbacks raise an error. For nonnegative exponents a finite objective
+can still have an undefined gradient or Hessian.
+
 Note that the equation as published by Moré, Garbow and Hillstrom (1981)
 contains an error, where the symbol 'mi' should be interpreted as a minus
-sign. The corrected version can be found in Jamil and Xang (2013), and no
-doubt several other publications. The Jamil and Xang equation unfortunately
+sign. The corrected version can be found in Jamil and Yang (2013), and no
+doubt several other publications. The Jamil and Yang equation unfortunately
 contains its own minor errors, but you can piece together the correct
 equation from these two sources without too much trouble.
 }

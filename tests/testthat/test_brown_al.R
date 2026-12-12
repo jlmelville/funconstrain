@@ -1,16 +1,21 @@
 testfun <- brown_al()
 min_x12 <- rep(1, 12)
 min_fx12 <- 0
-min_x12b <- c(rep(0, 11), 13)
-min_fx12b <- 1
 
 test_that("Gradient is zero at stated minima", {
   expect_equal(testfun$gr(min_x12), rep(0, 12), tolerance = 1e-6)
-  expect_equal(testfun$gr(min_x12b), rep(0, 12), tolerance = 1e-6)
 })
 test_that("Function value is correct at stated minima", {
   expect_equal(testfun$fn(min_x12), min_fx12, tolerance = 1e-6)
-  expect_equal(testfun$fn(min_x12b), min_fx12b, tolerance = 1e-6)
+})
+
+test_that("the stationary point with unit objective admits descent", {
+  for (n in c(3, 12)) {
+    saddle <- c(rep(0, n - 1), n + 1)
+    expect_equal(testfun$gr(saddle), rep(0, n))
+    expect_equal(testfun$fn(saddle), 1)
+    expect_lt(testfun$fn(c(rep(0.1, n - 1), n + 1 - 0.1 * n)), 1)
+  }
 })
 
 test_that("Product residual gradient handles negative products and zeros", {

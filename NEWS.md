@@ -1,3 +1,31 @@
+# funconstrain 0.1.2
+
+## Benchmark corrections
+
+- The standard start for Brown and Dennis is now `c(25, 5, -5, -1)`, as in
+  Algorithm 566. Use the previous start `c(25, 5, -5, 1)` explicitly to
+  reproduce earlier comparisons.
+- Gradients from `gr()` and `fg()` now label named parameters correctly for
+  `powell_bs()`, `brown_bs()`, `beale()`, `helical()`, `powell_s()` and
+  `brown_al()`.
+- Helical Valley gives consistent results for positive and negative zero on
+  the y-axis.
+- Gulf rejects zero scale. At zero distance with a negative exponent, the
+  callbacks use the smooth limit for positive scale and reject negative scale.
+- Meyer, Jennrich–Sampson, Powell badly scaled and Brown and Dennis have more
+  precise stored solutions. The two rank-one linear examples now use
+  closed-form solutions.
+- The help for Brown almost-linear identifies the stationary point with
+  objective value 1 as a saddle. The Jennrich–Sampson examples clarify that
+  bounds are optional.
+
+## Solver integration and performance
+
+- `fufnrun()` protects its input file and preserves an existing report if
+  the run throws an error. Completed reports still include solver failures.
+- `disc_ie()` and `chebyquad()` compute dense Hessians faster at their default
+  dimensions. The Chebyquad calculation now stores an `m` by `n` Jacobian.
+
 # funconstrain 0.1.1
 
 ## Bug fixes and minor improvements

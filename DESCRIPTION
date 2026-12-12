@@ -1,7 +1,7 @@
 Package: funconstrain
 Type: Package
 Title: Functions for Testing Unconstrained Numerical Optimization
-Version: 0.1.1
+Version: 0.1.2
 Authors@R: c(
     person(given = "James", family = "Melville",
            email = "jlmelville@gmail.com", role = c("aut", "cre")),
@@ -15,7 +15,7 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Suggests: 
-    testthat (>= 3.0.0),
+    testthat (>= 3.2.0),
     optimx,
     knitr,
     rmarkdown,
@@ -29,5 +29,5 @@ BugReports: https://github.com/jlmelville/funconstrain/issues
 VignetteBuilder: knitr
 Config/Needs/website:
     pkgdown
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1
 Config/testthat/edition: 3

@@ -44,7 +44,8 @@ parameters.
 \itemize{
 \item Dimensions: Number of parameters \code{n = 2}, number of summand
 functions \code{m = 2}.
-\item Minima: \code{f = 0} at \verb{(1.098... e-5, 9.106...) },
+\item Minima: \code{f = 0} at approximately \verb{(1.09816e-5, 9.10615)} and
+at the point obtained by swapping the coordinates.
 }
 }
 \examples{

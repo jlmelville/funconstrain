@@ -30,8 +30,13 @@ FALSE
 ```
 
 The lines specify the sink file name, test problem numbers, `optimx` methods,
-and whether experimental bounds constraints should be used. Duplicate problem
-numbers and method names are reduced to their first occurrence before running.
+and whether experimental bounds should be used. Problems run once each in
+increasing numerical order. Methods retain their first occurrence.
+
+The report path is relative to the working directory unless you supply an
+absolute path. Choose a file other than the RFO input. An interrupted run
+leaves an existing report intact. For a new report, you can inspect the
+partial log. A completed report can include failures from individual solvers.
 
 ## Optional packages
 
