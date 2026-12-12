@@ -32,7 +32,7 @@
 #' "L-BFGS-B")
 #' @export
 wood <- function() {
-  list(
+  fixed_problem(
     fn = function(par) {
       par <- promote_integer(par)
       validate_dimension(length(par), "Wood", min = 4L, max = 4L)

@@ -68,7 +68,7 @@ osborne_1 <- function() {
     0.411,
     0.406
   )
-  list(
+  fixed_problem(
     fn = function(par) {
       par <- promote_integer(par)
       validate_dimension(length(par), "Osborne 1", min = 5L, max = 5L)

@@ -67,7 +67,7 @@ meyer <- function() {
     2872
   )
   m <- 16
-  list(
+  fixed_problem(
     fn = function(par) {
       par <- promote_integer(par)
       validate_dimension(length(par), "Meyer", min = 3L, max = 3L)

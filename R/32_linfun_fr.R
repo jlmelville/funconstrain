@@ -113,6 +113,14 @@ linfun_fr <- function(m = 100) {
       rep(1, n)
     },
     fmin = 96, # m - n for example m=100, n=4
-    xmin = rep(-1, 4) # need to get m and n. m=100, n=4 example
+    xmin = rep(-1, 4), # need to get m and n. m=100, n=4 example
+    hvp = function(par, v) {
+      v <- product_direction(par, v)
+      n <- validate_dimension(length(par), "Linear Function - Full Rank")
+      if (m < n) {
+        stop("Linear Function - Full Rank: m must be >= n")
+      }
+      2 * v
+    }
   )
 }

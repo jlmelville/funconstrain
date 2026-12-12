@@ -72,6 +72,11 @@ the value of the objective function.
 of length \code{n} and returns the gradient vector of the same length.
 \item \code{he}: The Hessian function of the objective. This takes a numeric vector
 of length \code{n} and returns an \code{n} by \code{n} numeric matrix.
+\item \code{hvp}: The Hessian-vector product. \code{hvp(par, v)} takes two numeric
+vectors of length \code{n} and returns the Hessian at \code{par} times \code{v} as a
+numeric vector of length \code{n}. Fixed-dimensional problems multiply the
+small Hessian by \code{v}. Variable-dimensional problems compute the
+product directly, without allocating the Hessian.
 \item \code{fg}: A function which calculates both the objective function and the
 gradient in one call. This takes a numeric vector of length \code{n} and returns
 a list with two members: \code{fn}, the scalar objective function; and \code{gr}, the

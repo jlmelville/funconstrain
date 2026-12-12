@@ -185,6 +185,30 @@ ex_powell <- function() {
       rep(c(3, -1, 0, 1), n / 4)
     },
     fmin = 0,
-    xmin = rep(0, 4) # n=4 example
+    xmin = rep(0, 4), # n=4 example
+    hvp = function(par, v) {
+      v <- product_direction(par, v)
+      par <- promote_integer(par)
+      n <- validate_dimension(
+        length(par),
+        "Extended Powell",
+        min = 4L,
+        multiple = 4L
+      )
+      w <- seq.int(1, n, by = 4)
+      x <- w + 1
+      y <- w + 2
+      z <- w + 3
+      wx <- 2 * (v[w] + 10 * v[x])
+      yz <- 10 * (v[y] - v[z])
+      xy <- 12 * (par[x] - 2 * par[y])^2 * (v[x] - 2 * v[y])
+      wz <- 120 * (par[w] - par[z])^2 * (v[w] - v[z])
+      out <- numeric(n)
+      out[w] <- wx + wz
+      out[x] <- 10 * wx + xy
+      out[y] <- yz - 2 * xy
+      out[z] <- -yz - wz
+      out
+    }
   )
 }

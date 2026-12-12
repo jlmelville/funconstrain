@@ -54,7 +54,7 @@ bard <- function() {
     4.39
   )
   m <- 15
-  list(
+  fixed_problem(
     fn = function(par) {
       par <- promote_integer(par)
       validate_dimension(length(par), "Bard", min = 3L, max = 3L)

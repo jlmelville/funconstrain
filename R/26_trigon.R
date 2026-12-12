@@ -127,6 +127,19 @@ trigon <- function() {
       rep(1 / n, n)
     },
     fmin = 0,
-    xmin = rep(0, 4) # n=4 example. MANY OTHERS!!
+    xmin = rep(0, 4), # n=4 example. MANY OTHERS!!
+    hvp = function(par, v) {
+      v <- product_direction(par, v)
+      par <- promote_integer(par)
+      n <- validate_dimension(length(par), "Trigonometric")
+      j <- seq_len(n)
+      sinx <- sin(par)
+      cosx <- cos(par)
+      r <- n - sum(cosx) + j * (1 - cosx) - sinx
+      d <- j * sinx - cosx
+      dr <- sum(sinx * v) + d * v
+      curvature <- (j * cosx + sinx) * r + cosx * sum(r)
+      2 * (d * dr + sinx * sum(dr) + v * curvature)
+    }
   )
 }

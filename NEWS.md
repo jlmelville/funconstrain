@@ -1,3 +1,9 @@
+# funconstrain (development version)
+
+- All 35 factories and `funconstrain_problem()` now return `hvp(par, v)`
+  for Hessian-vector products. The 16 variable-dimensional problems
+  compute them without forming a dense Hessian.
+
 # funconstrain 0.1.2
 
 ## Benchmark corrections

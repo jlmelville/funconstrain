@@ -15,6 +15,9 @@ the scalar objective value.
 the gradient vector.
 \item \code{he}: Hessian function. It takes a numeric parameter vector and returns the
 Hessian matrix of second derivatives.
+\item \code{hvp}: Hessian-vector product. \code{hvp(par, v)} returns the Hessian at
+\code{par} times \code{v} as a numeric vector. Supply numeric vectors of the same
+length. Variable-dimensional problems compute the product directly.
 \item \code{fg}: Combined objective and gradient function. It takes a numeric
 parameter vector and returns a list with members \code{fn} and \code{gr}.
 \item \code{x0}: Suggested starting point. For fixed-dimension problems this is a

@@ -190,6 +190,28 @@ watson <- function() {
       1.26043009,
       -1.51372892,
       0.9929964
-    )
+    ),
+    hvp = function(par, v) {
+      v <- product_direction(par, v)
+      par <- promote_integer(par)
+      n <- validate_dimension(length(par), "Watson", min = 2L, max = 31L)
+      # For each squared residual, apply 2 (g g' + r H) to v.
+      j <- seq_len(n) - 1
+      out <- numeric(n)
+      for (i in 1:29) {
+        t <- i / 29
+        powers <- t^j
+        deriv <- j * t^(j - 1)
+        b <- sum(par * powers)
+        r <- sum(par * deriv) - b^2 - 1
+        g <- deriv - 2 * b * powers
+        out <- out + 2 * sum(g * v) * g - 4 * r * sum(powers * v) * powers
+      }
+      r <- par[2] - par[1]^2 - 1
+      dr <- v[2] - 2 * par[1] * v[1]
+      out[1] <- out[1] + 2 * v[1] - 4 * (r * v[1] + par[1] * dr)
+      out[2] <- out[2] + 2 * dr
+      out
+    }
   )
 }

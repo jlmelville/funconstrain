@@ -179,6 +179,24 @@ linfun_r1z <- function(m = 100) {
     },
     # The first active column has weight 2 at n = 5, m = 100.
     fmin = (100^2 + 3 * 100 - 6) / (2 * 197),
-    xmin = c(0, 3 / (2 * 197), 0, 0, 0)
+    xmin = c(0, 3 / (2 * 197), 0, 0, 0),
+    hvp = function(par, v) {
+      v <- product_direction(par, v)
+      n <- validate_dimension(
+        length(par),
+        "Linear Function - Rank 1 with Zero Columns and Rows"
+      )
+      if (m < n) {
+        stop(
+          "Linear Function - Rank 1 with Zero Columns and Rows:",
+          " m must be >= n"
+        )
+      }
+      j <- seq_len(n)
+      j[c(1, n)] <- 0
+      k <- max(0, m - 2)
+      scale <- k * (k + 1) * (2 * k + 1) / 3
+      scale * sum(j * v) * j
+    }
   )
 }

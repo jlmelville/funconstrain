@@ -29,10 +29,13 @@ problem and these columns:
 \item \code{m_default} is the effective \code{m} at \code{n_default}.
 }
 
-\code{funconstrain_problem()} returns a plain list with \code{fn}, \code{gr}, \code{he}, and
-\code{fg} callbacks; a concrete numeric \code{x0}; and \code{problem}, \code{configuration},
-and \code{reference} metadata. The callbacks accept only vectors whose length
-equals \code{configuration$effective$n}.
+\code{funconstrain_problem()} returns a plain list with \code{fn}, \code{gr}, \code{he}, \code{fg}
+and \code{hvp} callbacks, a concrete numeric \code{x0} and metadata in \code{problem},
+\code{configuration} and \code{reference}. Each parameter vector must have length
+\code{configuration$effective$n}. The Hessian-vector product \code{hvp(par, v)}
+also takes a numeric direction \code{v} of that length. It returns the
+product as a numeric vector. Variable-dimensional problems compute
+it without forming the Hessian.
 
 \code{configuration} records normalized explicit requests under \code{requested}
 (omitted values remain \code{NULL}) and concrete integer values under
@@ -67,6 +70,8 @@ fixed$fn(fixed$x0)
 
 variable_n <- funconstrain_problem("chebyquad", n = 10)
 length(variable_n$x0)
+direction <- seq_along(variable_n$x0)
+variable_n$hvp(variable_n$x0, direction)
 
 configurable_m <- funconstrain_problem("jenn_samp", m = 20)
 configurable_m$configuration$effective

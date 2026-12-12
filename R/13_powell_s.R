@@ -33,7 +33,7 @@
 #' "L-BFGS-B")
 #' @export
 powell_s <- function() {
-  list(
+  fixed_problem(
     fn = function(par) {
       par <- promote_integer(par)
       validate_dimension(

@@ -147,6 +147,31 @@ brown_al <- function() {
       rep(0.5, n)
     },
     fmin = 0,
-    xmin = rep(1, 4) # n=4 example. MANY OTHERS
+    xmin = rep(1, 4), # n=4 example. MANY OTHERS
+    hvp = function(par, v) {
+      v <- product_direction(par, v)
+      par <- promote_integer(par)
+      n <- validate_dimension(length(par), "Brown Almost-Linear")
+      # Differentiate prefix and suffix products without division. One or
+      # more coordinates may be zero.
+      left <- rep(1, n)
+      dleft <- numeric(n)
+      for (i in seq_len(n - 1)) {
+        left[i + 1] <- left[i] * par[i]
+        dleft[i + 1] <- dleft[i] * par[i] + left[i] * v[i]
+      }
+      right <- 1
+      dright <- 0
+      g <- dg <- numeric(n)
+      for (i in n:1) {
+        g[i] <- left[i] * right
+        dg[i] <- dleft[i] * right + left[i] * dright
+        dright <- dright * par[i] + right * v[i]
+        right <- right * par[i]
+      }
+      dr <- v + sum(v)
+      dr[n] <- 0
+      2 * (dr + sum(dr) + sum(g * v) * g + (right - 1) * dg)
+    }
   )
 }

@@ -145,6 +145,18 @@ broyden_tri <- function() {
       rep(-1, n)
     },
     fmin = 0,
-    xmin = c(-0.5648284, -0.6662737, -0.6609170, -0.5950500, -0.4162011) # n = 5 case
+    xmin = c(-0.5648284, -0.6662737, -0.6609170, -0.5950500, -0.4162011), # n = 5 case
+    hvp = function(par, v) {
+      v <- product_direction(par, v)
+      par <- promote_integer(par)
+      n <- validate_dimension(length(par), "Broyden Tridiagonal")
+      # Apply the tridiagonal Jacobian, then its transpose.
+      left <- function(x) c(0, x[-n])
+      right <- function(x) c(x[-1], 0)
+      r <- (3 - 2 * par) * par + 1 - left(par) - 2 * right(par)
+      d <- 3 - 4 * par
+      dr <- d * v - left(v) - 2 * right(v)
+      2 * (d * dr - 2 * left(dr) - right(dr) - 4 * r * v)
+    }
   )
 }

@@ -43,7 +43,7 @@
 #' @export
 box_3d <- function(m = 20) {
   m <- validate_dimension(m, "Box 3D", min = 3L, label = "m")
-  list(
+  fixed_problem(
     fn = function(par) {
       par <- promote_integer(par)
       validate_dimension(length(par), "Box 3D", min = 3L, max = 3L)

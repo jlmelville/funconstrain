@@ -140,6 +140,23 @@ ex_rosen <- function() {
       rep(c(-1.2, 1), n / 2)
     },
     fmin = 0,
-    xmin = rep(1, 8) # n=8 example
+    xmin = rep(1, 8), # n=8 example
+    hvp = function(par, v) {
+      v <- product_direction(par, v)
+      par <- promote_integer(par)
+      n <- validate_dimension(
+        length(par),
+        "Extended Rosenbrock",
+        min = 2L,
+        multiple = 2L
+      )
+      i <- seq.int(1, n, by = 2)
+      j <- i + 1
+      out <- numeric(n)
+      cross <- -400 * par[i]
+      out[i] <- (1200 * par[i]^2 - 400 * par[j] + 2) * v[i] + cross * v[j]
+      out[j] <- cross * v[i] + 200 * v[j]
+      out
+    }
   )
 }

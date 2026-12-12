@@ -44,7 +44,7 @@ gauss <- function() {
     0.0009
   )
   m <- 15
-  list(
+  fixed_problem(
     fn = function(par) {
       par <- promote_integer(par)
       validate_dimension(length(par), "Gaussian", min = 3L, max = 3L)

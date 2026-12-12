@@ -34,7 +34,8 @@ fg <- list(
   fn = problem$fn,
   gr = problem$gr,
   fg = problem$fg,
-  hs = problem$he
+  hs = problem$he,
+  hvp = problem$hvp
 )
 
 fit <- mize::mize(
@@ -85,6 +86,37 @@ stopifnot(
   identical(fit$nhi, 0),
   is.data.frame(fit$progress),
   nrow(fit$progress) > 1L
+)
+```
+
+## Try a Hessian-vector product
+
+Truncated Newton uses the Hessian times a direction. You can check the
+product against the full Hessian on a small problem.
+
+```{r compare-product}
+p <- funconstrain_problem("ex_rosen", n = 8)
+v <- seq_along(p$x0)
+product <- p$hvp(p$x0, v)
+stopifnot(isTRUE(all.equal(product, as.vector(p$he(p$x0) %*% v))))
+product
+```
+
+On a large problem, skip the dense check. The variable-dimensional factories
+compute the product directly. With a version of mize that supports
+`fg$hvp`, the following fit uses that callback. Check `nhvp` to see how
+often. Older versions ignore the extra callback and use gradient differences.
+
+```{r product-fit}
+tn <- mize::mize(p$x0, p[c("fn", "gr", "fg", "hvp")], method = "TN")
+tn[intersect(c("ng", "nhvp"), names(tn))]
+```
+
+```{r verify-product-fit, include=FALSE}
+stopifnot(
+  is.null(tn[["nhvp"]]) || tn[["nhvp"]] > 0,
+  is.finite(p$fn(tn$par)),
+  p$fn(tn$par) < p$fn(p$x0)
 )
 ```
 
@@ -217,8 +249,10 @@ stopifnot(
 ```
 
 The table uses the stopping status and evaluation totals reported by `mize`.
-The harness also retains `nh` and `nhi` in `run$work$native`; both are zero for
-these BFGS runs. The final objective and gradient norm are checked afterward
+The harness also retains `nh`, `nhi` and, when available, `nhvp` in
+`run$work$native`. These counts are zero for the BFGS runs. The harness
+records calls to the product directly in `run$work$physical[["hvp"]]`.
+The final objective and gradient norm are checked afterward
 with the original problem callbacks, outside the optimizer's counts, so every
 row receives the same final-quality calculation.
 

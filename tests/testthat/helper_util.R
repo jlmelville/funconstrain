@@ -46,7 +46,7 @@ expect_all_checks <- function(checks) {
 }
 
 problem_factory_core_fields <- function() {
-  c("fn", "gr", "he", "fg", "x0", "fmin", "xmin")
+  c("fn", "gr", "he", "fg", "x0", "fmin", "xmin", "hvp")
 }
 
 get_problem_factory <- function(name) {

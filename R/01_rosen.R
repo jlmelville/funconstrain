@@ -31,7 +31,7 @@
 #' res <- stats::optim(c(0.1, 0.2), fun$fn, fun$gr, method = "L-BFGS-B")
 #' @export
 rosen <- function() {
-  list(
+  fixed_problem(
     m = NA,
     fn = function(x) {
       x <- promote_integer(x)

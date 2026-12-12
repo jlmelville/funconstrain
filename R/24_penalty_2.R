@@ -203,6 +203,28 @@ penalty_2 <- function() {
       rep(0.5, n)
     },
     fmin = 9.376293e-6,
-    xmin = c(0.1999993, 0.19131669, 0.48010149, 0.5188454) # n=4 case
+    xmin = c(0.1999993, 0.19131669, 0.48010149, 0.5188454), # n=4 case
+    hvp = function(par, v) {
+      v <- product_direction(par, v)
+      par <- promote_integer(par)
+      n <- validate_dimension(length(par), "Penalty Function II")
+      # The quadratic constraint gives a diagonal plus a rank-one term.
+      weight <- rev(seq_len(n))
+      wx <- weight * par
+      out <- 4 * (sum(wx * par) - 1) * weight * v + 8 * sum(wx * v) * wx
+      out[1] <- out[1] + 2 * v[1]
+      if (n > 1) {
+        i <- 2:n
+        j <- i - 1
+        ex <- exp(0.1 * par)
+        target <- exp(0.1 * seq_len(n))
+        r <- ex[i] + ex[j] - target[i] - target[j]
+        pair <- ex[i] * v[i] + ex[j] * v[j]
+        out[j] <- out[j] + 0.02 * a * ex[j] * (pair + r * v[j])
+        out[i] <- out[i] +
+          0.02 * a * ex[i] * (pair + (r + 2 * ex[i] - e) * v[i])
+      }
+      out
+    }
   )
 }

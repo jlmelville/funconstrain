@@ -19,10 +19,13 @@
 #'   - `m_configurable` reports whether `m` is a factory argument; and
 #'   - `m_default` is the effective `m` at `n_default`.
 #'
-#'   `funconstrain_problem()` returns a plain list with `fn`, `gr`, `he`, and
-#'   `fg` callbacks; a concrete numeric `x0`; and `problem`, `configuration`,
-#'   and `reference` metadata. The callbacks accept only vectors whose length
-#'   equals `configuration$effective$n`.
+#'   `funconstrain_problem()` returns a plain list with `fn`, `gr`, `he`, `fg`
+#'   and `hvp` callbacks, a concrete numeric `x0` and metadata in `problem`,
+#'   `configuration` and `reference`. Each parameter vector must have length
+#'   `configuration$effective$n`. The Hessian-vector product `hvp(par, v)`
+#'   also takes a numeric direction `v` of that length. It returns the
+#'   product as a numeric vector. Variable-dimensional problems compute
+#'   it without forming the Hessian.
 #'
 #'   `configuration` records normalized explicit requests under `requested`
 #'   (omitted values remain `NULL`) and concrete integer values under
@@ -52,6 +55,8 @@
 #'
 #' variable_n <- funconstrain_problem("chebyquad", n = 10)
 #' length(variable_n$x0)
+#' direction <- seq_along(variable_n$x0)
+#' variable_n$hvp(variable_n$x0, direction)
 #'
 #' configurable_m <- funconstrain_problem("jenn_samp", m = 20)
 #' configurable_m$configuration$effective
@@ -138,6 +143,12 @@ funconstrain_problem <- function(name, n = NULL, m = NULL) {
         effective_n,
         effective_m
       )
+    ),
+    hvp = pin_problem_callback(
+      testfun$hvp,
+      effective_n,
+      spec$title,
+      product = TRUE
     )
   )
 }
@@ -259,12 +270,12 @@ validate_resolved_x0 <- function(x0, n, problem) {
   invisible(x0)
 }
 
-pin_problem_callback <- function(callback, n, problem) {
+pin_problem_callback <- function(callback, n, problem, product = FALSE) {
   force(callback)
   force(n)
   force(problem)
 
-  function(par) {
+  check_length <- function(par) {
     if (length(par) != n) {
       stop(
         problem,
@@ -272,6 +283,15 @@ pin_problem_callback <- function(callback, n, problem) {
         n
       )
     }
+  }
+  if (product) {
+    return(function(par, v) {
+      check_length(par)
+      callback(par, v)
+    })
+  }
+  function(par) {
+    check_length(par)
     callback(par)
   }
 }

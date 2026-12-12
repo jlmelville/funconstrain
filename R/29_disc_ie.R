@@ -120,6 +120,18 @@ disc_ie <- function() {
       t * (t - 1)
     },
     fmin = 0,
-    xmin = c(-0.07502213, -0.1319762, -0.1648488, -0.1646647, -0.1174177) # n=5 case
+    xmin = c(-0.07502213, -0.1319762, -0.1648488, -0.1646647, -0.1174177), # n=5 case
+    hvp = function(par, v) {
+      v <- product_direction(par, v)
+      par <- promote_integer(par)
+      n <- validate_dimension(length(par), "Discrete Integral Equation")
+      h <- 1 / (n + 1)
+      t <- seq_len(n) * h
+      u <- par + t + 1
+      r <- par + 0.5 * h * integral_sum(u^3, t)
+      dr <- v + 1.5 * h * integral_sum(u^2 * v, t)
+      change <- 2 * u * v * integral_sum(r, t) + u^2 * integral_sum(dr, t)
+      2 * dr + 3 * h * change
+    }
   )
 }

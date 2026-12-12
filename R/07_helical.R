@@ -57,7 +57,7 @@ helical <- function() {
     res
   }
 
-  list(
+  fixed_problem(
     fn = function(par) {
       par <- promote_integer(par)
       validate_dimension(

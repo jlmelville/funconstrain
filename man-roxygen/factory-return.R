@@ -6,6 +6,9 @@
 #'   the gradient vector.
 #' - `he`: Hessian function. It takes a numeric parameter vector and returns the
 #'   Hessian matrix of second derivatives.
+#' - `hvp`: Hessian-vector product. `hvp(par, v)` returns the Hessian at
+#'   `par` times `v` as a numeric vector. Supply numeric vectors of the same
+#'   length. Variable-dimensional problems compute the product directly.
 #' - `fg`: Combined objective and gradient function. It takes a numeric
 #'   parameter vector and returns a list with members `fn` and `gr`.
 #' - `x0`: Suggested starting point. For fixed-dimension problems this is a

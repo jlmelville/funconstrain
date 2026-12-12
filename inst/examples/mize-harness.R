@@ -15,11 +15,12 @@ as_mize_fg <- function(problem) {
     )
   }
 
+  callbacks$hvp <- problem[["hvp"]]
   callbacks
 }
 
 count_mize_callbacks <- function(fg) {
-  callback_names <- c("fn", "gr", "fg", "hs")
+  callback_names <- c("fn", "gr", "fg", "hs", "hvp")
   counts <- new.env(parent = emptyenv())
   for (callback_name in callback_names) {
     counts[[callback_name]] <- 0L
@@ -207,6 +208,8 @@ run_mize_problem <- function(
         ng = if (is.null(result)) NULL else result$ng,
         nh = if (is.null(result)) NULL else result$nh,
         nhi = if (is.null(result)) NULL else result$nhi,
+        # Versions without product support have no native count.
+        nhvp = result[["nhvp"]],
         iter = if (is.null(result)) NULL else result[["iter"]]
       ),
       physical = counted$counts()

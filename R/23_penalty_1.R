@@ -129,6 +129,12 @@ penalty_1 <- function() {
       1:n
     },
     fmin = 2.24997e-5,
-    xmin = c(0.2500075, 0.2500075, 0.2500075, 0.2500075) # n=4 case
+    xmin = c(0.2500075, 0.2500075, 0.2500075, 0.2500075), # n=4 case
+    hvp = function(par, v) {
+      v <- product_direction(par, v)
+      par <- promote_integer(par)
+      validate_dimension(length(par), "Penalty Function I")
+      (2 * a + 4 * (sum(par^2) - 0.25)) * v + 8 * sum(par * v) * par
+    }
   )
 }

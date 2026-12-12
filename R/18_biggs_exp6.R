@@ -44,7 +44,7 @@
 biggs_exp6 <- function(m = 13) {
   m <- validate_dimension(m, "Biggs EXP6", min = 6L, label = "m")
 
-  list(
+  fixed_problem(
     fn = function(par) {
       par <- promote_integer(par)
       validate_dimension(length(par), "Biggs EXP6", min = 6L, max = 6L)

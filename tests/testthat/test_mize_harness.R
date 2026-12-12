@@ -15,7 +15,7 @@ test_that("mize adapter maps callbacks and counts physical calls", {
   problem <- funconstrain_problem("rosen")
 
   callbacks <- harness$as_mize_fg(problem)
-  expect_named(callbacks, c("fn", "gr", "fg", "hs"))
+  expect_named(callbacks, c("fn", "gr", "fg", "hs", "hvp"))
   expect_identical(callbacks$hs, problem$he)
 
   counted <- harness$count_mize_callbacks(callbacks)
@@ -24,9 +24,10 @@ test_that("mize adapter maps callbacks and counts physical calls", {
   counted$fg$gr(problem$x0)
   counted$fg$fg(problem$x0)
   counted$fg$hs(problem$x0)
+  counted$fg$hvp(problem$x0, c(1, -1))
   expect_identical(
     counted$counts(),
-    c(fn = 2L, gr = 1L, fg = 1L, hs = 1L)
+    c(fn = 2L, gr = 1L, fg = 1L, hs = 1L, hvp = 1L)
   )
 })
 
@@ -88,6 +89,25 @@ test_that("Hessian work retains native and physical count meanings", {
   expect_identical(run$work$native$nh, 2)
   expect_identical(run$work$native$nhi, 0)
   expect_identical(run$work$physical[["hs"]], 2L)
+})
+
+test_that("TN reports the same product count as the harness when supported", {
+  skip_if_not_installed("mize", minimum_version = "0.3.0")
+  harness <- load_mize_harness()
+  run <- harness$run_mize_problem(
+    "ex_rosen",
+    method = "TN",
+    controls = list(max_iter = 2)
+  )
+  expect_null(run$conditions$error)
+  calls <- run$work$physical[["hvp"]]
+  count <- run$work$native[["nhvp"]]
+  if (is.null(count)) {
+    expect_equal(calls, 0)
+  } else {
+    expect_gt(calls, 0)
+    expect_equal(count, calls)
+  }
 })
 
 test_that("hard budgets preserve absent native quality without fabrication", {

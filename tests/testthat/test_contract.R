@@ -10,6 +10,7 @@ test_that("problem factories expose documented core fields", {
       fn_is_function = is.function(testfun$fn),
       gr_is_function = is.function(testfun$gr),
       he_is_function = is.function(testfun$he),
+      hvp_is_function = is.function(testfun$hvp),
       fg_is_function = is.function(testfun$fg),
       fmin_is_numeric = is.numeric(testfun$fmin),
       fmin_is_scalar = length(testfun$fmin) == 1L,

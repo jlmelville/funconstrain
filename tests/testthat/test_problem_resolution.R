@@ -39,7 +39,8 @@ test_that("every catalog default resolves to the public list contract", {
           "x0",
           "problem",
           "configuration",
-          "reference"
+          "reference",
+          "hvp"
         )
       ),
       problem_fields_match = identical(

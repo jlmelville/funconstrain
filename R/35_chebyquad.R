@@ -63,6 +63,62 @@ chebyquad <- function(m = NULL) {
     m
   }
 
+  curvature_at <- function(x, v = NULL) {
+    x <- promote_integer(x)
+    n <- validate_dimension(length(x), "Chebyquad")
+    current_m <- effective_m(n)
+    y <- 2 * x - 1
+    if (is.null(v)) {
+      jacobian <- matrix(0, current_m, n)
+    } else {
+      product <- numeric(n)
+    }
+    curvature <- numeric(n)
+
+    # T0 and T1 at y, with derivatives taken with respect to x.
+    t0 <- rep(1, n)
+    t1 <- y
+    dt0 <- numeric(n)
+    dt1 <- rep(2, n)
+    d2t0 <- numeric(n)
+    d2t1 <- numeric(n)
+    for (i in seq_len(current_m)) {
+      if (i > 1) {
+        # Differentiate T[i] = 2 * y * T[i - 1] - T[i - 2] twice.
+        ti <- 2 * y * t1 - t0
+        dti <- 4 * t1 + 2 * y * dt1 - dt0
+        d2ti <- 8 * dt1 + 2 * y * d2t1 - d2t0
+        t0 <- t1
+        t1 <- ti
+        dt0 <- dt1
+        dt1 <- dti
+        d2t0 <- d2t1
+        d2t1 <- d2ti
+      }
+
+      residual <- sum(t1) / n
+      if (i %% 2 == 0) {
+        residual <- residual + 1 / (i^2 - 1)
+      }
+      row <- dt1 / n
+      if (is.null(v)) {
+        jacobian[i, ] <- row
+      } else {
+        product <- product + sum(row * v) * row
+      }
+      curvature <- curvature + residual * d2t1
+    }
+
+    # Each residual is a sum of univariate polynomials, so its own
+    # Hessian contributes only to the diagonal of the exact Hessian.
+    if (!is.null(v)) {
+      return(2 * product + (2 / n) * curvature * v)
+    }
+    hessian <- 2 * crossprod(jacobian)
+    diag(hessian) <- diag(hessian) + (2 / n) * curvature
+    hessian
+  }
+
   list(
     m = NA,
     fn = function(par) {
@@ -136,49 +192,7 @@ chebyquad <- function(m = NULL) {
       }
       grad
     },
-    he = function(x) {
-      x <- promote_integer(x)
-      n <- validate_dimension(length(x), "Chebyquad")
-      current_m <- effective_m(n)
-      y <- 2 * x - 1
-      jacobian <- matrix(0, current_m, n)
-      curvature <- numeric(n)
-
-      # T0 and T1 at y, with derivatives taken with respect to x.
-      t0 <- rep(1, n)
-      t1 <- y
-      dt0 <- numeric(n)
-      dt1 <- rep(2, n)
-      d2t0 <- numeric(n)
-      d2t1 <- numeric(n)
-      for (i in seq_len(current_m)) {
-        if (i > 1) {
-          # Differentiate T[i] = 2 * y * T[i - 1] - T[i - 2] twice.
-          ti <- 2 * y * t1 - t0
-          dti <- 4 * t1 + 2 * y * dt1 - dt0
-          d2ti <- 8 * dt1 + 2 * y * d2t1 - d2t0
-          t0 <- t1
-          t1 <- ti
-          dt0 <- dt1
-          dt1 <- dti
-          d2t0 <- d2t1
-          d2t1 <- d2ti
-        }
-
-        residual <- sum(t1) / n
-        if (i %% 2 == 0) {
-          residual <- residual + 1 / (i^2 - 1)
-        }
-        jacobian[i, ] <- dt1 / n
-        curvature <- curvature + residual * d2t1
-      }
-
-      # Each residual is a sum of univariate polynomials, so its own
-      # Hessian contributes only to the diagonal of the exact Hessian.
-      hessian <- 2 * crossprod(jacobian)
-      diag(hessian) <- diag(hessian) + (2 / n) * curvature
-      hessian
-    },
+    he = function(x) curvature_at(x),
 
     fg = function(par) {
       par <- promote_integer(par)
@@ -246,6 +260,10 @@ chebyquad <- function(m = NULL) {
       0.8069092,
       0.5000000,
       0.7336713
-    ) # n = 8
+    ), # n = 8
+    hvp = function(par, v) {
+      v <- product_direction(par, v)
+      curvature_at(par, v)
+    }
   )
 }

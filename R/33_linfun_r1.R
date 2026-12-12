@@ -121,6 +121,17 @@ linfun_r1 <- function(m = 100) {
     },
     # One solution of the weighted sum constraint at n = 5, m = 100.
     fmin = 100 * 99 / (2 * 201),
-    xmin = c(3 / 201, 0, 0, 0, 0)
+    xmin = c(3 / 201, 0, 0, 0, 0),
+    hvp = function(par, v) {
+      v <- product_direction(par, v)
+      n <- validate_dimension(length(par), "Linear Function - Rank 1")
+      if (m < n) {
+        stop("Linear Function - Rank 1: m must be >= n")
+      }
+      j <- seq_len(n)
+      # Twice the sum of squares from 1 to m.
+      scale <- m * (m + 1) * (2 * m + 1) / 3
+      scale * sum(j * v) * j
+    }
   )
 }

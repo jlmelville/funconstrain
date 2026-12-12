@@ -169,6 +169,18 @@ disc_bv <- function() {
       t * (t - 1)
     },
     fmin = 0,
-    xmin = c(-0.07502213, -0.1319762, -0.1648488, -0.1646647, -0.1174177) # n=5 case
+    xmin = c(-0.07502213, -0.1319762, -0.1648488, -0.1646647, -0.1174177), # n=5 case
+    hvp = function(par, v) {
+      v <- product_direction(par, v)
+      par <- promote_integer(par)
+      n <- validate_dimension(length(par), "Discrete Boundary Value")
+      h <- 1 / (n + 1)
+      u <- par + seq_len(n) * h + 1
+      neighbors <- function(x) c(0, x[-n]) + c(x[-1], 0)
+      r <- 2 * par - neighbors(par) + 0.5 * h^2 * u^3
+      d <- 2 + 1.5 * h^2 * u^2
+      dr <- d * v - neighbors(v)
+      2 * (d * dr - neighbors(dr) + 3 * h^2 * u * r * v)
+    }
   )
 }

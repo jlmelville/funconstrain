@@ -131,6 +131,14 @@ var_dim <- function() {
       1 - (1:n) / n
     },
     fmin = 0,
-    xmin = rep(1, 6) # n=6 example
+    xmin = rep(1, 6), # n=6 example
+    hvp = function(par, v) {
+      v <- product_direction(par, v)
+      par <- promote_integer(par)
+      n <- validate_dimension(length(par), "Variably Dimensioned")
+      j <- seq_len(n)
+      r <- sum(j * (par - 1))
+      2 * v + (2 + 12 * r^2) * sum(j * v) * j
+    }
   )
 }

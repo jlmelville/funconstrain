@@ -45,7 +45,7 @@
 #' @export
 jenn_samp <- function(m = 10) {
   m <- validate_dimension(m, "Jennrich-Sampson", min = 2L, label = "m")
-  list(
+  fixed_problem(
     m = NA,
     fn = function(par) {
       par <- promote_integer(par)

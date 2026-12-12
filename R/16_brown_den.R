@@ -43,7 +43,7 @@
 brown_den <- function(m = 20) {
   m <- validate_dimension(m, "Brown Dennis", min = 4L, label = "m")
 
-  list(
+  fixed_problem(
     fn = function(par) {
       par <- promote_integer(par)
       validate_dimension(length(par), "Brown Dennis", min = 4L, max = 4L)

@@ -106,7 +106,7 @@ gulf <- function(m = 99) {
     list(fn = sum(fi * fi), gr = c(dx, dy, dz))
   }
 
-  list(
+  fixed_problem(
     fn = function(par) {
       par <- promote_integer(par)
       check_domain(par)

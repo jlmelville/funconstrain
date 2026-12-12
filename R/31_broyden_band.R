@@ -167,6 +167,24 @@ broyden_band <- function() {
       rep(-1, n)
     },
     fmin = 0,
-    xmin = c(-0.4283029, -0.4765965, -0.5196377, -0.5588620, -0.5588620) # n = 5 case
+    xmin = c(-0.4283029, -0.4765965, -0.5196377, -0.5588620, -0.5588620), # n = 5 case
+    hvp = function(par, v) {
+      v <- product_direction(par, v)
+      par <- promote_integer(par)
+      n <- validate_dimension(length(par), "Broyden Banded")
+      # Accumulate the contribution of each residual on its own band.
+      center <- 2 + 15 * par^2
+      side <- 1 + 2 * par
+      terms <- par + par^2
+      out <- numeric(n)
+      for (i in seq_len(n)) {
+        j <- band_j(i, n)
+        r <- (2 + 5 * par[i]^2) * par[i] + 1 - sum(terms[j])
+        dr <- center[i] * v[i] - sum(side[j] * v[j])
+        out[i] <- out[i] + center[i] * dr + 30 * par[i] * v[i] * r
+        out[j] <- out[j] - side[j] * dr - 2 * r * v[j]
+      }
+      2 * out
+    }
   )
 }
