@@ -1,4 +1,4 @@
-# funconstrain (development version)
+# funconstrain 0.2.0
 
 - Use `funconstrain_catalog(collection = "cutest")` to discover `dixon3dq()`,
   `arwhead()`, `bdqrtic()`, `curly10()`, `curly20()`, `curly30()` and

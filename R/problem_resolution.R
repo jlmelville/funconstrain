@@ -2,26 +2,30 @@
 #'
 #' By default, `funconstrain_catalog()` lists the 35 Moré--Garbow--Hillstrom
 #' (MGH) problems in paper order. Use `collection = "cutest"` to browse the
-#' selected CUTEst problems. `funconstrain_problem()` resolves an exact name
-#' from either collection and optional dimensions to a solver-neutral problem.
+#' selected CUTEst problems. Pass a name from either collection to
+#' `funconstrain_problem()` to get a starting point and functions you can
+#' pass to an optimizer.
 #'
 #' @param collection Either `"mgh"` (the default) or `"cutest"`.
 #' @param name A single exact factory name from the `name` column of
 #'   `funconstrain_catalog()`.
 #' @param n Optional number of parameters. `NULL` uses the problem default.
-#' @param m Optional number of residuals. `NULL` uses the problem default or
-#'   the count derived from `n`. Leave this at `NULL` for a problem with no
-#'   residual count.
+#' @param m Optional number of residuals. `NULL` uses the default for the
+#'   chosen `n`. When `m_configurable` is `TRUE`, you can choose `m` within
+#'   the range given in the problem's help. Otherwise an explicit `m` must match
+#'   the fixed count or the count derived from `n`. Omit `m` for [arwhead()]
+#'   and the [CURLY problems][curly10()], which have no residual count.
 #'
 #' @return `funconstrain_catalog()` returns a data frame with one row per
-#'   problem and these columns:
+#'   problem. The columns describe the problem and its default dimensions.
 #'
-#'   - `number` is the MGH paper number or `NA` for CUTEst;
-#'   - `name` and `title` identify the problem;
-#'   - `n_kind` is either `"fixed"` or `"variable"`;
-#'   - `n_default` is the default parameter dimension;
-#'   - `m_configurable` reports whether `m` is a factory argument; and
-#'   - `m_default` is the effective `m` at `n_default`, or `NA` if undefined.
+#'   - `number` is the MGH paper number or `NA` for CUTEst.
+#'   - `name` is the factory name to pass to `funconstrain_problem()`.
+#'   - `title` is the problem title.
+#'   - `n_kind` is either `"fixed"` or `"variable"`.
+#'   - `n_default` is the default number of parameters.
+#'   - `m_configurable` reports whether the factory accepts an `m` argument.
+#'   - `m_default` is the residual count at `n_default`, or `NA` if undefined.
 #'
 #'   `funconstrain_problem()` returns a plain list with `fn`, `gr`, `he`, `fg`
 #'   and `hvp` callbacks, a concrete numeric `x0` and metadata in `problem`,

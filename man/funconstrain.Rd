@@ -6,29 +6,39 @@
 \alias{funconstrain}
 \title{funconstrain: Test functions for unconstrained minimization.}
 \description{
-Test optimization methods with the 35 Moré--Garbow--Hillstrom (MGH)
-problems or selected CUTEst problems. Browse a collection with
-\code{\link[=funconstrain_catalog]{funconstrain_catalog()}} and pass a name from either collection to
-\code{\link[=funconstrain_problem]{funconstrain_problem()}} to obtain callbacks for a particular dimension.
+Use \code{\link[=funconstrain_catalog]{funconstrain_catalog()}} to browse the 35 Moré--Garbow--Hillstrom
+(MGH) problems or selected CUTEst problems. Pass a name from either
+collection to \code{\link[=funconstrain_problem]{funconstrain_problem()}} to get a starting point, an
+objective function and its derivatives for your optimizer.
+In both collections, \code{n} is the number of parameters. For least-squares
+problems, \code{m} is the number of residuals.
 }
 \section{Selected CUTEst problems}{
 
 
-\code{funconstrain_catalog(collection = "cutest")} lists independent pure R
-implementations of a subset of CUTEst. No CUTEst installation is required.
-Each defaults to 100 parameters. For large \code{n}, use \code{hvp(par, v)} when
-you only need the action of the Hessian on a vector.
+\code{funconstrain_catalog(collection = "cutest")} lists seven problems you
+can run in R without installing \href{https://github.com/ralna/CUTEst}{CUTEst}.
+Each defaults to 100 parameters. Set \code{n} to change the size and leave
+\code{m} at its default.
 \itemize{
-\item \code{\link[=dixon3dq]{dixon3dq()}} is a tridiagonal quadratic with \code{m = n} residuals.
+\item \code{\link[=dixon3dq]{dixon3dq()}} is a quadratic with a constant tridiagonal Hessian.
+The first parameter is independent of the others.
 \item \code{\link[=arwhead]{arwhead()}} couples each of the first \code{n - 1} parameters to the last.
-\item \code{\link[=bdqrtic]{bdqrtic()}} has \code{2 * (n - 4)} residuals with overlapping windows.
+This gives the Hessian its arrowhead shape.
+\item \code{\link[=bdqrtic]{bdqrtic()}} couples overlapping groups of four parameters to the last
+one. Its residuals can't all vanish at the same point.
 \item \code{\link[=curly10]{curly10()}}, \code{\link[=curly20]{curly20()}} and \code{\link[=curly30]{curly30()}} have negative curvature near
-the start and can take negative objective values.
-\item \code{\link[=extrosnb]{extrosnb()}} links adjacent parameters in a single Rosenbrock chain
-with \code{m = n} residuals.
+the start. Each term involves up to 11, 21 or 31 parameters, respectively.
+\item \code{\link[=extrosnb]{extrosnb()}} links adjacent parameters in one long Rosenbrock chain.
+The MGH problem \code{\link[=ex_rosen]{ex_rosen()}} uses independent pairs.
 }
 
-ARWHEAD and the CURLY problems have no residual count in the catalogue.
+DIXON3DQ and EXTROSNB each have \code{m = n} residuals and BDQRTIC has
+\code{m = 2 * (n - 4)}. ARWHEAD and the CURLY problems have no residual
+count, so their \code{m_default} entries are \code{NA}.
+
+The help page for each problem links to its definition in the
+\href{https://github.com/ralna/SIF/tree/54588673de0b7105a0e78d432a767236cbfd27a4}{CUTEst SIF collection}.
 }
 
 \section{Moré--Garbow--Hillstrom problems}{
@@ -42,105 +52,68 @@ objective sums the squares of \code{m} residuals of the same \code{n} parameters
 f([x1, x2, ..., xn]) = sum(i = 1:m) fi([x1, x2, ..., xn]) ^ 2}
 }
 
-\section{Function Details}{
+\section{Choosing the dimensions}{
 
 
-The documentation of each function provides details on:
+With \code{\link[=funconstrain_problem]{funconstrain_problem()}}, you choose the dimensions once. For example,
+\code{funconstrain_problem("ex_rosen", n = 6)} gives you a starting vector
+of length six and functions that expect six parameters.
+
+You can also call a problem's \emph{factory} directly. With
+\code{p <- ex_rosen()}, you can use \code{p$x0(6)} for one run and \code{p$x0(8)}
+for the next. The functions in \code{p} use the length of the parameter
+vector you pass them.
+
+For MGH problems, \code{m} can be fixed, depend on \code{n}, or be an argument
+you can set yourself. Look for \code{m_configurable} in \code{\link[=funconstrain_catalog]{funconstrain_catalog()}}.
+If it's \code{TRUE}, you can pass \code{m} to the factory or to
+\code{\link[=funconstrain_problem]{funconstrain_problem()}}. For example, \code{\link[=chebyquad]{chebyquad()}} defaults to
+\code{m = n} and allows any \code{m >= n}.
+}
+
+\section{What a factory returns}{
+
+
+Each factory returns a list. To pass a problem to \code{\link[stats:optim]{stats::optim()}},
+you'll usually need just the first three items below.
 \itemize{
-\item \code{m}: The number of summand functions, \eqn{f_i}{fi}. Some functions are
-defined for a fixed \code{m}, others require the user to specify a value of \code{m}.
-\item \code{n}: The number of parameters. Some functions are defined for a fixed value
-of \code{n}, others allow different values of \code{n} to be specified. This is done
-by passing a vector of parameters of the desired length to the objective
-function.
-\item The values and locations of minima. Some functions have multiple minima,
-which can make them less desirable for comparing methods. Some functions
-have only the value of the objective function at the minima specified, and
-not the location.
-}
-}
-
-\section{Test Function Parameters}{
-
-
-Most numerical optimization methods use both the objective value and the
-gradient of the value with respect to the parameters. Some methods can also
-use a Hessian. So for a given test problem, you will want the objective
-function itself, functions to calculate derivatives, and a place to start the
-optimization from. The functions provided by funconstrain are therefore not
-used directly in an optimization method. They are factory functions which
-generate the objective, derivative, and starting-point objects you want.
-
-The test problems are all generated by calling the desired function. Some
-functions have the following parameter:
-\itemize{
-\item \code{m}: The number of summand functions as described above. This needs only
-to be provided when the test problem allows for variable \code{m}. Default
-values are provided in all these cases, but be aware that the defaults were
-chosen arbitrarily, and some functions put a restriction on the acceptable
-value of \code{m} based on the number of parameters, \code{n}. If in doubt, ensure
-it is specified explicitly.
-}
+\item \code{x0} gives the suggested starting point. It's a numeric vector for
+fixed-size problems. For a variable number of parameters, call
+\code{x0(n)} to choose a size or \code{x0()} to use the default.
+\item \code{fn} evaluates the objective at a numeric vector of \code{n} parameters
+and returns a single number.
+\item \code{gr} returns the gradient at that point as a vector of length \code{n}.
+\item \code{fg} returns both results in a list with elements \code{fn} and \code{gr}.
+This can save work when the calculations share intermediate results.
+\item \code{he} returns the Hessian as an \code{n} by \code{n} matrix.
+\item \code{hvp(par, v)} multiplies the Hessian at \code{par} by the direction \code{v}.
+Both arguments are numeric vectors of length \code{n}. Problems with
+variable \code{n} compute the product directly, which avoids storing the
+full matrix. Fixed-size problems use \code{he}.
+\item \code{fmin} is a reported minimum value, or \code{NA_real_} if unavailable.
+\item \code{xmin} is a corresponding parameter vector, or a vector of missing
+values if the factory doesn't store a particular minimizer.
 }
 
-\section{Test Function Return Value}{
+Changing \code{n} or \code{m} doesn't recalculate \code{fmin} or \code{xmin}. A minimum
+value can apply to more sizes than its stored location. Check the
+problem's \emph{Minima} section or use \code{\link[=funconstrain_problem]{funconstrain_problem()}} to check
+each reference for your chosen dimensions. For \code{\link[=bdqrtic]{bdqrtic()}} both
+references have status \code{"unavailable"} and value \code{NULL}.
 
-
-The return value is a list containing the core problem contract:
-\itemize{
-\item \code{fn}: The objective function. This takes a numeric vector of length \code{n}
-representing the set of parameters to be optimized. It returns a scalar,
-the value of the objective function.
-\item \code{gr}: The gradient function of the objective. This takes a numeric vector
-of length \code{n} and returns the gradient vector of the same length.
-\item \code{he}: The Hessian function of the objective. This takes a numeric vector
-of length \code{n} and returns an \code{n} by \code{n} numeric matrix.
-\item \code{hvp}: The Hessian-vector product. \code{hvp(par, v)} takes two numeric
-vectors of length \code{n} and returns the Hessian at \code{par} times \code{v} as a
-numeric vector of length \code{n}. Fixed-dimensional problems multiply the
-small Hessian by \code{v}. Variable-dimensional problems compute the
-product directly, without allocating the Hessian.
-\item \code{fg}: A function which calculates both the objective function and the
-gradient in one call. This takes a numeric vector of length \code{n} and returns
-a list with two members: \code{fn}, the scalar objective function; and \code{gr}, the
-gradient vector. This is a convenience function: not all optimization
-methods can make use of it, but for those that can, it is common to require
-both the function and gradient for a given set of parameters, and there is
-often a lot of shared calculation that can make calculating both at the
-same time more efficient than calling the \code{fn} and \code{gr} functions
-separately.
-\item \code{x0}: A suggested starting location. For fixed-dimension problems this is a
-fixed-length numeric vector. Where \code{n} can have multiple values, this is a
-function which takes one value, \code{n}, and returns a numeric vector of length
-\code{n}. Where \code{x0} is a function, \code{n} also has a default. In MGH paper
-order the default dimensions increase from 2 to 50.
-\item \code{fmin}: A reported minimum objective value, or \code{NA_real_} if unavailable.
-\item \code{xmin}: A corresponding reported parameter vector, or an \code{NA} vector when
-no single minimizer is stored.
-}
-
-For problems with variable \code{n} or configurable \code{m}, these stored references
-may apply only to the configuration described in the factory's Minima
-section; they are not recalculated for other choices of \code{n} or \code{m}. In some
-cases, \code{fmin} applies more broadly than the stored \code{xmin}.
-
-Some factories also include \code{m}, a metadata field for the number of summand
-functions. It is absent for most factories, \code{NA} for \code{beale()},
-\code{brown_bs()}, \code{chebyquad()}, \code{freud_roth()}, \code{jenn_samp()}, \code{powell_bs()},
-and \code{rosen()}, and numeric for \code{linfun_fr()}, \code{linfun_r1()},
-\code{linfun_r1z()}, and \code{trigon()}. Use the documented function arguments and
-the length of the parameter vector for problem setup; \code{m} is not part of the
-core return contract needed by optimizers.
-
-It's much more straightforward than it sounds. See the 'Examples' section
-below or the examples in each function.
+Some MGH factories also return a field called \code{m}. It's numeric for
+\code{\link[=linfun_fr]{linfun_fr()}}, \code{\link[=linfun_r1]{linfun_r1()}}, \code{\link[=linfun_r1z]{linfun_r1z()}} and \code{\link[=trigon]{trigon()}}, and \code{NA}
+for \code{\link[=beale]{beale()}}, \code{\link[=brown_bs]{brown_bs()}}, \code{\link[=chebyquad]{chebyquad()}}, \code{\link[=freud_roth]{freud_roth()}}, \code{\link[=jenn_samp]{jenn_samp()}},
+\code{\link[=powell_bs]{powell_bs()}} and \code{\link[=rosen]{rosen()}}. Other factories omit it. To find the
+residual count for your chosen dimensions, use
+\code{configuration$effective$m} from \code{\link[=funconstrain_problem]{funconstrain_problem()}}.
 }
 
 \section{Numbered MGH functions}{
 
 
-The names of the test functions are given below, using the same numbering as
-in the original Moré, Garbow and Hillstrom paper:
+These numbers follow the original paper. Use them with \code{\link[=fufn]{fufn()}} or
+\code{\link[=fufnrun]{fufnrun()}} to try the problems with \href{https://cran.r-project.org/package=optimx}{optimx}.
 \enumerate{
 \item \code{\link[=rosen]{rosen()}} Rosenbrock function.
 \item \code{\link[=freud_roth]{freud_roth()}} Freudenstein and Roth function.
@@ -178,78 +151,36 @@ in the original Moré, Garbow and Hillstrom paper:
 \item \code{\link[=linfun_r1z]{linfun_r1z()}} Linear function - rank 1 with zero columns and rows.
 \item \code{\link[=chebyquad]{chebyquad()}} Chebyquad function.
 }
-
-For details, see the specific function help text.
 }
 
 \examples{
-
-# Fixed m and n
-# The famous Rosenbrock function has fixed m and n (2 in each case)
-rbrock <- rosen()
-# Pass the objective function, gradient and starting point to an optimization
-# method:
-res <- stats::optim(par = rbrock$x0, fn = rbrock$fn, gr = rbrock$gr,
-method = "L-BFGS-B")
-# Or feel free to ignore the suggested starting point and use your own:
-res <- stats::optim(par = c(1.2, 1.2), fn = rbrock$fn, gr = rbrock$gr,
-method = "L-BFGS-B")
-
-# Multiple m, fixed n
-# The gulf test problem allows for multiple m:
-gulf_m10 <- gulf(m = 10)
-res_m10 <- stats::optim(par = gulf_m10$x0, fn = gulf_m10$fn, gr =
-gulf_m10$gr, method = "L-BFGS-B")
-
-# Using a different m will give different results, although in the case
-# of the gulf problem you reach the same minimum.
-gulf_m20 <- gulf(m = 20)
-res_m20 <- stats::optim(par = gulf_m20$x0, fn = gulf_m20$fn, gr =
-gulf_m20$gr, method = "L-BFGS-B")
-
-# Derived m, multiple n
-# Chebyquad supports variable n and defaults to m = n.
-cheby <- chebyquad()
-
-# To use different values of n, we provide it to the starting point x0, which
-# is a function when n can take multiple values.
-# A five-parameter version:
-res_n5 <- stats::optim(par = cheby$x0(n = 5), fn = cheby$fn, gr = cheby$gr,
-method = "L-BFGS-B")
-# And a 10-parameter version:
-res_n10 <- stats::optim(par = cheby$x0(n = 10), fn = cheby$fn, gr = cheby$gr,
-method = "L-BFGS-B")
-
-# Set m independently by passing it to the factory, subject to m >= n.
-cheby_m10 <- chebyquad(m = 10)
-res_m10_n5 <- stats::optim(
-  par = cheby_m10$x0(n = 5), fn = cheby_m10$fn, gr = cheby_m10$gr,
-  method = "L-BFGS-B"
+# Rosenbrock has n = m = 2.
+p <- rosen()
+fit <- stats::optim(
+  p$x0, p$fn, p$gr, method = "L-BFGS-B"
 )
+p$fn(fit$par)
 
-# Multiple m, multiple n
-# The linear function full rank function requires both m and n to be
-# specified:
-lf_m10 <- linfun_fr(m = 10)
+# Gulf has n = 3. Choose m.
+g <- gulf(m = 10)
+g$fn(g$x0)
 
-# The n = 10, m = 10 solution:
-res_m10_n10 <- stats::optim(par = lf_m10$x0(n = 10), fn = lf_m10$fn, gr =
-lf_m10$gr, method = "L-BFGS-B")
+# Chebyquad defaults to m = n.
+ch <- chebyquad()
+ch$fn(ch$x0(5))
+ch$fn(ch$x0(10))
 
-# The n = 5, m = 10 solution:
-res_m10_n5 <- stats::optim(par = lf_m10$x0(n = 5), fn = lf_m10$fn, gr =
-lf_m10$gr, method = "L-BFGS-B")
+# Keep m = 10 and vary n.
+lf <- linfun_fr(m = 10)
+lf$fn(lf$x0(5))
+lf$fn(lf$x0(10))
 
-# Repeat the above, but this time with m = 20
-lf_m20 <- linfun_fr(m = 20)
-
-# The n = 10, m = 20 solution:
-res_m20_n10 <- stats::optim(par = lf_m20$x0(n = 10), fn = lf_m20$fn, gr =
-lf_m20$gr, method = "L-BFGS-B")
-
-# The n = 5, m = 20 solution:
-res_m20_n5 <- stats::optim(par = lf_m20$x0(n = 5), fn = lf_m20$fn, gr =
-lf_m20$gr, method = "L-BFGS-B")
+# A Hessian-vector product for large n
+q <- funconstrain_problem(
+  "dixon3dq", n = 10000
+)
+v <- rep(1, length(q$x0))
+head(q$hvp(q$x0, v))
 
 }
 \references{

@@ -17,20 +17,23 @@ funconstrain_problem(name, n = NULL, m = NULL)
 
 \item{n}{Optional number of parameters. \code{NULL} uses the problem default.}
 
-\item{m}{Optional number of residuals. \code{NULL} uses the problem default or
-the count derived from \code{n}. Leave this at \code{NULL} for a problem with no
-residual count.}
+\item{m}{Optional number of residuals. \code{NULL} uses the default for the
+chosen \code{n}. When \code{m_configurable} is \code{TRUE}, you can choose \code{m} within
+the range given in the problem's help. Otherwise an explicit \code{m} must match
+the fixed count or the count derived from \code{n}. Omit \code{m} for \code{\link[=arwhead]{arwhead()}}
+and the \link[=curly10]{CURLY problems}, which have no residual count.}
 }
 \value{
 \code{funconstrain_catalog()} returns a data frame with one row per
-problem and these columns:
+problem. The columns describe the problem and its default dimensions.
 \itemize{
-\item \code{number} is the MGH paper number or \code{NA} for CUTEst;
-\item \code{name} and \code{title} identify the problem;
-\item \code{n_kind} is either \code{"fixed"} or \code{"variable"};
-\item \code{n_default} is the default parameter dimension;
-\item \code{m_configurable} reports whether \code{m} is a factory argument; and
-\item \code{m_default} is the effective \code{m} at \code{n_default}, or \code{NA} if undefined.
+\item \code{number} is the MGH paper number or \code{NA} for CUTEst.
+\item \code{name} is the factory name to pass to \code{funconstrain_problem()}.
+\item \code{title} is the problem title.
+\item \code{n_kind} is either \code{"fixed"} or \code{"variable"}.
+\item \code{n_default} is the default number of parameters.
+\item \code{m_configurable} reports whether the factory accepts an \code{m} argument.
+\item \code{m_default} is the residual count at \code{n_default}, or \code{NA} if undefined.
 }
 
 \code{funconstrain_problem()} returns a plain list with \code{fn}, \code{gr}, \code{he}, \code{fg}
@@ -64,8 +67,9 @@ convergence.
 \description{
 By default, \code{funconstrain_catalog()} lists the 35 Moré--Garbow--Hillstrom
 (MGH) problems in paper order. Use \code{collection = "cutest"} to browse the
-selected CUTEst problems. \code{funconstrain_problem()} resolves an exact name
-from either collection and optional dimensions to a solver-neutral problem.
+selected CUTEst problems. Pass a name from either collection to
+\code{funconstrain_problem()} to get a starting point and functions you can
+pass to an optimizer.
 }
 \examples{
 catalog <- funconstrain_catalog()

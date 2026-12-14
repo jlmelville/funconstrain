@@ -10,6 +10,10 @@
 #' The starting point is all ones.
 #'
 #' @section Minima:
+#' The sum of squares is strictly positive. For example, the first linear
+#' residual vanishes at \eqn{x_1 = 3/4}, but the first quadratic residual
+#' can only vanish if \eqn{x_1 = 0}.
+#'
 #' No reference minimum is stored. The factory returns `NA_real_` for
 #' `fmin` and a vector of 100 missing values for `xmin`.
 #' [funconstrain_problem()] reports both as `"unavailable"`.
@@ -19,8 +23,11 @@
 #'   `hvp(par, v)`, starting point function `x0(n)` and missing references
 #'   `fmin` and `xmin`. See [funconstrain] for callback details.
 #' @references
-#' N. Andrei, [Test functions for unconstrained optimization](https://camo.ici.ro/neculai/TEST-FUNC.pdf),
-#' problem 39. See also the [BDQRTIC definition](https://github.com/ralna/SIF/blob/54588673de0b7105a0e78d432a767236cbfd27a4/BDQRTIC.SIF).
+#' The [CUTEst definition of BDQRTIC](https://github.com/ralna/SIF/blob/54588673de0b7105a0e78d432a767236cbfd27a4/BDQRTIC.SIF)
+#' cites A. R. Conn, N. I. M. Gould, M. Lescrenier and Ph. L. Toint (1988),
+#' *Performance of a multifrontal scheme for partially separable optimization*,
+#' Report 88/4, FUNDP, Namur, problem 61. See also
+#' [Andrei's problem 39](https://camo.ici.ro/neculai/TEST-FUNC.pdf#page=7).
 #' @examples
 #' p <- bdqrtic()
 #' p$fg(p$x0(5))

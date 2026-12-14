@@ -1,26 +1,36 @@
 #' funconstrain: Test functions for unconstrained minimization.
 #'
-#' Test optimization methods with the 35 Moré--Garbow--Hillstrom (MGH)
-#' problems or selected CUTEst problems. Browse a collection with
-#' [funconstrain_catalog()] and pass a name from either collection to
-#' [funconstrain_problem()] to obtain callbacks for a particular dimension.
+#' Use [funconstrain_catalog()] to browse the 35 Moré--Garbow--Hillstrom
+#' (MGH) problems or selected CUTEst problems. Pass a name from either
+#' collection to [funconstrain_problem()] to get a starting point, an
+#' objective function and its derivatives for your optimizer.
+#' In both collections, `n` is the number of parameters. For least-squares
+#' problems, `m` is the number of residuals.
 #'
 #' @section Selected CUTEst problems:
 #'
-#' `funconstrain_catalog(collection = "cutest")` lists independent pure R
-#' implementations of a subset of CUTEst. No CUTEst installation is required.
-#' Each defaults to 100 parameters. For large `n`, use `hvp(par, v)` when
-#' you only need the action of the Hessian on a vector.
+#' `funconstrain_catalog(collection = "cutest")` lists seven problems you
+#' can run in R without installing [CUTEst](https://github.com/ralna/CUTEst).
+#' Each defaults to 100 parameters. Set `n` to change the size and leave
+#' `m` at its default.
 #'
-#' - [dixon3dq()] is a tridiagonal quadratic with `m = n` residuals.
+#' - [dixon3dq()] is a quadratic with a constant tridiagonal Hessian.
+#'   The first parameter is independent of the others.
 #' - [arwhead()] couples each of the first `n - 1` parameters to the last.
-#' - [bdqrtic()] has `2 * (n - 4)` residuals with overlapping windows.
+#'   This gives the Hessian its arrowhead shape.
+#' - [bdqrtic()] couples overlapping groups of four parameters to the last
+#'   one. Its residuals can't all vanish at the same point.
 #' - [curly10()], [curly20()] and [curly30()] have negative curvature near
-#'   the start and can take negative objective values.
-#' - [extrosnb()] links adjacent parameters in a single Rosenbrock chain
-#'   with `m = n` residuals.
+#'   the start. Each term involves up to 11, 21 or 31 parameters, respectively.
+#' - [extrosnb()] links adjacent parameters in one long Rosenbrock chain.
+#'   The MGH problem [ex_rosen()] uses independent pairs.
 #'
-#' ARWHEAD and the CURLY problems have no residual count in the catalogue.
+#' DIXON3DQ and EXTROSNB each have `m = n` residuals and BDQRTIC has
+#' `m = 2 * (n - 4)`. ARWHEAD and the CURLY problems have no residual
+#' count, so their `m_default` entries are `NA`.
+#'
+#' The help page for each problem links to its definition in the
+#' [CUTEst SIF collection](https://github.com/ralna/SIF/tree/54588673de0b7105a0e78d432a767236cbfd27a4).
 #'
 #' @section Moré--Garbow--Hillstrom problems:
 #'
@@ -31,95 +41,62 @@
 #' \sum_{i = 1}^{m}f_{i}^2\left(\left[x_1, x_2, \ldots, x_n \right ]\right)}{
 #' f([x1, x2, ..., xn]) = sum(i = 1:m) fi([x1, x2, ..., xn]) ^ 2}
 #'
-#' @section Function Details:
+#' @section Choosing the dimensions:
 #'
-#' The documentation of each function provides details on:
+#' With [funconstrain_problem()], you choose the dimensions once. For example,
+#' `funconstrain_problem("ex_rosen", n = 6)` gives you a starting vector
+#' of length six and functions that expect six parameters.
 #'
-#' - `m`: The number of summand functions, \eqn{f_i}{fi}. Some functions are
-#'   defined for a fixed `m`, others require the user to specify a value of `m`.
-#' - `n`: The number of parameters. Some functions are defined for a fixed value
-#'   of `n`, others allow different values of `n` to be specified. This is done
-#'   by passing a vector of parameters of the desired length to the objective
-#'   function.
-#' - The values and locations of minima. Some functions have multiple minima,
-#'   which can make them less desirable for comparing methods. Some functions
-#'   have only the value of the objective function at the minima specified, and
-#'   not the location.
+#' You can also call a problem's *factory* directly. With
+#' `p <- ex_rosen()`, you can use `p$x0(6)` for one run and `p$x0(8)`
+#' for the next. The functions in `p` use the length of the parameter
+#' vector you pass them.
 #'
-#' @section Test Function Parameters:
+#' For MGH problems, `m` can be fixed, depend on `n`, or be an argument
+#' you can set yourself. Look for `m_configurable` in [funconstrain_catalog()].
+#' If it's `TRUE`, you can pass `m` to the factory or to
+#' [funconstrain_problem()]. For example, [chebyquad()] defaults to
+#' `m = n` and allows any `m >= n`.
 #'
-#' Most numerical optimization methods use both the objective value and the
-#' gradient of the value with respect to the parameters. Some methods can also
-#' use a Hessian. So for a given test problem, you will want the objective
-#' function itself, functions to calculate derivatives, and a place to start the
-#' optimization from. The functions provided by funconstrain are therefore not
-#' used directly in an optimization method. They are factory functions which
-#' generate the objective, derivative, and starting-point objects you want.
+#' @section What a factory returns:
 #'
-#' The test problems are all generated by calling the desired function. Some
-#' functions have the following parameter:
+#' Each factory returns a list. To pass a problem to [stats::optim()],
+#' you'll usually need just the first three items below.
 #'
-#' - `m`: The number of summand functions as described above. This needs only
-#'   to be provided when the test problem allows for variable `m`. Default
-#'   values are provided in all these cases, but be aware that the defaults were
-#'   chosen arbitrarily, and some functions put a restriction on the acceptable
-#'   value of `m` based on the number of parameters, `n`. If in doubt, ensure
-#'   it is specified explicitly.
+#' - `x0` gives the suggested starting point. It's a numeric vector for
+#'   fixed-size problems. For a variable number of parameters, call
+#'   `x0(n)` to choose a size or `x0()` to use the default.
+#' - `fn` evaluates the objective at a numeric vector of `n` parameters
+#'   and returns a single number.
+#' - `gr` returns the gradient at that point as a vector of length `n`.
+#' - `fg` returns both results in a list with elements `fn` and `gr`.
+#'   This can save work when the calculations share intermediate results.
+#' - `he` returns the Hessian as an `n` by `n` matrix.
+#' - `hvp(par, v)` multiplies the Hessian at `par` by the direction `v`.
+#'   Both arguments are numeric vectors of length `n`. Problems with
+#'   variable `n` compute the product directly, which avoids storing the
+#'   full matrix. Fixed-size problems use `he`.
+#' - `fmin` is a reported minimum value, or `NA_real_` if unavailable.
+#' - `xmin` is a corresponding parameter vector, or a vector of missing
+#'   values if the factory doesn't store a particular minimizer.
 #'
-#' @section Test Function Return Value:
+#' Changing `n` or `m` doesn't recalculate `fmin` or `xmin`. A minimum
+#' value can apply to more sizes than its stored location. Check the
+#' problem's *Minima* section or use [funconstrain_problem()] to check
+#' each reference for your chosen dimensions. For [bdqrtic()] both
+#' references have status `"unavailable"` and value `NULL`.
 #'
-#' The return value is a list containing the core problem contract:
-#'
-#' - `fn`: The objective function. This takes a numeric vector of length `n`
-#'   representing the set of parameters to be optimized. It returns a scalar,
-#'   the value of the objective function.
-#' - `gr`: The gradient function of the objective. This takes a numeric vector
-#'   of length `n` and returns the gradient vector of the same length.
-#' - `he`: The Hessian function of the objective. This takes a numeric vector
-#'   of length `n` and returns an `n` by `n` numeric matrix.
-#' - `hvp`: The Hessian-vector product. `hvp(par, v)` takes two numeric
-#'   vectors of length `n` and returns the Hessian at `par` times `v` as a
-#'   numeric vector of length `n`. Fixed-dimensional problems multiply the
-#'   small Hessian by `v`. Variable-dimensional problems compute the
-#'   product directly, without allocating the Hessian.
-#' - `fg`: A function which calculates both the objective function and the
-#'   gradient in one call. This takes a numeric vector of length `n` and returns
-#'   a list with two members: `fn`, the scalar objective function; and `gr`, the
-#'   gradient vector. This is a convenience function: not all optimization
-#'   methods can make use of it, but for those that can, it is common to require
-#'   both the function and gradient for a given set of parameters, and there is
-#'   often a lot of shared calculation that can make calculating both at the
-#'   same time more efficient than calling the `fn` and `gr` functions
-#'   separately.
-#' - `x0`: A suggested starting location. For fixed-dimension problems this is a
-#'   fixed-length numeric vector. Where `n` can have multiple values, this is a
-#'   function which takes one value, `n`, and returns a numeric vector of length
-#'   `n`. Where `x0` is a function, `n` also has a default. In MGH paper
-#'   order the default dimensions increase from 2 to 50.
-#' - `fmin`: A reported minimum objective value, or `NA_real_` if unavailable.
-#' - `xmin`: A corresponding reported parameter vector, or an `NA` vector when
-#'   no single minimizer is stored.
-#'
-#' For problems with variable `n` or configurable `m`, these stored references
-#' may apply only to the configuration described in the factory's Minima
-#' section; they are not recalculated for other choices of `n` or `m`. In some
-#' cases, `fmin` applies more broadly than the stored `xmin`.
-#'
-#' Some factories also include `m`, a metadata field for the number of summand
-#' functions. It is absent for most factories, `NA` for `beale()`,
-#' `brown_bs()`, `chebyquad()`, `freud_roth()`, `jenn_samp()`, `powell_bs()`,
-#' and `rosen()`, and numeric for `linfun_fr()`, `linfun_r1()`,
-#' `linfun_r1z()`, and `trigon()`. Use the documented function arguments and
-#' the length of the parameter vector for problem setup; `m` is not part of the
-#' core return contract needed by optimizers.
-#'
-#' It's much more straightforward than it sounds. See the 'Examples' section
-#' below or the examples in each function.
+#' Some MGH factories also return a field called `m`. It's numeric for
+#' [linfun_fr()], [linfun_r1()], [linfun_r1z()] and [trigon()], and `NA`
+#' for [beale()], [brown_bs()], [chebyquad()], [freud_roth()], [jenn_samp()],
+#' [powell_bs()] and [rosen()]. Other factories omit it. To find the
+#' residual count for your chosen dimensions, use
+#' `configuration$effective$m` from [funconstrain_problem()].
 #'
 #' @section Numbered MGH functions:
 #'
-#' The names of the test functions are given below, using the same numbering as
-#' in the original Moré, Garbow and Hillstrom paper:
+#' These numbers follow the original paper. Use them with [fufn()] or
+#' [fufnrun()] to try the problems with [optimx](https://cran.r-project.org/package=optimx).
 #'
 #' 1. [rosen()] Rosenbrock function.
 #' 2. [freud_roth()] Freudenstein and Roth function.
@@ -157,8 +134,6 @@
 #' 34. [linfun_r1z()] Linear function - rank 1 with zero columns and rows.
 #' 35. [chebyquad()] Chebyquad function.
 #'
-#' For details, see the specific function help text.
-#'
 #' @references
 #' Moré, J. J., Garbow, B. S., & Hillstrom, K. E. (1981).
 #' Testing unconstrained optimization software.
@@ -166,73 +141,33 @@
 #' <https://doi.org/10.1145/355934.355936>
 #'
 #' @examples
-#'
-#' # Fixed m and n
-#' # The famous Rosenbrock function has fixed m and n (2 in each case)
-#' rbrock <- rosen()
-#' # Pass the objective function, gradient and starting point to an optimization
-#' # method:
-#' res <- stats::optim(par = rbrock$x0, fn = rbrock$fn, gr = rbrock$gr,
-#' method = "L-BFGS-B")
-#' # Or feel free to ignore the suggested starting point and use your own:
-#' res <- stats::optim(par = c(1.2, 1.2), fn = rbrock$fn, gr = rbrock$gr,
-#' method = "L-BFGS-B")
-#'
-#' # Multiple m, fixed n
-#' # The gulf test problem allows for multiple m:
-#' gulf_m10 <- gulf(m = 10)
-#' res_m10 <- stats::optim(par = gulf_m10$x0, fn = gulf_m10$fn, gr =
-#' gulf_m10$gr, method = "L-BFGS-B")
-#'
-#' # Using a different m will give different results, although in the case
-#' # of the gulf problem you reach the same minimum.
-#' gulf_m20 <- gulf(m = 20)
-#' res_m20 <- stats::optim(par = gulf_m20$x0, fn = gulf_m20$fn, gr =
-#' gulf_m20$gr, method = "L-BFGS-B")
-#'
-#' # Derived m, multiple n
-#' # Chebyquad supports variable n and defaults to m = n.
-#' cheby <- chebyquad()
-#'
-#' # To use different values of n, we provide it to the starting point x0, which
-#' # is a function when n can take multiple values.
-#' # A five-parameter version:
-#' res_n5 <- stats::optim(par = cheby$x0(n = 5), fn = cheby$fn, gr = cheby$gr,
-#' method = "L-BFGS-B")
-#' # And a 10-parameter version:
-#' res_n10 <- stats::optim(par = cheby$x0(n = 10), fn = cheby$fn, gr = cheby$gr,
-#' method = "L-BFGS-B")
-#'
-#' # Set m independently by passing it to the factory, subject to m >= n.
-#' cheby_m10 <- chebyquad(m = 10)
-#' res_m10_n5 <- stats::optim(
-#'   par = cheby_m10$x0(n = 5), fn = cheby_m10$fn, gr = cheby_m10$gr,
-#'   method = "L-BFGS-B"
+#' # Rosenbrock has n = m = 2.
+#' p <- rosen()
+#' fit <- stats::optim(
+#'   p$x0, p$fn, p$gr, method = "L-BFGS-B"
 #' )
+#' p$fn(fit$par)
 #'
-#' # Multiple m, multiple n
-#' # The linear function full rank function requires both m and n to be
-#' # specified:
-#' lf_m10 <- linfun_fr(m = 10)
+#' # Gulf has n = 3. Choose m.
+#' g <- gulf(m = 10)
+#' g$fn(g$x0)
 #'
-#' # The n = 10, m = 10 solution:
-#' res_m10_n10 <- stats::optim(par = lf_m10$x0(n = 10), fn = lf_m10$fn, gr =
-#' lf_m10$gr, method = "L-BFGS-B")
+#' # Chebyquad defaults to m = n.
+#' ch <- chebyquad()
+#' ch$fn(ch$x0(5))
+#' ch$fn(ch$x0(10))
 #'
-#' # The n = 5, m = 10 solution:
-#' res_m10_n5 <- stats::optim(par = lf_m10$x0(n = 5), fn = lf_m10$fn, gr =
-#' lf_m10$gr, method = "L-BFGS-B")
+#' # Keep m = 10 and vary n.
+#' lf <- linfun_fr(m = 10)
+#' lf$fn(lf$x0(5))
+#' lf$fn(lf$x0(10))
 #'
-#' # Repeat the above, but this time with m = 20
-#' lf_m20 <- linfun_fr(m = 20)
-#'
-#' # The n = 10, m = 20 solution:
-#' res_m20_n10 <- stats::optim(par = lf_m20$x0(n = 10), fn = lf_m20$fn, gr =
-#' lf_m20$gr, method = "L-BFGS-B")
-#'
-#' # The n = 5, m = 20 solution:
-#' res_m20_n5 <- stats::optim(par = lf_m20$x0(n = 5), fn = lf_m20$fn, gr =
-#' lf_m20$gr, method = "L-BFGS-B")
+#' # A Hessian-vector product for large n
+#' q <- funconstrain_problem(
+#'   "dixon3dq", n = 10000
+#' )
+#' v <- rep(1, length(q$x0))
+#' head(q$hvp(q$x0, v))
 #'
 #' @name funconstrain
 "_PACKAGE"

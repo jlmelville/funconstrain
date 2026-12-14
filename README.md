@@ -26,14 +26,13 @@ package?funconstrain
 
 The [getting-started
 article](https://jlmelville.github.io/funconstrain/articles/getting-started.html)
-shows how to discover problems, resolve dimensions, run an optimizer, and
-interpret stored references.
+shows how to choose a problem, set its dimensions, run an optimizer and
+check the result against a known minimum.
 
 ## Quick start
 
-Use `funconstrain_problem()` to resolve a named problem to one numeric starting
-point, dimension-checked callbacks, and metadata for the effective
-configuration:
+To try out BFGS on Rosenbrock's function, use `funconstrain_problem()` to
+get the starting point, objective function and gradient.
 
 ```R
 library(funconstrain)
@@ -51,22 +50,22 @@ problem$fn(result$par)
 max(abs(problem$gr(result$par)))
 ```
 
-Direct factories remain available when you want the lower-level interface:
+You can also call the function for a particular problem directly.
 
 ```R
 raw_problem <- rosen()
 names(raw_problem)
 ```
 
-See `?funconstrain_catalog` for the resolver contract and
-`package?funconstrain` for the raw factory contract and full function list.
+See `package?funconstrain` for the full list of problems and
+`?funconstrain_catalog` for how to choose the dimensions.
 
 ## Selected CUTEst problems
 
-These independent R implementations run without a CUTEst installation.
-Choose a name from the catalogue and a size for your experiment. The default
-is 100 parameters. For example, you can evaluate CURLY10 at 10,000 parameters
-and multiply the Hessian by a vector without storing a dense matrix.
+You can run these problems without installing CUTEst. Each defaults to 100
+parameters. Suppose you'd like to try CURLY10 with 10,000 parameters.
+That's 100 million entries in the Hessian. If you just need the Hessian
+times a vector, `hvp()` computes the 10,000 entries of the product directly.
 
 ```R
 library(funconstrain)
@@ -75,12 +74,15 @@ funconstrain_catalog("cutest")$name
 p <- funconstrain_problem(
   "curly10", n = 10000
 )
-initial <- p$fg(p$x0)
 v <- cos(seq_along(p$x0))
 product <- p$hvp(p$x0, v)
-initial$fn
 sum(v * product) / sum(v^2)
 ```
+
+The result is negative, so the objective curves downwards along this
+direction at the starting point. See the
+[getting-started article](https://jlmelville.github.io/funconstrain/articles/getting-started.html#selected-cutest-problems)
+for help choosing a problem.
 
 ## Why do this?
 
@@ -94,9 +96,10 @@ from the paper and calculated their analytical gradients.
 
 The tests compare all 35 MGH starting points and initial objective values
 at the package defaults with values from [Netlib Algorithm 566](https://netlib.org/toms/566.gz).
-For both collections they check the callbacks against each other, compare derivatives with
-finite differences at selected points, and evaluate stored solutions at the
-dimensions they describe.
+For both collections the tests compare derivatives with finite differences
+at selected points, check Hessian-vector products against the full Hessian
+on small problems and evaluate stored solutions at the dimensions they
+describe.
 
 An optimizer can report success at a local minimum or stop at a saddle point.
 The [getting-started article](https://jlmelville.github.io/funconstrain/articles/getting-started.html)
@@ -122,10 +125,19 @@ directly, while the small fixed-dimensional problems reuse `he(par)`.
   Check the problem definition, dimensions and starting point before comparing
   results across implementations.
 - I made ample use of the excellent [Derivative Calculator](https://www.derivative-calculator.net/)
-to calculate the analytical gradients.
-- Shameless plug: I wrote this package to test [mize](https://github.com/jlmelville/mize), an R
-package for doing numerical optimization.
+  to calculate the analytical gradients.
+- [optimx](https://cran.r-project.org/package=optimx) lets you try several
+  optimizers on the same problem. The [optimx bridge](https://jlmelville.github.io/funconstrain/articles/optimx-bridge.html)
+  accepts the original MGH problem numbers.
+- I wrote this package to test [mize](https://jlmelville.github.io/mize/),
+  my own R package for numerical optimization (shameless plug).
 
 ## License
 
-[MIT License](https://opensource.org/licenses/MIT).
+`funconstrain` is distributed under the [MIT License](https://opensource.org/license/mit).
+
+The selected CUTEst problems are independent R implementations. Each help
+page links to the corresponding problem definition in Standard Input
+Format (SIF). The SIF files have their own
+[BSD 3-Clause license](https://github.com/ralna/SIF/blob/54588673de0b7105a0e78d432a767236cbfd27a4/LICENSE)
+and aren't bundled with the package.

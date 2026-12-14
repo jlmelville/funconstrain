@@ -60,6 +60,12 @@ p$fg(c(1, 2, 4, 8))
 p$hvp(p$x0(4), 1:4)
 }
 \references{
-N. Andrei, \href{https://camo.ici.ro/neculai/TEST-FUNC.pdf}{Test functions for unconstrained optimization},
-problem 55. See also the \href{https://github.com/ralna/SIF/blob/54588673de0b7105a0e78d432a767236cbfd27a4/DIXON3DQ.SIF}{DIXON3DQ definition}.
+The \href{https://github.com/ralna/SIF/blob/54588673de0b7105a0e78d432a767236cbfd27a4/DIXON3DQ.SIF}{CUTEst definition of DIXON3DQ}
+used here cites A. R. Buckley (1989), \emph{Test functions for unconstrained
+minimization}, Technical Report 1989CS-3, Dalhousie University, problem 156.
+
+\href{https://camo.ici.ro/neculai/TEST-FUNC.pdf#page=10}{Andrei's problem 55}
+also goes by the name DIXON3DQ. It uses \eqn{(x_1 - 2)^2} for the first
+term and starts the sum at \eqn{i = 1}. At the all-ones vector that
+version gives 1 and the CUTEst version gives 0.
 }

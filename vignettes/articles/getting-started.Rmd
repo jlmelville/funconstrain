@@ -9,15 +9,15 @@ description: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-`funconstrain` includes the 35 nonlinear least-squares problems used by Moré,
-Garbow, and Hillstrom (MGH) and selected CUTEst problems. We will start by
-fitting Rosenbrock with `stats::optim()`, then see how to choose a collection,
-set dimensions and use stored reference values.
+Let's try out `stats::optim()` on Rosenbrock's function. It's one of the 35
+nonlinear least-squares problems collected by Moré, Garbow and Hillstrom
+(MGH). We'll also try a much larger problem from CUTEst and see how to
+check an optimizer's results against a known minimum.
 
 ## Solve your first problem
 
-`funconstrain_problem()` returns a starting point and the functions needed by
-an optimizer:
+`funconstrain_problem()` gives us the starting point (`x0`), the objective
+function (`fn`) and its gradient (`gr`). That's all we need to try BFGS.
 
 ```{r optimize-rosen}
 library(funconstrain)
@@ -43,9 +43,6 @@ data.frame(
 A convergence code of zero means that `stats::optim()` reports successful
 completion. The small objective and gradient norm provide a second check on
 the returned point.
-
-The three fields used by `optim()` have direct roles: `x0` is the starting
-vector, `fn` is the objective, and `gr` is its gradient.
 
 ```{r optimize-rosen-check, include=FALSE}
 stopifnot(
@@ -95,14 +92,46 @@ dimensions, standard start and equations for every MGH problem.
 
 ### Selected CUTEst problems
 
-Use `collection = "cutest"` to find seven additional problems. Each defaults
-to 100 parameters and runs without a CUTEst installation. DIXON3DQ and
-EXTROSNB each have `n` residuals. BDQRTIC has `2 * (n - 4)`. For ARWHEAD and
-the CURLY problems, `m_default` is `NA`. Omit `m` when resolving these problems.
+How about a problem with 10,000 parameters? You can choose the size of
+any of the seven problems in the `"cutest"` collection. They run entirely
+in R. For a more modest starting point, the default of 100 parameters
+follows the [ADNLPProblems default in OptimizationProblems.jl](https://github.com/JuliaSmoothOptimizers/OptimizationProblems.jl/blob/76667422fbbccca76b891fd271a1d3a2d4872d24/src/ADNLPProblems/ADNLPProblems.jl#L3).
 
 ```{r cutest}
 cases <- funconstrain_catalog("cutest")
 cases[c("name", "m_default")]
+```
+
+You can leave out `m` for all seven. DIXON3DQ and EXTROSNB each have `n`
+residuals and BDQRTIC has `2 * (n - 4)`. For ARWHEAD and the CURLY
+problems the catalogue gives `NA` because there's no residual count to set.
+
+Which one should you try?
+
+- [DIXON3DQ](../reference/dixon3dq.html) is a good first check on a
+  Hessian-vector product. The Hessian is tridiagonal and stays the same
+  wherever you evaluate it.
+- [ARWHEAD](../reference/arwhead.html) lets you see what happens when
+  changing just one parameter (the last one) affects every term in the sum.
+- [BDQRTIC](../reference/bdqrtic.html) adds overlapping groups of four
+  parameters to that shared last parameter. Try it to check how your
+  optimizer decides when to stop if the sum of squares can never reach zero.
+- [EXTROSNB](../reference/extrosnb.html) is a way to make Rosenbrock's
+  function bigger. The MGH [extended Rosenbrock](../reference/ex_rosen.html)
+  uses independent pairs of parameters. EXTROSNB links each pair to the
+  next, so a long chain can have very little curvature in some directions
+  near the minimum.
+- [CURLY10, CURLY20 and CURLY30](../reference/curly10.html) let you vary
+  how many neighbours interact while keeping `n` fixed. Each term uses
+  up to 11, 21 or 31 consecutive parameters, respectively. All three have
+  negative curvature at the starting point.
+
+Let's check that last claim for CURLY10. Pick a direction `v` and use
+`hvp()` to multiply the Hessian by `v`. Take the dot product of `v` with
+the result and divide by the squared length of `v`. That gives us the
+second derivative along a unit vector in that direction.
+
+```{r curly-curvature}
 large <- funconstrain_problem(
   "curly10",
   n = 10000
@@ -112,8 +141,8 @@ hv <- large$hvp(large$x0, v)
 sum(v * hv) / sum(v^2)
 ```
 
-The negative result means that the objective curves downwards in this
-direction at the starting point. The product has 10,000 entries.
+The negative result tells us the objective curves downwards in this
+direction. We only needed the 10,000 entries of `hv` to find that out.
 The full Hessian would contain 100 million.
 
 ```{r cutest-check, include=FALSE}
@@ -122,8 +151,9 @@ stopifnot(length(hv) == 10000L, all(is.finite(hv)), sum(v * hv) < 0)
 
 ## Choose `n` or `m`
 
-For a variable-dimension problem, supply `n`. For a problem whose residual
-count can be chosen independently, supply `m`:
+For MGH problems, check the catalogue to see which dimensions you can
+choose. Here we'll change the number of parameters in one problem and
+the number of residuals in another.
 
 ```{r configurations}
 extended <- funconstrain_problem("ex_rosen", n = 4)
@@ -200,10 +230,10 @@ data.frame(
 ```
 
 The minimum value zero applies at `n = 4`, while the stored minimizer belongs
-to the package's `n = 8` example. Check the status of the particular reference
-you intend to use. The [`funconstrain_problem()`
-reference](../reference/funconstrain_catalog.html) documents the complete
-status and diagnostic vocabulary.
+to the package's `n = 8` example. For BDQRTIC, the package has neither a
+stored minimum nor a minimizer, so both have status `"unavailable"`.
+See [`funconstrain_problem()`](../reference/funconstrain_catalog.html)
+for the meaning of each status.
 
 ```{r reference-check, include=FALSE}
 stopifnot(

@@ -61,6 +61,9 @@ p$fg(p$x0(4))
 p$he(c(1, 2, 3, 0))
 }
 \references{
-N. Andrei, \href{https://camo.ici.ro/neculai/TEST-FUNC.pdf}{Test functions for unconstrained optimization},
-problem 35. See also the \href{https://github.com/ralna/SIF/blob/54588673de0b7105a0e78d432a767236cbfd27a4/ARWHEAD.SIF}{ARWHEAD definition}.
+The \href{https://github.com/ralna/SIF/blob/54588673de0b7105a0e78d432a767236cbfd27a4/ARWHEAD.SIF}{CUTEst definition of ARWHEAD}
+cites A. R. Conn, N. I. M. Gould, M. Lescrenier and Ph. L. Toint (1988),
+\emph{Performance of a multifrontal scheme for partially separable optimization},
+Report 88/4, FUNDP, Namur, problem 55. See also
+\href{https://camo.ici.ro/neculai/TEST-FUNC.pdf#page=7}{Andrei's problem 35}.
 }

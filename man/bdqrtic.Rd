@@ -25,6 +25,10 @@ The starting point is all ones.
 }
 \section{Minima}{
 
+The sum of squares is strictly positive. For example, the first linear
+residual vanishes at \eqn{x_1 = 3/4}, but the first quadratic residual
+can only vanish if \eqn{x_1 = 0}.
+
 No reference minimum is stored. The factory returns \code{NA_real_} for
 \code{fmin} and a vector of 100 missing values for \code{xmin}.
 \code{\link[=funconstrain_problem]{funconstrain_problem()}} reports both as \code{"unavailable"}.
@@ -36,6 +40,9 @@ p$fg(p$x0(5))
 p$hvp(p$x0(6), 1:6)
 }
 \references{
-N. Andrei, \href{https://camo.ici.ro/neculai/TEST-FUNC.pdf}{Test functions for unconstrained optimization},
-problem 39. See also the \href{https://github.com/ralna/SIF/blob/54588673de0b7105a0e78d432a767236cbfd27a4/BDQRTIC.SIF}{BDQRTIC definition}.
+The \href{https://github.com/ralna/SIF/blob/54588673de0b7105a0e78d432a767236cbfd27a4/BDQRTIC.SIF}{CUTEst definition of BDQRTIC}
+cites A. R. Conn, N. I. M. Gould, M. Lescrenier and Ph. L. Toint (1988),
+\emph{Performance of a multifrontal scheme for partially separable optimization},
+Report 88/4, FUNDP, Namur, problem 61. See also
+\href{https://camo.ici.ro/neculai/TEST-FUNC.pdf#page=7}{Andrei's problem 39}.
 }

@@ -15,8 +15,11 @@
 #'
 #' @template factory-return
 #' @references
-#' N. Andrei, [Test functions for unconstrained optimization](https://camo.ici.ro/neculai/TEST-FUNC.pdf),
-#' problem 35. See also the [ARWHEAD definition](https://github.com/ralna/SIF/blob/54588673de0b7105a0e78d432a767236cbfd27a4/ARWHEAD.SIF).
+#' The [CUTEst definition of ARWHEAD](https://github.com/ralna/SIF/blob/54588673de0b7105a0e78d432a767236cbfd27a4/ARWHEAD.SIF)
+#' cites A. R. Conn, N. I. M. Gould, M. Lescrenier and Ph. L. Toint (1988),
+#' *Performance of a multifrontal scheme for partially separable optimization*,
+#' Report 88/4, FUNDP, Namur, problem 55. See also
+#' [Andrei's problem 35](https://camo.ici.ro/neculai/TEST-FUNC.pdf#page=7).
 #' @examples
 #' p <- arwhead()
 #' p$fg(p$x0(4))
