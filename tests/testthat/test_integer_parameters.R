@@ -35,7 +35,13 @@ integer_parameter_cases <- list(
   linfun_fr = c(216L, 1L, 2L, 3L),
   linfun_r1 = c(216L, 1L, 2L, 3L),
   linfun_r1z = c(216L, 1L, 2L, 3L),
-  chebyquad = c(0L, 1L)
+  chebyquad = c(0L, 1L),
+  dixon3dq = c(1L, 2000000000L, -2000000000L),
+  arwhead = c(1L, 2L, 50000L),
+  bdqrtic = c(50000L, 1L, 2L, 3L, 4L, 50000L),
+  curly10 = c(2000000000L, 2000000000L),
+  curly20 = c(2000000000L, 2000000000L),
+  curly30 = c(2000000000L, 2000000000L)
 )
 
 test_that("all factories promote integer arithmetic consistently in every callback", {
@@ -56,6 +62,9 @@ test_that("all factories promote integer arithmetic consistently in every callba
         checks[[paste(label, "integer result matches")]] <-
           identical(actual, expected)
       }
+      v <- rev(x)
+      checks[[paste(name, "integer product matches")]] <-
+        identical(problem$hvp(x, v), problem$hvp(double_x, v + 0))
     }
   })
   expect_all_checks(checks)

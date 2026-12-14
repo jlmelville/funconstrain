@@ -98,6 +98,9 @@ test_that("reported xmin values evaluate to reported fmin values", {
   )
   expect_true(anyNA(factories$box_3d$xmin))
   factories$box_3d <- NULL
+  expect_identical(factories$bdqrtic$fmin, NA_real_)
+  expect_identical(factories$bdqrtic$xmin, rep(NA_real_, 100L))
+  factories$bdqrtic <- NULL
   factories[["gulf m=10"]] <- gulf(m = 10)
 
   checks <- lapply(factories, function(testfun) {

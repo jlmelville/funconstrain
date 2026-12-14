@@ -1,7 +1,7 @@
 #' Test Function Data for use with Optimx
 #'
-#' This function provides formatted data about each of the functions in
-#' this package for ease of use with the `optimx` package.
+#' This function supplies one of the 35 numbered Moré--Garbow--Hillstrom
+#' problems in a format suitable for the `optimx` package.
 #'
 #' @param fnum Function number (1-35) to return data for.
 #' @seealso [fufnrun()] to run optimx using this data.
@@ -79,7 +79,7 @@ fufn_problem_n <- function(spec) {
 #' Run Optimx Using RFO Data
 #'
 #' Use the information in an RFO file to run methods from optimx on the
-#' functions in this package and report the results.
+#' numbered Moré--Garbow--Hillstrom problems and report the results.
 #'
 #' The four lines specify the report path, problem numbers, quoted method
 #' names, and a bounds flag (`TRUE` or `FALSE`). Problems run in increasing

@@ -9,10 +9,10 @@ description: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-`funconstrain` collects the 35 nonlinear least-squares problems used by Moré,
-Garbow, and Hillstrom to test optimization software. We will start by fitting
-Rosenbrock with `stats::optim()`, then see how to choose dimensions and use the
-stored reference values.
+`funconstrain` includes the 35 nonlinear least-squares problems used by Moré,
+Garbow, and Hillstrom (MGH) and selected CUTEst problems. We will start by
+fitting Rosenbrock with `stats::optim()`, then see how to choose a collection,
+set dimensions and use stored reference values.
 
 ## Solve your first problem
 
@@ -69,8 +69,9 @@ stopifnot(
 
 ## Browse the catalogue
 
-`funconstrain_catalog()` lists all 35 problems in paper order. Here `n` is the
-number of parameters and `m` is the number of residual functions:
+`funconstrain_catalog()` and `funconstrain_catalog(collection = "mgh")` list
+the same 35 problems in paper order. Here `n` counts parameters and `m` counts
+residuals.
 
 ```{r catalog}
 catalog <- funconstrain_catalog()
@@ -89,8 +90,35 @@ knitr::kable(data.frame(
 ))
 ```
 
-The [mathematical definitions](problem-definitions.html) give the exact
-supported dimensions, standard start, and equations for every catalogue entry.
+The [mathematical definitions](problem-definitions.html) give the supported
+dimensions, standard start and equations for every MGH problem.
+
+### Selected CUTEst problems
+
+Use `collection = "cutest"` to find six additional problems. Each defaults
+to 100 parameters and runs without a CUTEst installation. DIXON3DQ has `n`
+residuals and BDQRTIC has `2 * (n - 4)`. For ARWHEAD and the CURLY problems,
+`m_default` is `NA`. Omit `m` when resolving these problems.
+
+```{r cutest}
+cases <- funconstrain_catalog("cutest")
+cases[c("name", "m_default")]
+large <- funconstrain_problem(
+  "curly10",
+  n = 10000
+)
+v <- cos(seq_along(large$x0))
+hv <- large$hvp(large$x0, v)
+sum(v * hv) / sum(v^2)
+```
+
+The negative result means that the objective curves downwards in this
+direction at the starting point. The product has 10,000 entries.
+The full Hessian would contain 100 million.
+
+```{r cutest-check, include=FALSE}
+stopifnot(length(hv) == 10000L, all(is.finite(hv)), sum(v * hv) < 0)
+```
 
 ## Choose `n` or `m`
 
@@ -260,6 +288,6 @@ evaluate its gradient. Round the numbers for display afterwards.
 ## Next steps
 
 For equations and supported dimensions, continue with [Mathematical
-definitions of the test problems](problem-definitions.html). For optimizer
+definitions of the MGH problems](problem-definitions.html). For optimizer
 examples, see [Using funconstrain with mize](mize-integration.html) or [Using
 the optimx bridge](optimx-bridge.html).

@@ -67,8 +67,9 @@ expected_problem_titles <- function() {
   )
 }
 
-test_that("catalog lists every exported factory in paper order", {
+test_that("the default catalog preserves MGH order and both cover all factories", {
   catalog <- funconstrain_catalog()
+  expect_identical(funconstrain_catalog(collection = "mgh"), catalog)
   expected_titles <- expected_problem_titles()
   exported_factories <- setdiff(
     getNamespaceExports("funconstrain"),
@@ -90,11 +91,13 @@ test_that("catalog lists every exported factory in paper order", {
   )
   expect_identical(catalog$number, seq_along(expected_titles))
   expect_identical(setNames(catalog$title, catalog$name), expected_titles)
-  expect_setequal(catalog$name, exported_factories)
+  all_names <- problem_factory_names()
+  expect_identical(anyDuplicated(all_names), 0L)
+  expect_setequal(all_names, exported_factories)
 })
 
 test_that("catalog defaults agree with the factories", {
-  catalog <- funconstrain_catalog()
+  catalog <- all_problem_catalog()
   checks <- lapply(seq_len(nrow(catalog)), function(i) {
     spec <- catalog[i, ]
     factory <- get_problem_factory(spec$name)

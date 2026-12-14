@@ -1,5 +1,5 @@
 test_that("every catalog default resolves to the public list contract", {
-  catalog <- funconstrain_catalog()
+  catalog <- all_problem_catalog()
   resolved <- expect_no_warning(lapply(seq_len(nrow(catalog)), function(i) {
     entry <- catalog[i, ]
     funconstrain_problem(entry$name)
@@ -84,7 +84,7 @@ test_that("every catalog default resolves to the public list contract", {
 })
 
 test_that("resolved callbacks are pinned and satisfy the core contract", {
-  factory_names <- funconstrain_catalog()$name
+  factory_names <- problem_factory_names()
   checks <- lapply(factory_names, function(name) {
     case <- funconstrain_problem(name)
     n <- case$configuration$effective$n
@@ -335,7 +335,7 @@ test_that("reference records distinguish their public states", {
 
 test_that("jointly applicable resolved minima agree", {
   checks <- logical()
-  for (name in funconstrain_catalog()$name) {
+  for (name in problem_factory_names()) {
     case <- funconstrain_problem(name)
     fmin <- case$reference$fmin
     xmin <- case$reference$xmin

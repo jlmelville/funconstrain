@@ -1,12 +1,29 @@
 #' funconstrain: Test functions for unconstrained minimization.
 #'
-#' The funconstrain package provides 35 test functions taken from the paper
-#' of Moré, Garbow and Hillstrom, useful for testing numerical optimization
-#' methods.
+#' Test optimization methods with the 35 Moré--Garbow--Hillstrom (MGH)
+#' problems or selected CUTEst problems. Browse a collection with
+#' [funconstrain_catalog()] and pass a name from either collection to
+#' [funconstrain_problem()] to obtain callbacks for a particular dimension.
 #'
-#' The functions all take the form of a nonlinear least squares problem, with
-#' the goal of minimizing the output of `m` functions, each of which is a
-#' function, \eqn{f_i}{fi} of the same `n` parameters:
+#' @section Selected CUTEst problems:
+#'
+#' `funconstrain_catalog(collection = "cutest")` lists independent pure R
+#' implementations of a subset of CUTEst. No CUTEst installation is required.
+#' Each defaults to 100 parameters. For large `n`, use `hvp(par, v)` when
+#' you only need the action of the Hessian on a vector.
+#'
+#' - [dixon3dq()] is a tridiagonal quadratic with `m = n` residuals.
+#' - [arwhead()] couples each of the first `n - 1` parameters to the last.
+#' - [bdqrtic()] has `2 * (n - 4)` residuals with overlapping windows.
+#' - [curly10()], [curly20()] and [curly30()] have negative curvature near
+#'   the start and can take negative objective values.
+#'
+#' ARWHEAD and the CURLY problems have no residual count in the catalogue.
+#'
+#' @section Moré--Garbow--Hillstrom problems:
+#'
+#' The default collection consists of nonlinear least-squares problems. Each
+#' objective sums the squares of `m` residuals of the same `n` parameters.
 #'
 #' \deqn{f\left(\left[x_1, x_2, \ldots, x_n \right ]\right) =
 #' \sum_{i = 1}^{m}f_{i}^2\left(\left[x_1, x_2, \ldots, x_n \right ]\right)}{
@@ -75,11 +92,9 @@
 #' - `x0`: A suggested starting location. For fixed-dimension problems this is a
 #'   fixed-length numeric vector. Where `n` can have multiple values, this is a
 #'   function which takes one value, `n`, and returns a numeric vector of length
-#'   `n`. Where `x0` is a function, `n` also has a default. Like `m`, these
-#'   defaults have been chosen arbitrarily, but with the idea that if you were
-#'   to use these test functions in the order provided in the MGH paper, the
-#'   value of `n` increases from `2` to `50`.
-#' - `fmin`: A reported minimum objective value.
+#'   `n`. Where `x0` is a function, `n` also has a default. In MGH paper
+#'   order the default dimensions increase from 2 to 50.
+#' - `fmin`: A reported minimum objective value, or `NA_real_` if unavailable.
 #' - `xmin`: A corresponding reported parameter vector, or an `NA` vector when
 #'   no single minimizer is stored.
 #'
@@ -99,7 +114,7 @@
 #' It's much more straightforward than it sounds. See the 'Examples' section
 #' below or the examples in each function.
 #'
-#' @section Available Functions:
+#' @section Numbered MGH functions:
 #'
 #' The names of the test functions are given below, using the same numbering as
 #' in the original Moré, Garbow and Hillstrom paper:

@@ -308,5 +308,5 @@ The result also retains the complete supplied control list in
 For optimizer behavior and method selection, continue with the
 [`mize` documentation](https://jlmelville.github.io/mize/). For problem
 dimensions and stored references, see [Getting started with
-funconstrain](getting-started.html) and [Mathematical definitions of the test
+funconstrain](getting-started.html) and [Mathematical definitions of the MGH
 problems](problem-definitions.html).

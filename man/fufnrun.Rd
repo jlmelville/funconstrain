@@ -11,7 +11,7 @@ fufnrun(filename = "RFO.txt")
 }
 \description{
 Use the information in an RFO file to run methods from optimx on the
-functions in this package and report the results.
+numbered Moré--Garbow--Hillstrom problems and report the results.
 }
 \details{
 The four lines specify the report path, problem numbers, quoted method

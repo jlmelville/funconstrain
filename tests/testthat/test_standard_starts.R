@@ -49,7 +49,7 @@ test_that("standard starts and their objective values agree with Algorithm 566",
     linfun_r1z = start(rep(1, 45), 311569871251),
     chebyquad = start((1:50) / 51, 0.01394836159928867)
   )
-  expect_setequal(names(cases), problem_factory_names())
+  expect_setequal(names(cases), funconstrain_catalog()$name)
   for (name in names(cases)) {
     problem <- funconstrain_problem(name)
     expected <- cases[[name]]

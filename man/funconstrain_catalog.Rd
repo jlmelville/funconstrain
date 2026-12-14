@@ -5,28 +5,32 @@
 \alias{funconstrain_problem}
 \title{Discover funconstrain test problems}
 \usage{
-funconstrain_catalog()
+funconstrain_catalog(collection = "mgh")
 
 funconstrain_problem(name, n = NULL, m = NULL)
 }
 \arguments{
+\item{collection}{Either \code{"mgh"} (the default) or \code{"cutest"}.}
+
 \item{name}{A single exact factory name from the \code{name} column of
 \code{funconstrain_catalog()}.}
 
 \item{n}{Optional number of parameters. \code{NULL} uses the problem default.}
 
-\item{m}{Optional number of summand functions. \code{NULL} uses the problem
-default or the value derived from \code{n}.}
+\item{m}{Optional number of residuals. \code{NULL} uses the problem default or
+the count derived from \code{n}. Leave this at \code{NULL} for a problem with no
+residual count.}
 }
 \value{
 \code{funconstrain_catalog()} returns a data frame with one row per
 problem and these columns:
 \itemize{
-\item \code{number}, \code{name}, and \code{title} identify the problem;
+\item \code{number} is the MGH paper number or \code{NA} for CUTEst;
+\item \code{name} and \code{title} identify the problem;
 \item \code{n_kind} is either \code{"fixed"} or \code{"variable"};
 \item \code{n_default} is the default parameter dimension;
 \item \code{m_configurable} reports whether \code{m} is a factory argument; and
-\item \code{m_default} is the effective \code{m} at \code{n_default}.
+\item \code{m_default} is the effective \code{m} at \code{n_default}, or \code{NA} if undefined.
 }
 
 \code{funconstrain_problem()} returns a plain list with \code{fn}, \code{gr}, \code{he}, \code{fg}
@@ -39,31 +43,36 @@ it without forming the Hessian.
 
 \code{configuration} records normalized explicit requests under \code{requested}
 (omitted values remain \code{NULL}) and concrete integer values under
-\code{effective}.
+\code{effective}. An undefined effective \code{m} is \code{NA_integer_}.
 
 Each \code{fmin} and \code{xmin} reference record contains \code{value}, \code{status},
 \code{reason}, and \code{source_configuration}. Status is one of \code{"applicable"},
 \code{"not_applicable"}, \code{"unavailable"}, or \code{"unknown"}. A stored value is
 returned even when it is not applicable so that its documented source
-configuration remains inspectable; unavailable values are \code{NULL}.
+configuration remains inspectable. Unavailable values are \code{NULL}.
 Reasons currently distinguish documented applicability, a source
-configuration mismatch, no single stored minimizer, and an unencoded
-applicability rule. \code{source_configuration} is a partial rule: \code{n} and \code{m}
-are exact values, \verb{_min} and \verb{_max} suffixes are inclusive bounds, and an
-omitted component applies to every package-supported value.
+configuration mismatch, no single stored minimizer, a missing reference
+(\code{"no_stored_reference"} for \code{\link[=bdqrtic]{bdqrtic()}}), and an unencoded applicability
+rule. In \code{source_configuration}, \code{n} and \code{m} are exact values,
+\verb{_min} and \verb{_max} suffixes are inclusive bounds, and an omitted
+component applies to every package-supported value.
 
 An applicable reference matches the chosen dimensions. Stored values can
 be rounded. Evaluate the gradient at the solver's own result when checking
 convergence.
 }
 \description{
-\code{funconstrain_catalog()} lists the 35 Moré--Garbow--Hillstrom test problems
-in paper order. \code{funconstrain_problem()} resolves one exact factory name and
-an optional dimension request to a concrete, solver-neutral problem.
+By default, \code{funconstrain_catalog()} lists the 35 Moré--Garbow--Hillstrom
+(MGH) problems in paper order. Use \code{collection = "cutest"} to browse the
+selected CUTEst problems. \code{funconstrain_problem()} resolves an exact name
+from either collection and optional dimensions to a solver-neutral problem.
 }
 \examples{
 catalog <- funconstrain_catalog()
 catalog[c(1, 20, 35), ]
+funconstrain_catalog(collection = "cutest")
+quadratic <- funconstrain_problem("dixon3dq", n = 4)
+quadratic$fg(quadratic$x0)
 
 fixed <- funconstrain_problem("rosen")
 fixed$fn(fixed$x0)

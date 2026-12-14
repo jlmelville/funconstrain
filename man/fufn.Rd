@@ -10,8 +10,8 @@ fufn(fnum)
 \item{fnum}{Function number (1-35) to return data for.}
 }
 \description{
-This function provides formatted data about each of the functions in
-this package for ease of use with the \code{optimx} package.
+This function supplies one of the 35 numbered Moré--Garbow--Hillstrom
+problems in a format suitable for the \code{optimx} package.
 }
 \seealso{
 \code{\link[=fufnrun]{fufnrun()}} to run optimx using this data.

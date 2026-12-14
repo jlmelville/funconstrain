@@ -6,19 +6,40 @@
 \alias{funconstrain}
 \title{funconstrain: Test functions for unconstrained minimization.}
 \description{
-The funconstrain package provides 35 test functions taken from the paper
-of Moré, Garbow and Hillstrom, useful for testing numerical optimization
-methods.
+Test optimization methods with the 35 Moré--Garbow--Hillstrom (MGH)
+problems or selected CUTEst problems. Browse a collection with
+\code{\link[=funconstrain_catalog]{funconstrain_catalog()}} and pass a name from either collection to
+\code{\link[=funconstrain_problem]{funconstrain_problem()}} to obtain callbacks for a particular dimension.
 }
-\details{
-The functions all take the form of a nonlinear least squares problem, with
-the goal of minimizing the output of \code{m} functions, each of which is a
-function, \eqn{f_i}{fi} of the same \code{n} parameters:
+\section{Selected CUTEst problems}{
+
+
+\code{funconstrain_catalog(collection = "cutest")} lists independent pure R
+implementations of a subset of CUTEst. No CUTEst installation is required.
+Each defaults to 100 parameters. For large \code{n}, use \code{hvp(par, v)} when
+you only need the action of the Hessian on a vector.
+\itemize{
+\item \code{\link[=dixon3dq]{dixon3dq()}} is a tridiagonal quadratic with \code{m = n} residuals.
+\item \code{\link[=arwhead]{arwhead()}} couples each of the first \code{n - 1} parameters to the last.
+\item \code{\link[=bdqrtic]{bdqrtic()}} has \code{2 * (n - 4)} residuals with overlapping windows.
+\item \code{\link[=curly10]{curly10()}}, \code{\link[=curly20]{curly20()}} and \code{\link[=curly30]{curly30()}} have negative curvature near
+the start and can take negative objective values.
+}
+
+ARWHEAD and the CURLY problems have no residual count in the catalogue.
+}
+
+\section{Moré--Garbow--Hillstrom problems}{
+
+
+The default collection consists of nonlinear least-squares problems. Each
+objective sums the squares of \code{m} residuals of the same \code{n} parameters.
 
 \deqn{f\left(\left[x_1, x_2, \ldots, x_n \right ]\right) =
 \sum_{i = 1}^{m}f_{i}^2\left(\left[x_1, x_2, \ldots, x_n \right ]\right)}{
 f([x1, x2, ..., xn]) = sum(i = 1:m) fi([x1, x2, ..., xn]) ^ 2}
 }
+
 \section{Function Details}{
 
 
@@ -89,11 +110,9 @@ separately.
 \item \code{x0}: A suggested starting location. For fixed-dimension problems this is a
 fixed-length numeric vector. Where \code{n} can have multiple values, this is a
 function which takes one value, \code{n}, and returns a numeric vector of length
-\code{n}. Where \code{x0} is a function, \code{n} also has a default. Like \code{m}, these
-defaults have been chosen arbitrarily, but with the idea that if you were
-to use these test functions in the order provided in the MGH paper, the
-value of \code{n} increases from \code{2} to \code{50}.
-\item \code{fmin}: A reported minimum objective value.
+\code{n}. Where \code{x0} is a function, \code{n} also has a default. In MGH paper
+order the default dimensions increase from 2 to 50.
+\item \code{fmin}: A reported minimum objective value, or \code{NA_real_} if unavailable.
 \item \code{xmin}: A corresponding reported parameter vector, or an \code{NA} vector when
 no single minimizer is stored.
 }
@@ -115,7 +134,7 @@ It's much more straightforward than it sounds. See the 'Examples' section
 below or the examples in each function.
 }
 
-\section{Available Functions}{
+\section{Numbered MGH functions}{
 
 
 The names of the test functions are given below, using the same numbering as

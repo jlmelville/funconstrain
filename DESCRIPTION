@@ -8,9 +8,11 @@ Authors@R: c(
     person(given = "John C", family = "Nash",
            email = "nashjc@uottawa.ca", role = c("ctb"))
     )
-Description: Functions for testing unconstrained numerical optimization, taken
-    from Moré, Garbow and Hillstrom's paper "Testing Unconstrained Optimization
-    Software".
+Description: Test unconstrained optimization methods using the 35 problems
+    from Moré, Garbow and Hillstrom's "Testing Unconstrained Optimization
+    Software" and selected problems from the 'CUTEst' collection. Pure R
+    functions provide starting points, objectives, analytic derivatives and
+    Hessian-vector products.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

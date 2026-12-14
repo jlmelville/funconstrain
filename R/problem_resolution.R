@@ -1,23 +1,27 @@
 #' Discover funconstrain test problems
 #'
-#' `funconstrain_catalog()` lists the 35 Moré--Garbow--Hillstrom test problems
-#' in paper order. `funconstrain_problem()` resolves one exact factory name and
-#' an optional dimension request to a concrete, solver-neutral problem.
+#' By default, `funconstrain_catalog()` lists the 35 Moré--Garbow--Hillstrom
+#' (MGH) problems in paper order. Use `collection = "cutest"` to browse the
+#' selected CUTEst problems. `funconstrain_problem()` resolves an exact name
+#' from either collection and optional dimensions to a solver-neutral problem.
 #'
+#' @param collection Either `"mgh"` (the default) or `"cutest"`.
 #' @param name A single exact factory name from the `name` column of
 #'   `funconstrain_catalog()`.
 #' @param n Optional number of parameters. `NULL` uses the problem default.
-#' @param m Optional number of summand functions. `NULL` uses the problem
-#'   default or the value derived from `n`.
+#' @param m Optional number of residuals. `NULL` uses the problem default or
+#'   the count derived from `n`. Leave this at `NULL` for a problem with no
+#'   residual count.
 #'
 #' @return `funconstrain_catalog()` returns a data frame with one row per
 #'   problem and these columns:
 #'
-#'   - `number`, `name`, and `title` identify the problem;
+#'   - `number` is the MGH paper number or `NA` for CUTEst;
+#'   - `name` and `title` identify the problem;
 #'   - `n_kind` is either `"fixed"` or `"variable"`;
 #'   - `n_default` is the default parameter dimension;
 #'   - `m_configurable` reports whether `m` is a factory argument; and
-#'   - `m_default` is the effective `m` at `n_default`.
+#'   - `m_default` is the effective `m` at `n_default`, or `NA` if undefined.
 #'
 #'   `funconstrain_problem()` returns a plain list with `fn`, `gr`, `he`, `fg`
 #'   and `hvp` callbacks, a concrete numeric `x0` and metadata in `problem`,
@@ -29,18 +33,19 @@
 #'
 #'   `configuration` records normalized explicit requests under `requested`
 #'   (omitted values remain `NULL`) and concrete integer values under
-#'   `effective`.
+#'   `effective`. An undefined effective `m` is `NA_integer_`.
 #'
 #'   Each `fmin` and `xmin` reference record contains `value`, `status`,
 #'   `reason`, and `source_configuration`. Status is one of `"applicable"`,
 #'   `"not_applicable"`, `"unavailable"`, or `"unknown"`. A stored value is
 #'   returned even when it is not applicable so that its documented source
-#'   configuration remains inspectable; unavailable values are `NULL`.
+#'   configuration remains inspectable. Unavailable values are `NULL`.
 #'   Reasons currently distinguish documented applicability, a source
-#'   configuration mismatch, no single stored minimizer, and an unencoded
-#'   applicability rule. `source_configuration` is a partial rule: `n` and `m`
-#'   are exact values, `_min` and `_max` suffixes are inclusive bounds, and an
-#'   omitted component applies to every package-supported value.
+#'   configuration mismatch, no single stored minimizer, a missing reference
+#'   (`"no_stored_reference"` for [bdqrtic()]), and an unencoded applicability
+#'   rule. In `source_configuration`, `n` and `m` are exact values,
+#'   `_min` and `_max` suffixes are inclusive bounds, and an omitted
+#'   component applies to every package-supported value.
 #'
 #'   An applicable reference matches the chosen dimensions. Stored values can
 #'   be rounded. Evaluate the gradient at the solver's own result when checking
@@ -49,6 +54,9 @@
 #' @examples
 #' catalog <- funconstrain_catalog()
 #' catalog[c(1, 20, 35), ]
+#' funconstrain_catalog(collection = "cutest")
+#' quadratic <- funconstrain_problem("dixon3dq", n = 4)
+#' quadratic$fg(quadratic$x0)
 #'
 #' fixed <- funconstrain_problem("rosen")
 #' fixed$fn(fixed$x0)
@@ -72,8 +80,19 @@
 #' <https://doi.org/10.1145/355934.355936>
 #'
 #' @export
-funconstrain_catalog <- function() {
-  manifest <- funconstrain_problem_manifest()
+funconstrain_catalog <- function(collection = "mgh") {
+  if (
+    !is.character(collection) ||
+      length(collection) != 1L ||
+      !collection %in% c("mgh", "cutest")
+  ) {
+    stop('collection must be "mgh" or "cutest"')
+  }
+  manifest <- if (collection == "mgh") {
+    funconstrain_problem_manifest()
+  } else {
+    cutest_manifest()
+  }
 
   data.frame(
     number = manifest$number,
@@ -165,10 +184,15 @@ find_problem_spec <- function(name) {
   manifest <- funconstrain_problem_manifest()
   index <- match(name, manifest$name)
   if (is.na(index)) {
+    manifest <- cutest_manifest()
+    index <- match(name, manifest$name)
+  }
+  if (is.na(index)) {
     stop(
       "Unknown funconstrain problem '",
       name,
-      "'; use an exact name from funconstrain_catalog()"
+      "'; use an exact name from funconstrain_catalog() or ",
+      "funconstrain_catalog(\"cutest\")"
     )
   }
 
@@ -187,6 +211,9 @@ resolve_n <- function(n, spec) {
 }
 
 resolve_m <- function(m, n, spec) {
+  if (spec$m_kind == "absent") {
+    stop(spec$title, ": m is undefined for this problem")
+  }
   if (spec$m_kind == "configurable") {
     return(validate_resolver_dimension(
       m,

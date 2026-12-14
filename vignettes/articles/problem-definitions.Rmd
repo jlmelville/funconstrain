@@ -1,5 +1,5 @@
 ---
-title: "Mathematical definitions of the test problems"
+title: "Mathematical definitions of the MGH problems"
 description: >
   Residual equations, supported dimensions, and standard starting points for
   all 35 Moré--Garbow--Hillstrom problems in funconstrain.
@@ -18,7 +18,7 @@ stopifnot(
 ```
 
 Use this page to find the residual equations, supported dimensions, and
-standard starting point for any problem implemented by `funconstrain`. The
+standard starting point for any problem in the default collection. The
 definitions follow Section 3 of
 [Moré, Garbow, and Hillstrom
 (1981)](https://doi.org/10.1145/355934.355936) using one notation throughout.
@@ -30,6 +30,11 @@ current package. Where `funconstrain` supports a narrower range, that range is
 shown. To run a problem, see
 [Getting started with funconstrain](getting-started.html) or the
 [`funconstrain_problem()` reference](../reference/funconstrain_catalog.html).
+
+For the selected CUTEst problems, see the definitions of
+[DIXON3DQ](../reference/dixon3dq.html), [ARWHEAD](../reference/arwhead.html),
+[BDQRTIC](../reference/bdqrtic.html) and the
+[CURLY family](../reference/curly10.html).
 
 For $x=(x_1,\ldots,x_n)\in\mathbb{R}^n$, every problem below defines
 $m$ residuals. The scalar callback returned by the package is

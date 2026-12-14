@@ -4,9 +4,10 @@ description: >
   A short entry point for running funconstrain test problems through optimx.
 ---
 
-The `optimx` bridge is optional. It is useful when you want to run the
-`funconstrain` test functions through the solvers supported by `optimx`, while
-keeping the test-function definitions in this package.
+The optional `optimx` bridge uses the 35 numbered Moré--Garbow--Hillstrom
+problems. For a selected CUTEst problem, use
+[`funconstrain_problem()`](../reference/funconstrain_catalog.html) to obtain
+the callbacks by name.
 
 For the full contributed write-up, including background, the RFO specification
 format, Hessian examples, and bounded-parameter examples, see

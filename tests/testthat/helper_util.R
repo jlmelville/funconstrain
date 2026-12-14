@@ -19,8 +19,12 @@ expect_gfd <- function(testfun, par, tolerance = 1e-6) {
   expect_equal(gfd(par, testfun$fn), testfun$gr(par), tolerance = tolerance)
 }
 
+all_problem_catalog <- function() {
+  rbind(funconstrain_catalog(), funconstrain_catalog("cutest"))
+}
+
 problem_factory_names <- function() {
-  funconstrain_catalog()$name
+  all_problem_catalog()$name
 }
 
 capture_error_message <- function(expr) {
