@@ -95,10 +95,10 @@ dimensions, standard start and equations for every MGH problem.
 
 ### Selected CUTEst problems
 
-Use `collection = "cutest"` to find six additional problems. Each defaults
-to 100 parameters and runs without a CUTEst installation. DIXON3DQ has `n`
-residuals and BDQRTIC has `2 * (n - 4)`. For ARWHEAD and the CURLY problems,
-`m_default` is `NA`. Omit `m` when resolving these problems.
+Use `collection = "cutest"` to find seven additional problems. Each defaults
+to 100 parameters and runs without a CUTEst installation. DIXON3DQ and
+EXTROSNB each have `n` residuals. BDQRTIC has `2 * (n - 4)`. For ARWHEAD and
+the CURLY problems, `m_default` is `NA`. Omit `m` when resolving these problems.
 
 ```{r cutest}
 cases <- funconstrain_catalog("cutest")

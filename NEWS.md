@@ -1,9 +1,9 @@
 # funconstrain (development version)
 
 - Use `funconstrain_catalog(collection = "cutest")` to discover `dixon3dq()`,
-  `arwhead()`, `bdqrtic()`, `curly10()`, `curly20()` and `curly30()`. These
-  pure R problems default to 100 parameters. Choose a size by passing
-  `n` to `funconstrain_problem()` with the exact problem name.
+  `arwhead()`, `bdqrtic()`, `curly10()`, `curly20()`, `curly30()` and
+  `extrosnb()`. These pure R problems default to 100 parameters. Choose a
+  size by passing `n` to `funconstrain_problem()` with the exact problem name.
 - The default catalogue (`collection = "mgh"`) and the numbered optimx
   interface retain the original 35 problems in paper order.
 - All factories and `funconstrain_problem()` now return `hvp(par, v)` for

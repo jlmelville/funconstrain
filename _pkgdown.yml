@@ -38,6 +38,7 @@ reference:
       - arwhead
       - bdqrtic
       - curly10
+      - extrosnb
   - title: MGH problems with fixed parameter dimension
     desc: Test problems with a fixed number of parameters; some allow a variable number of residuals.
     contents:

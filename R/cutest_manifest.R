@@ -5,17 +5,25 @@ cutest_manifest <- function() {
     availability = "unavailable",
     reason = "no_stored_reference"
   )
-  names <- c("dixon3dq", "arwhead", "bdqrtic", "curly10", "curly20", "curly30")
-  # Only DIXON3DQ and BDQRTIC have a defined residual count.
-  multiplier <- c(1, NA, 2, NA, NA, NA)
-  offset <- c(0L, NA, -8L, NA, NA, NA)
+  names <- c(
+    "dixon3dq",
+    "arwhead",
+    "bdqrtic",
+    "curly10",
+    "curly20",
+    "curly30",
+    "extrosnb"
+  )
+  # A defined residual count is multiplier * n + offset.
+  multiplier <- c(1, NA, 2, NA, NA, NA, 1)
+  offset <- c(0L, NA, -8L, NA, NA, NA, 0L)
   data.frame(
     number = NA_integer_,
     name = names,
     title = toupper(names),
     n_kind = "variable",
     n_default = default_n,
-    n_min = c(2L, 2L, 5L, 1L, 1L, 1L),
+    n_min = c(2L, 2L, 5L, 1L, 1L, 1L, 2L),
     n_max = Inf,
     n_multiple = 1L,
     m_kind = ifelse(is.na(multiplier), "absent", "derived"),
@@ -29,12 +37,14 @@ cutest_manifest <- function() {
       unavailable,
       default_only,
       default_only,
-      default_only
+      default_only,
+      reference_rule()
     )),
     xmin_reference = I(list(
       default_only,
       default_only,
       unavailable,
+      default_only,
       default_only,
       default_only,
       default_only

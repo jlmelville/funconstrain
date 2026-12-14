@@ -33,8 +33,10 @@ shown. To run a problem, see
 
 For the selected CUTEst problems, see the definitions of
 [DIXON3DQ](../reference/dixon3dq.html), [ARWHEAD](../reference/arwhead.html),
-[BDQRTIC](../reference/bdqrtic.html) and the
-[CURLY family](../reference/curly10.html).
+[BDQRTIC](../reference/bdqrtic.html), the [CURLY family](../reference/curly10.html)
+and [EXTROSNB](../reference/extrosnb.html). EXTROSNB links every adjacent
+pair of parameters. The MGH extended Rosenbrock problem below uses independent
+pairs.
 
 For $x=(x_1,\ldots,x_n)\in\mathbb{R}^n$, every problem below defines
 $m$ residuals. The scalar callback returned by the package is

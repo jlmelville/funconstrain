@@ -8,7 +8,7 @@ An R Package of Functions for Testing Unconstrained Numerical Optimization.
 `funconstrain` provides pure R test problems for unconstrained optimization.
 The default collection contains the 35 problems from
 [Moré, Garbow, and Hillstrom](https://doi.org/10.1145/355934.355936) (MGH)
-in paper order. A second collection offers six variable-dimensional problems
+in paper order. A second collection offers variable-dimensional problems
 from [CUTEst](https://github.com/ralna/CUTEst).
 
 ## Install

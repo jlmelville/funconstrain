@@ -18,21 +18,23 @@ cutest_min_n <- c(
   bdqrtic = 5L,
   curly10 = 1L,
   curly20 = 1L,
-  curly30 = 1L
+  curly30 = 1L,
+  extrosnb = 2L
 )
 
 test_that("CUTEst reports only defined residual counts and no MGH numbers", {
   catalog <- funconstrain_catalog("cutest")
   expect_named(catalog, names(funconstrain_catalog()))
   expect_setequal(catalog$name, names(cutest_min_n))
-  expect_identical(catalog$number, rep(NA_integer_, 6L))
-  expect_identical(catalog$n_default, rep(100L, 6L))
+  expect_identical(catalog$number, rep(NA_integer_, nrow(catalog)))
+  expect_identical(catalog$n_default, rep(100L, nrow(catalog)))
   expect_false(any(catalog$m_configurable))
   counts <- setNames(catalog$m_default, catalog$name)
   expect_identical(counts[["dixon3dq"]], 100L)
   expect_identical(counts[["bdqrtic"]], 192L)
+  expect_identical(counts[["extrosnb"]], 100L)
   for (name in names(cutest_min_n)) {
-    m <- switch(name, dixon3dq = 9L, bdqrtic = 10L, NA_integer_)
+    m <- switch(name, dixon3dq = 9L, bdqrtic = 10L, extrosnb = 9L, NA_integer_)
     p <- funconstrain_problem(name, n = 9)
     expect_identical(p$configuration$effective, list(n = 9L, m = m))
     if (is.na(m)) {
@@ -148,6 +150,23 @@ test_that("CURLY includes the width endpoint and every shortened tail", {
     expect_equal(h[1, ], c(rep(-40, k + 1L), 0, 0))
     expect_equal(h[n, n], -40 * (k + 1))
   }
+})
+
+test_that("EXTROSNB links every adjacent pair with one penalty at the start", {
+  raw <- extrosnb()
+  expect_identical(raw$x0(3), rep(-1, 3))
+  expect_equal(raw$fg(c(2, 3)), rosen()$fg(c(2, 3)))
+
+  p <- funconstrain_problem("extrosnb", n = 3)
+  # Successive differences are -1 and -4. Both affect the middle derivative.
+  x <- c(2, 3, 5)
+  expect_equal(p$fg(x), list(fn = 1701, gr = c(802, 4600, -800)))
+  expect_equal(p$he(x)[2, ], c(-800, 9000, -1200))
+  # All links vanish, leaving just the first penalty.
+  expect_equal(raw$fn(c(2, 4, 16, 256)), 1)
+
+  # At the minimum, doubling each step leaves every link unchanged to first order.
+  expect_equal(raw$hvp(rep(1, 4), c(1, 2, 4, 8)), c(2, 0, 0, 0))
 })
 
 test_that("CUTEst minimum values and locations have independent scopes", {

@@ -17,6 +17,8 @@
 #' - [bdqrtic()] has `2 * (n - 4)` residuals with overlapping windows.
 #' - [curly10()], [curly20()] and [curly30()] have negative curvature near
 #'   the start and can take negative objective values.
+#' - [extrosnb()] links adjacent parameters in a single Rosenbrock chain
+#'   with `m = n` residuals.
 #'
 #' ARWHEAD and the CURLY problems have no residual count in the catalogue.
 #'

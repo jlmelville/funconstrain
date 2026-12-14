@@ -24,6 +24,8 @@ you only need the action of the Hessian on a vector.
 \item \code{\link[=bdqrtic]{bdqrtic()}} has \code{2 * (n - 4)} residuals with overlapping windows.
 \item \code{\link[=curly10]{curly10()}}, \code{\link[=curly20]{curly20()}} and \code{\link[=curly30]{curly30()}} have negative curvature near
 the start and can take negative objective values.
+\item \code{\link[=extrosnb]{extrosnb()}} links adjacent parameters in a single Rosenbrock chain
+with \code{m = n} residuals.
 }
 
 ARWHEAD and the CURLY problems have no residual count in the catalogue.

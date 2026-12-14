@@ -41,7 +41,8 @@ integer_parameter_cases <- list(
   bdqrtic = c(50000L, 1L, 2L, 3L, 4L, 50000L),
   curly10 = c(2000000000L, 2000000000L),
   curly20 = c(2000000000L, 2000000000L),
-  curly30 = c(2000000000L, 2000000000L)
+  curly30 = c(2000000000L, 2000000000L),
+  extrosnb = c(50000L, -50000L, 1L)
 )
 
 test_that("all factories promote integer arithmetic consistently in every callback", {
