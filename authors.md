@@ -12,13 +12,13 @@ Source:
 [`DESCRIPTION`](https://github.com/jlmelville/funconstrain/blob/master/DESCRIPTION)
 
 Melville J (2026). *funconstrain: Functions for Testing Unconstrained
-Numerical Optimization*. R package version 0.1.2,
+Numerical Optimization*. R package version 0.2.0,
 <https://jlmelville.github.io/funconstrain/>.
 
     @Manual{,
       title = {funconstrain: Functions for Testing Unconstrained Numerical Optimization},
       author = {James Melville},
       year = {2026},
-      note = {R package version 0.1.2},
+      note = {R package version 0.2.0},
       url = {https://jlmelville.github.io/funconstrain/},
     }

@@ -1,11 +1,26 @@
 # Changelog
 
-## funconstrain (development version)
+## funconstrain 0.2.0
 
-- All 35 factories and
+- Use `funconstrain_catalog(collection = "cutest")` to discover
+  [`dixon3dq()`](https://jlmelville.github.io/funconstrain/reference/dixon3dq.md),
+  [`arwhead()`](https://jlmelville.github.io/funconstrain/reference/arwhead.md),
+  [`bdqrtic()`](https://jlmelville.github.io/funconstrain/reference/bdqrtic.md),
+  [`curly10()`](https://jlmelville.github.io/funconstrain/reference/curly10.md),
+  [`curly20()`](https://jlmelville.github.io/funconstrain/reference/curly10.md),
+  [`curly30()`](https://jlmelville.github.io/funconstrain/reference/curly10.md)
+  and
+  [`extrosnb()`](https://jlmelville.github.io/funconstrain/reference/extrosnb.md).
+  These pure R problems default to 100 parameters. Choose a size by
+  passing `n` to
   [`funconstrain_problem()`](https://jlmelville.github.io/funconstrain/reference/funconstrain_catalog.md)
-  now return `hvp(par, v)` for Hessian-vector products. The 16
-  variable-dimensional problems compute them without forming a dense
+  with the exact problem name.
+- The default catalogue (`collection = "mgh"`) and the numbered optimx
+  interface retain the original 35 problems in paper order.
+- All factories and
+  [`funconstrain_problem()`](https://jlmelville.github.io/funconstrain/reference/funconstrain_catalog.md)
+  now return `hvp(par, v)` for Hessian-vector products.
+  Variable-dimensional problems compute them without forming a dense
   Hessian.
 
 ## funconstrain 0.1.2

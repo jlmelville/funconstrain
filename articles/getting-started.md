@@ -1,15 +1,16 @@
 # Getting started with funconstrain
 
-`funconstrain` collects the 35 nonlinear least-squares problems used by
-Moré, Garbow, and Hillstrom to test optimization software. We will start
-by fitting Rosenbrock with
-[`stats::optim()`](https://rdrr.io/r/stats/optim.html), then see how to
-choose dimensions and use the stored reference values.
+Let’s try out [`stats::optim()`](https://rdrr.io/r/stats/optim.html) on
+Rosenbrock’s function. It’s one of the 35 nonlinear least-squares
+problems collected by Moré, Garbow and Hillstrom (MGH). We’ll also try a
+much larger problem from CUTEst and see how to check an optimizer’s
+results against a known minimum.
 
 ## Solve your first problem
 
 [`funconstrain_problem()`](https://jlmelville.github.io/funconstrain/reference/funconstrain_catalog.md)
-returns a starting point and the functions needed by an optimizer:
+gives us the starting point (`x0`), the objective function (`fn`) and
+its gradient (`gr`). That’s all we need to try BFGS.
 
 ``` r
 
@@ -40,15 +41,11 @@ A convergence code of zero means that
 successful completion. The small objective and gradient norm provide a
 second check on the returned point.
 
-The three fields used by [`optim()`](https://rdrr.io/r/stats/optim.html)
-have direct roles: `x0` is the starting vector, `fn` is the objective,
-and `gr` is its gradient.
-
 ## Browse the catalogue
 
 [`funconstrain_catalog()`](https://jlmelville.github.io/funconstrain/reference/funconstrain_catalog.md)
-lists all 35 problems in paper order. Here `n` is the number of
-parameters and `m` is the number of residual functions:
+and `funconstrain_catalog(collection = "mgh")` list the same 35 problems
+in paper order. Here `n` counts parameters and `m` counts residuals.
 
 ``` r
 
@@ -77,13 +74,86 @@ knitr::kable(data.frame(
 
 The [mathematical
 definitions](https://jlmelville.github.io/funconstrain/articles/problem-definitions.md)
-give the exact supported dimensions, standard start, and equations for
-every catalogue entry.
+give the supported dimensions, standard start and equations for every
+MGH problem.
+
+### Selected CUTEst problems
+
+How about a problem with 10,000 parameters? You can choose the size of
+any of the seven problems in the `"cutest"` collection. They run
+entirely in R. For a more modest starting point, the default of 100
+parameters follows the [ADNLPProblems default in
+OptimizationProblems.jl](https://github.com/JuliaSmoothOptimizers/OptimizationProblems.jl/blob/76667422fbbccca76b891fd271a1d3a2d4872d24/src/ADNLPProblems/ADNLPProblems.jl#L3).
+
+``` r
+
+cases <- funconstrain_catalog("cutest")
+cases[c("name", "m_default")]
+#>       name m_default
+#> 1 dixon3dq       100
+#> 2  arwhead        NA
+#> 3  bdqrtic       192
+#> 4  curly10        NA
+#> 5  curly20        NA
+#> 6  curly30        NA
+#> 7 extrosnb       100
+```
+
+You can leave out `m` for all seven. DIXON3DQ and EXTROSNB each have `n`
+residuals and BDQRTIC has `2 * (n - 4)`. For ARWHEAD and the CURLY
+problems the catalogue gives `NA` because there’s no residual count to
+set.
+
+Which one should you try?
+
+- [DIXON3DQ](https://jlmelville.github.io/funconstrain/reference/dixon3dq.md)
+  is a good first check on a Hessian-vector product. The Hessian is
+  tridiagonal and stays the same wherever you evaluate it.
+- [ARWHEAD](https://jlmelville.github.io/funconstrain/reference/arwhead.md)
+  lets you see what happens when changing just one parameter (the last
+  one) affects every term in the sum.
+- [BDQRTIC](https://jlmelville.github.io/funconstrain/reference/bdqrtic.md)
+  adds overlapping groups of four parameters to that shared last
+  parameter. Try it to check how your optimizer decides when to stop if
+  the sum of squares can never reach zero.
+- [EXTROSNB](https://jlmelville.github.io/funconstrain/reference/extrosnb.md)
+  is a way to make Rosenbrock’s function bigger. The MGH [extended
+  Rosenbrock](https://jlmelville.github.io/funconstrain/reference/ex_rosen.md)
+  uses independent pairs of parameters. EXTROSNB links each pair to the
+  next, so a long chain can have very little curvature in some
+  directions near the minimum.
+- [CURLY10, CURLY20 and
+  CURLY30](https://jlmelville.github.io/funconstrain/reference/curly10.md)
+  let you vary how many neighbours interact while keeping `n` fixed.
+  Each term uses up to 11, 21 or 31 consecutive parameters,
+  respectively. All three have negative curvature at the starting point.
+
+Let’s check that last claim for CURLY10. Pick a direction `v` and use
+`hvp()` to multiply the Hessian by `v`. Take the dot product of `v` with
+the result and divide by the squared length of `v`. That gives us the
+second derivative along a unit vector in that direction.
+
+``` r
+
+large <- funconstrain_problem(
+  "curly10",
+  n = 10000
+)
+v <- cos(seq_along(large$x0))
+hv <- large$hvp(large$x0, v)
+sum(v * hv) / sum(v^2)
+#> [1] -86.65347
+```
+
+The negative result tells us the objective curves downwards in this
+direction. We only needed the 10,000 entries of `hv` to find that out.
+The full Hessian would contain 100 million.
 
 ## Choose `n` or `m`
 
-For a variable-dimension problem, supply `n`. For a problem whose
-residual count can be chosen independently, supply `m`:
+For MGH problems, check the catalogue to see which dimensions you can
+choose. Here we’ll change the number of parameters in one problem and
+the number of residuals in another.
 
 ``` r
 
@@ -165,10 +235,11 @@ data.frame(
 ```
 
 The minimum value zero applies at `n = 4`, while the stored minimizer
-belongs to the package’s `n = 8` example. Check the status of the
-particular reference you intend to use. The [`funconstrain_problem()`
-reference](https://jlmelville.github.io/funconstrain/reference/funconstrain_catalog.md)
-documents the complete status and diagnostic vocabulary.
+belongs to the package’s `n = 8` example. For BDQRTIC, the package has
+neither a stored minimum nor a minimizer, so both have status
+`"unavailable"`. See
+[`funconstrain_problem()`](https://jlmelville.github.io/funconstrain/reference/funconstrain_catalog.md)
+for the meaning of each status.
 
 ## When success is hard to interpret
 
@@ -247,7 +318,7 @@ evaluate its gradient. Round the numbers for display afterwards.
 ## Next steps
 
 For equations and supported dimensions, continue with [Mathematical
-definitions of the test
+definitions of the MGH
 problems](https://jlmelville.github.io/funconstrain/articles/problem-definitions.md).
 For optimizer examples, see [Using funconstrain with
 mize](https://jlmelville.github.io/funconstrain/articles/mize-integration.md)

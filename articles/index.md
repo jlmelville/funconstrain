@@ -8,7 +8,7 @@
   Solve a test problem, choose its dimensions, browse the catalogue, and
   use a stored reference safely.
 
-- [Mathematical definitions of the test
+- [Mathematical definitions of the MGH
   problems](https://jlmelville.github.io/funconstrain/articles/problem-definitions.md):
 
   Residual equations, supported dimensions, and standard starting points

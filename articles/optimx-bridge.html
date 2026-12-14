@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">funconstrain</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.2</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,10 +71,11 @@
 
     
     
-<p>The <code>optimx</code> bridge is optional. It is useful when you
-want to run the <code>funconstrain</code> test functions through the
-solvers supported by <code>optimx</code>, while keeping the
-test-function definitions in this package.</p>
+<p>Use the <a href="https://cran.r-project.org/package=optimx" class="external-link">optimx</a> bridge to
+run several optimizers on any of the 35 numbered Moré–Garbow–Hillstrom
+problems. The <a href="getting-started.html#selected-cutest-problems">selected CUTEst
+problems</a> have no MGH number. Use <a href="../reference/funconstrain_catalog.html"><code>funconstrain_problem()</code></a>
+to get their starting points and functions by name.</p>
 <p>For the full contributed write-up, including background, the RFO
 specification format, Hessian examples, and bounded-parameter examples,
 see <a href="RunFunconstrainTests.html">Running funconstrain tests in
@@ -106,14 +107,13 @@ from individual solvers.</p>
 <h2 id="optional-packages">Optional packages<a class="anchor" aria-label="anchor" href="#optional-packages"></a>
 </h2>
 <p>Install <code>optimx</code> before using <code><a href="../reference/fufn.html">fufn()</a></code> or
-<code><a href="../reference/fufnrun.html">fufnrun()</a></code>:</p>
+<code><a href="../reference/fufnrun.html">fufnrun()</a></code>.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"optimx"</span><span class="op">)</span></span></code></pre></div>
-<p>Some methods in the example RFO file also require <code>lbfgs</code>
-or <code>lbfgsb3c</code>:</p>
+<p>The example RFO file also uses methods from <a href="https://cran.r-project.org/package=lbfgs" class="external-link">lbfgs</a> and <a href="https://cran.r-project.org/package=lbfgsb3c" class="external-link">lbfgsb3c</a>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lbfgs"</span>, <span class="st">"lbfgsb3c"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Then run the example specification from a local checkout:</p>
+<p>Then run the example specification from a local checkout.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://jlmelville.github.io/funconstrain/">funconstrain</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/fufnrun.html">fufnrun</a></span><span class="op">(</span><span class="st">"vignettes/RFO.txt"</span><span class="op">)</span></span></code></pre></div>

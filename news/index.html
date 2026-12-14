@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">funconstrain</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.2</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,8 +40,10 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="funconstrain-development-version">funconstrain (development version)<a class="anchor" aria-label="anchor" href="#funconstrain-development-version"></a></h2>
-<ul><li>All 35 factories and <code><a href="../reference/funconstrain_catalog.html">funconstrain_problem()</a></code> now return <code>hvp(par, v)</code> for Hessian-vector products. The 16 variable-dimensional problems compute them without forming a dense Hessian.</li>
+<h2 class="pkg-version" data-toc-text="0.2.0" id="funconstrain-020">funconstrain 0.2.0<a class="anchor" aria-label="anchor" href="#funconstrain-020"></a></h2>
+<ul><li>Use <code>funconstrain_catalog(collection = "cutest")</code> to discover <code><a href="../reference/dixon3dq.html">dixon3dq()</a></code>, <code><a href="../reference/arwhead.html">arwhead()</a></code>, <code><a href="../reference/bdqrtic.html">bdqrtic()</a></code>, <code><a href="../reference/curly10.html">curly10()</a></code>, <code><a href="../reference/curly10.html">curly20()</a></code>, <code><a href="../reference/curly10.html">curly30()</a></code> and <code><a href="../reference/extrosnb.html">extrosnb()</a></code>. These pure R problems default to 100 parameters. Choose a size by passing <code>n</code> to <code><a href="../reference/funconstrain_catalog.html">funconstrain_problem()</a></code> with the exact problem name.</li>
+<li>The default catalogue (<code>collection = "mgh"</code>) and the numbered optimx interface retain the original 35 problems in paper order.</li>
+<li>All factories and <code><a href="../reference/funconstrain_catalog.html">funconstrain_problem()</a></code> now return <code>hvp(par, v)</code> for Hessian-vector products. Variable-dimensional problems compute them without forming a dense Hessian.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.2" id="funconstrain-012">funconstrain 0.1.2<a class="anchor" aria-label="anchor" href="#funconstrain-012"></a></h2>

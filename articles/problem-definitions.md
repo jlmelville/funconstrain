@@ -1,8 +1,8 @@
-# Mathematical definitions of the test problems
+# Mathematical definitions of the MGH problems
 
 Use this page to find the residual equations, supported dimensions, and
-standard starting point for any problem implemented by `funconstrain`.
-The definitions follow Section 3 of [Moré, Garbow, and Hillstrom
+standard starting point for any problem in the default collection. The
+definitions follow Section 3 of [Moré, Garbow, and Hillstrom
 (1981)](https://doi.org/10.1145/355934.355936) using one notation
 throughout. The authors’ [Algorithm 566
 source](https://netlib.org/toms/566.gz) is a second primary source for
@@ -14,6 +14,17 @@ that range is shown. To run a problem, see [Getting started with
 funconstrain](https://jlmelville.github.io/funconstrain/articles/getting-started.md)
 or the [`funconstrain_problem()`
 reference](https://jlmelville.github.io/funconstrain/reference/funconstrain_catalog.md).
+
+For the selected CUTEst problems, see the definitions of
+[DIXON3DQ](https://jlmelville.github.io/funconstrain/reference/dixon3dq.md),
+[ARWHEAD](https://jlmelville.github.io/funconstrain/reference/arwhead.md),
+[BDQRTIC](https://jlmelville.github.io/funconstrain/reference/bdqrtic.md),
+the [CURLY
+family](https://jlmelville.github.io/funconstrain/reference/curly10.md)
+and
+[EXTROSNB](https://jlmelville.github.io/funconstrain/reference/extrosnb.md).
+EXTROSNB links every adjacent pair of parameters. The MGH extended
+Rosenbrock problem below uses independent pairs.
 
 For x=(x_1,\ldots,x_n)\in\mathbb{R}^n, every problem below defines m
 residuals. The scalar callback returned by the package is

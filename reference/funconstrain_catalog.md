@@ -1,19 +1,24 @@
 # Discover funconstrain test problems
 
-`funconstrain_catalog()` lists the 35 Moré–Garbow–Hillstrom test
-problems in paper order. `funconstrain_problem()` resolves one exact
-factory name and an optional dimension request to a concrete,
-solver-neutral problem.
+By default, `funconstrain_catalog()` lists the 35 Moré–Garbow–Hillstrom
+(MGH) problems in paper order. Use `collection = "cutest"` to browse the
+selected CUTEst problems. Pass a name from either collection to
+`funconstrain_problem()` to get a starting point and functions you can
+pass to an optimizer.
 
 ## Usage
 
 ``` r
-funconstrain_catalog()
+funconstrain_catalog(collection = "mgh")
 
 funconstrain_problem(name, n = NULL, m = NULL)
 ```
 
 ## Arguments
+
+- collection:
+
+  Either `"mgh"` (the default) or `"cutest"`.
 
 - name:
 
@@ -26,23 +31,34 @@ funconstrain_problem(name, n = NULL, m = NULL)
 
 - m:
 
-  Optional number of summand functions. `NULL` uses the problem default
-  or the value derived from `n`.
+  Optional number of residuals. `NULL` uses the default for the chosen
+  `n`. When `m_configurable` is `TRUE`, you can choose `m` within the
+  range given in the problem's help. Otherwise an explicit `m` must
+  match the fixed count or the count derived from `n`. Omit `m` for
+  [`arwhead()`](https://jlmelville.github.io/funconstrain/reference/arwhead.md)
+  and the [CURLY
+  problems](https://jlmelville.github.io/funconstrain/reference/curly10.md),
+  which have no residual count.
 
 ## Value
 
-`funconstrain_catalog()` returns a data frame with one row per problem
-and these columns:
+`funconstrain_catalog()` returns a data frame with one row per problem.
+The columns describe the problem and its default dimensions.
 
-- `number`, `name`, and `title` identify the problem;
+- `number` is the MGH paper number or `NA` for CUTEst.
 
-- `n_kind` is either `"fixed"` or `"variable"`;
+- `name` is the factory name to pass to `funconstrain_problem()`.
 
-- `n_default` is the default parameter dimension;
+- `title` is the problem title.
 
-- `m_configurable` reports whether `m` is a factory argument; and
+- `n_kind` is either `"fixed"` or `"variable"`.
 
-- `m_default` is the effective `m` at `n_default`.
+- `n_default` is the default number of parameters.
+
+- `m_configurable` reports whether the factory accepts an `m` argument.
+
+- `m_default` is the residual count at `n_default`, or `NA` if
+  undefined.
 
 `funconstrain_problem()` returns a plain list with `fn`, `gr`, `he`,
 `fg` and `hvp` callbacks, a concrete numeric `x0` and metadata in
@@ -54,16 +70,18 @@ compute it without forming the Hessian.
 
 `configuration` records normalized explicit requests under `requested`
 (omitted values remain `NULL`) and concrete integer values under
-`effective`.
+`effective`. An undefined effective `m` is `NA_integer_`.
 
 Each `fmin` and `xmin` reference record contains `value`, `status`,
 `reason`, and `source_configuration`. Status is one of `"applicable"`,
 `"not_applicable"`, `"unavailable"`, or `"unknown"`. A stored value is
 returned even when it is not applicable so that its documented source
-configuration remains inspectable; unavailable values are `NULL`.
+configuration remains inspectable. Unavailable values are `NULL`.
 Reasons currently distinguish documented applicability, a source
-configuration mismatch, no single stored minimizer, and an unencoded
-applicability rule. `source_configuration` is a partial rule: `n` and
+configuration mismatch, no single stored minimizer, a missing reference
+(`"no_stored_reference"` for
+[`bdqrtic()`](https://jlmelville.github.io/funconstrain/reference/bdqrtic.md)),
+and an unencoded applicability rule. In `source_configuration`, `n` and
 `m` are exact values, `_min` and `_max` suffixes are inclusive bounds,
 and an omitted component applies to every package-supported value.
 
@@ -90,6 +108,23 @@ catalog[c(1, 20, 35), ]
 #> 1          2
 #> 20        31
 #> 35        50
+funconstrain_catalog(collection = "cutest")
+#>   number     name    title   n_kind n_default m_configurable m_default
+#> 1     NA dixon3dq DIXON3DQ variable       100          FALSE       100
+#> 2     NA  arwhead  ARWHEAD variable       100          FALSE        NA
+#> 3     NA  bdqrtic  BDQRTIC variable       100          FALSE       192
+#> 4     NA  curly10  CURLY10 variable       100          FALSE        NA
+#> 5     NA  curly20  CURLY20 variable       100          FALSE        NA
+#> 6     NA  curly30  CURLY30 variable       100          FALSE        NA
+#> 7     NA extrosnb EXTROSNB variable       100          FALSE       100
+quadratic <- funconstrain_problem("dixon3dq", n = 4)
+quadratic$fg(quadratic$x0)
+#> $fn
+#> [1] 8
+#> 
+#> $gr
+#> [1] -4  0  0 -4
+#> 
 
 fixed <- funconstrain_problem("rosen")
 fixed$fn(fixed$x0)

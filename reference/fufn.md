@@ -1,7 +1,7 @@
 # Test Function Data for use with Optimx
 
-This function provides formatted data about each of the functions in
-this package for ease of use with the `optimx` package.
+This function supplies one of the 35 numbered Moré–Garbow–Hillstrom
+problems in a format suitable for the `optimx` package.
 
 ## Usage
 

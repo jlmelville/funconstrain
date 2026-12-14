@@ -1,8 +1,12 @@
 # Using the optimx bridge
 
-The `optimx` bridge is optional. It is useful when you want to run the
-`funconstrain` test functions through the solvers supported by `optimx`,
-while keeping the test-function definitions in this package.
+Use the [optimx](https://cran.r-project.org/package=optimx) bridge to
+run several optimizers on any of the 35 numbered Moré–Garbow–Hillstrom
+problems. The [selected CUTEst
+problems](https://jlmelville.github.io/funconstrain/articles/getting-started.html#selected-cutest-problems)
+have no MGH number. Use
+[`funconstrain_problem()`](https://jlmelville.github.io/funconstrain/reference/funconstrain_catalog.md)
+to get their starting points and functions by name.
 
 For the full contributed write-up, including background, the RFO
 specification format, Hessian examples, and bounded-parameter examples,
@@ -44,21 +48,23 @@ solvers.
 Install `optimx` before using
 [`fufn()`](https://jlmelville.github.io/funconstrain/reference/fufn.md)
 or
-[`fufnrun()`](https://jlmelville.github.io/funconstrain/reference/fufnrun.md):
+[`fufnrun()`](https://jlmelville.github.io/funconstrain/reference/fufnrun.md).
 
 ``` r
 
 install.packages("optimx")
 ```
 
-Some methods in the example RFO file also require `lbfgs` or `lbfgsb3c`:
+The example RFO file also uses methods from
+[lbfgs](https://cran.r-project.org/package=lbfgs) and
+[lbfgsb3c](https://cran.r-project.org/package=lbfgsb3c).
 
 ``` r
 
 install.packages(c("lbfgs", "lbfgsb3c"))
 ```
 
-Then run the example specification from a local checkout:
+Then run the example specification from a local checkout.
 
 ``` r
 

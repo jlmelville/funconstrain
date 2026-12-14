@@ -276,7 +276,7 @@ data.frame(
 #> 2   Dimensions                 n = 2, m = 2
 #> 3       Method                         BFGS
 #> 4    R version R version 4.6.2 (2026-10-29)
-#> 5 funconstrain                        0.1.2
+#> 5 funconstrain                        0.2.0
 #> 6         mize                        0.3.0
 #> 7  mize commit                        0.3.0
 #> 8   R platform          x86_64-pc-linux-gnu
@@ -289,5 +289,5 @@ For optimizer behavior and method selection, continue with the [`mize`
 documentation](https://jlmelville.github.io/mize/). For problem
 dimensions and stored references, see [Getting started with
 funconstrain](https://jlmelville.github.io/funconstrain/articles/getting-started.md)
-and [Mathematical definitions of the test
+and [Mathematical definitions of the MGH
 problems](https://jlmelville.github.io/funconstrain/articles/problem-definitions.md).

@@ -1,135 +1,150 @@
 # funconstrain: Test functions for unconstrained minimization.
 
-The funconstrain package provides 35 test functions taken from the paper
-of Moré, Garbow and Hillstrom, useful for testing numerical optimization
-methods.
+Use
+[`funconstrain_catalog()`](https://jlmelville.github.io/funconstrain/reference/funconstrain_catalog.md)
+to browse the 35 Moré–Garbow–Hillstrom (MGH) problems or selected CUTEst
+problems. Pass a name from either collection to
+[`funconstrain_problem()`](https://jlmelville.github.io/funconstrain/reference/funconstrain_catalog.md)
+to get a starting point, an objective function and its derivatives for
+your optimizer. In both collections, `n` is the number of parameters.
+For least-squares problems, `m` is the number of residuals.
 
-## Details
+## Selected CUTEst problems
 
-The functions all take the form of a nonlinear least squares problem,
-with the goal of minimizing the output of `m` functions, each of which
-is a function, \\f_i\\ of the same `n` parameters:
+`funconstrain_catalog(collection = "cutest")` lists seven problems you
+can run in R without installing
+[CUTEst](https://github.com/ralna/CUTEst). Each defaults to 100
+parameters. Set `n` to change the size and leave `m` at its default.
+
+- [`dixon3dq()`](https://jlmelville.github.io/funconstrain/reference/dixon3dq.md)
+  is a quadratic with a constant tridiagonal Hessian. The first
+  parameter is independent of the others.
+
+- [`arwhead()`](https://jlmelville.github.io/funconstrain/reference/arwhead.md)
+  couples each of the first `n - 1` parameters to the last. This gives
+  the Hessian its arrowhead shape.
+
+- [`bdqrtic()`](https://jlmelville.github.io/funconstrain/reference/bdqrtic.md)
+  couples overlapping groups of four parameters to the last one. Its
+  residuals can't all vanish at the same point.
+
+- [`curly10()`](https://jlmelville.github.io/funconstrain/reference/curly10.md),
+  [`curly20()`](https://jlmelville.github.io/funconstrain/reference/curly10.md)
+  and
+  [`curly30()`](https://jlmelville.github.io/funconstrain/reference/curly10.md)
+  have negative curvature near the start. Each term involves up to 11,
+  21 or 31 parameters, respectively.
+
+- [`extrosnb()`](https://jlmelville.github.io/funconstrain/reference/extrosnb.md)
+  links adjacent parameters in one long Rosenbrock chain. The MGH
+  problem
+  [`ex_rosen()`](https://jlmelville.github.io/funconstrain/reference/ex_rosen.md)
+  uses independent pairs.
+
+DIXON3DQ and EXTROSNB each have `m = n` residuals and BDQRTIC has
+`m = 2 * (n - 4)`. ARWHEAD and the CURLY problems have no residual
+count, so their `m_default` entries are `NA`.
+
+The help page for each problem links to its definition in the [CUTEst
+SIF
+collection](https://github.com/ralna/SIF/tree/54588673de0b7105a0e78d432a767236cbfd27a4).
+
+## Moré–Garbow–Hillstrom problems
+
+The default collection consists of nonlinear least-squares problems.
+Each objective sums the squares of `m` residuals of the same `n`
+parameters.
 
 \$\$f\left(\left\[x_1, x_2, \ldots, x_n \right \]\right) = \sum\_{i =
 1}^{m}f\_{i}^2\left(\left\[x_1, x_2, \ldots, x_n \right \]\right)\$\$
 
-## Function Details
+## Choosing the dimensions
 
-The documentation of each function provides details on:
+With
+[`funconstrain_problem()`](https://jlmelville.github.io/funconstrain/reference/funconstrain_catalog.md),
+you choose the dimensions once. For example,
+`funconstrain_problem("ex_rosen", n = 6)` gives you a starting vector of
+length six and functions that expect six parameters.
 
-- `m`: The number of summand functions, \\f_i\\. Some functions are
-  defined for a fixed `m`, others require the user to specify a value of
-  `m`.
+You can also call a problem's *factory* directly. With
+`p <- ex_rosen()`, you can use `p$x0(6)` for one run and `p$x0(8)` for
+the next. The functions in `p` use the length of the parameter vector
+you pass them.
 
-- `n`: The number of parameters. Some functions are defined for a fixed
-  value of `n`, others allow different values of `n` to be specified.
-  This is done by passing a vector of parameters of the desired length
-  to the objective function.
+For MGH problems, `m` can be fixed, depend on `n`, or be an argument you
+can set yourself. Look for `m_configurable` in
+[`funconstrain_catalog()`](https://jlmelville.github.io/funconstrain/reference/funconstrain_catalog.md).
+If it's `TRUE`, you can pass `m` to the factory or to
+[`funconstrain_problem()`](https://jlmelville.github.io/funconstrain/reference/funconstrain_catalog.md).
+For example,
+[`chebyquad()`](https://jlmelville.github.io/funconstrain/reference/chebyquad.md)
+defaults to `m = n` and allows any `m >= n`.
 
-- The values and locations of minima. Some functions have multiple
-  minima, which can make them less desirable for comparing methods. Some
-  functions have only the value of the objective function at the minima
-  specified, and not the location.
+## What a factory returns
 
-## Test Function Parameters
+Each factory returns a list. To pass a problem to
+[`stats::optim()`](https://rdrr.io/r/stats/optim.html), you'll usually
+need just the first three items below.
 
-Most numerical optimization methods use both the objective value and the
-gradient of the value with respect to the parameters. Some methods can
-also use a Hessian. So for a given test problem, you will want the
-objective function itself, functions to calculate derivatives, and a
-place to start the optimization from. The functions provided by
-funconstrain are therefore not used directly in an optimization method.
-They are factory functions which generate the objective, derivative, and
-starting-point objects you want.
+- `x0` gives the suggested starting point. It's a numeric vector for
+  fixed-size problems. For a variable number of parameters, call `x0(n)`
+  to choose a size or `x0()` to use the default.
 
-The test problems are all generated by calling the desired function.
-Some functions have the following parameter:
+- `fn` evaluates the objective at a numeric vector of `n` parameters and
+  returns a single number.
 
-- `m`: The number of summand functions as described above. This needs
-  only to be provided when the test problem allows for variable `m`.
-  Default values are provided in all these cases, but be aware that the
-  defaults were chosen arbitrarily, and some functions put a restriction
-  on the acceptable value of `m` based on the number of parameters, `n`.
-  If in doubt, ensure it is specified explicitly.
+- `gr` returns the gradient at that point as a vector of length `n`.
 
-## Test Function Return Value
+- `fg` returns both results in a list with elements `fn` and `gr`. This
+  can save work when the calculations share intermediate results.
 
-The return value is a list containing the core problem contract:
+- `he` returns the Hessian as an `n` by `n` matrix.
 
-- `fn`: The objective function. This takes a numeric vector of length
-  `n` representing the set of parameters to be optimized. It returns a
-  scalar, the value of the objective function.
+- `hvp(par, v)` multiplies the Hessian at `par` by the direction `v`.
+  Both arguments are numeric vectors of length `n`. Problems with
+  variable `n` compute the product directly, which avoids storing the
+  full matrix. Fixed-size problems use `he`.
 
-- `gr`: The gradient function of the objective. This takes a numeric
-  vector of length `n` and returns the gradient vector of the same
-  length.
+- `fmin` is a reported minimum value, or `NA_real_` if unavailable.
 
-- `he`: The Hessian function of the objective. This takes a numeric
-  vector of length `n` and returns an `n` by `n` numeric matrix.
+- `xmin` is a corresponding parameter vector, or a vector of missing
+  values if the factory doesn't store a particular minimizer.
 
-- `hvp`: The Hessian-vector product. `hvp(par, v)` takes two numeric
-  vectors of length `n` and returns the Hessian at `par` times `v` as a
-  numeric vector of length `n`. Fixed-dimensional problems multiply the
-  small Hessian by `v`. Variable-dimensional problems compute the
-  product directly, without allocating the Hessian.
+Changing `n` or `m` doesn't recalculate `fmin` or `xmin`. A minimum
+value can apply to more sizes than its stored location. Check the
+problem's *Minima* section or use
+[`funconstrain_problem()`](https://jlmelville.github.io/funconstrain/reference/funconstrain_catalog.md)
+to check each reference for your chosen dimensions. For
+[`bdqrtic()`](https://jlmelville.github.io/funconstrain/reference/bdqrtic.md)
+both references have status `"unavailable"` and value `NULL`.
 
-- `fg`: A function which calculates both the objective function and the
-  gradient in one call. This takes a numeric vector of length `n` and
-  returns a list with two members: `fn`, the scalar objective function;
-  and `gr`, the gradient vector. This is a convenience function: not all
-  optimization methods can make use of it, but for those that can, it is
-  common to require both the function and gradient for a given set of
-  parameters, and there is often a lot of shared calculation that can
-  make calculating both at the same time more efficient than calling the
-  `fn` and `gr` functions separately.
-
-- `x0`: A suggested starting location. For fixed-dimension problems this
-  is a fixed-length numeric vector. Where `n` can have multiple values,
-  this is a function which takes one value, `n`, and returns a numeric
-  vector of length `n`. Where `x0` is a function, `n` also has a
-  default. Like `m`, these defaults have been chosen arbitrarily, but
-  with the idea that if you were to use these test functions in the
-  order provided in the MGH paper, the value of `n` increases from `2`
-  to `50`.
-
-- `fmin`: A reported minimum objective value.
-
-- `xmin`: A corresponding reported parameter vector, or an `NA` vector
-  when no single minimizer is stored.
-
-For problems with variable `n` or configurable `m`, these stored
-references may apply only to the configuration described in the
-factory's Minima section; they are not recalculated for other choices of
-`n` or `m`. In some cases, `fmin` applies more broadly than the stored
-`xmin`.
-
-Some factories also include `m`, a metadata field for the number of
-summand functions. It is absent for most factories, `NA` for
+Some MGH factories also return a field called `m`. It's numeric for
+[`linfun_fr()`](https://jlmelville.github.io/funconstrain/reference/linfun_fr.md),
+[`linfun_r1()`](https://jlmelville.github.io/funconstrain/reference/linfun_r1.md),
+[`linfun_r1z()`](https://jlmelville.github.io/funconstrain/reference/linfun_r1z.md)
+and
+[`trigon()`](https://jlmelville.github.io/funconstrain/reference/trigon.md),
+and `NA` for
 [`beale()`](https://jlmelville.github.io/funconstrain/reference/beale.md),
 [`brown_bs()`](https://jlmelville.github.io/funconstrain/reference/brown_bs.md),
 [`chebyquad()`](https://jlmelville.github.io/funconstrain/reference/chebyquad.md),
 [`freud_roth()`](https://jlmelville.github.io/funconstrain/reference/freud_roth.md),
 [`jenn_samp()`](https://jlmelville.github.io/funconstrain/reference/jenn_samp.md),
-[`powell_bs()`](https://jlmelville.github.io/funconstrain/reference/powell_bs.md),
+[`powell_bs()`](https://jlmelville.github.io/funconstrain/reference/powell_bs.md)
 and
-[`rosen()`](https://jlmelville.github.io/funconstrain/reference/rosen.md),
-and numeric for
-[`linfun_fr()`](https://jlmelville.github.io/funconstrain/reference/linfun_fr.md),
-[`linfun_r1()`](https://jlmelville.github.io/funconstrain/reference/linfun_r1.md),
-[`linfun_r1z()`](https://jlmelville.github.io/funconstrain/reference/linfun_r1z.md),
-and
-[`trigon()`](https://jlmelville.github.io/funconstrain/reference/trigon.md).
-Use the documented function arguments and the length of the parameter
-vector for problem setup; `m` is not part of the core return contract
-needed by optimizers.
+[`rosen()`](https://jlmelville.github.io/funconstrain/reference/rosen.md).
+Other factories omit it. To find the residual count for your chosen
+dimensions, use `configuration$effective$m` from
+[`funconstrain_problem()`](https://jlmelville.github.io/funconstrain/reference/funconstrain_catalog.md).
 
-It's much more straightforward than it sounds. See the 'Examples'
-section below or the examples in each function.
+## Numbered MGH functions
 
-## Available Functions
-
-The names of the test functions are given below, using the same
-numbering as in the original Moré, Garbow and Hillstrom paper:
+These numbers follow the original paper. Use them with
+[`fufn()`](https://jlmelville.github.io/funconstrain/reference/fufn.md)
+or
+[`fufnrun()`](https://jlmelville.github.io/funconstrain/reference/fufnrun.md)
+to try the problems with
+[optimx](https://cran.r-project.org/package=optimx).
 
 1.  [`rosen()`](https://jlmelville.github.io/funconstrain/reference/rosen.md)
     Rosenbrock function.
@@ -236,8 +251,6 @@ numbering as in the original Moré, Garbow and Hillstrom paper:
 35. [`chebyquad()`](https://jlmelville.github.io/funconstrain/reference/chebyquad.md)
     Chebyquad function.
 
-For details, see the specific function help text.
-
 ## References
 
 Moré, J. J., Garbow, B. S., & Hillstrom, K. E. (1981). Testing
@@ -269,71 +282,38 @@ Other contributors:
 ## Examples
 
 ``` r
-
-# Fixed m and n
-# The famous Rosenbrock function has fixed m and n (2 in each case)
-rbrock <- rosen()
-# Pass the objective function, gradient and starting point to an optimization
-# method:
-res <- stats::optim(par = rbrock$x0, fn = rbrock$fn, gr = rbrock$gr,
-method = "L-BFGS-B")
-# Or feel free to ignore the suggested starting point and use your own:
-res <- stats::optim(par = c(1.2, 1.2), fn = rbrock$fn, gr = rbrock$gr,
-method = "L-BFGS-B")
-
-# Multiple m, fixed n
-# The gulf test problem allows for multiple m:
-gulf_m10 <- gulf(m = 10)
-res_m10 <- stats::optim(par = gulf_m10$x0, fn = gulf_m10$fn, gr =
-gulf_m10$gr, method = "L-BFGS-B")
-
-# Using a different m will give different results, although in the case
-# of the gulf problem you reach the same minimum.
-gulf_m20 <- gulf(m = 20)
-res_m20 <- stats::optim(par = gulf_m20$x0, fn = gulf_m20$fn, gr =
-gulf_m20$gr, method = "L-BFGS-B")
-
-# Derived m, multiple n
-# Chebyquad supports variable n and defaults to m = n.
-cheby <- chebyquad()
-
-# To use different values of n, we provide it to the starting point x0, which
-# is a function when n can take multiple values.
-# A five-parameter version:
-res_n5 <- stats::optim(par = cheby$x0(n = 5), fn = cheby$fn, gr = cheby$gr,
-method = "L-BFGS-B")
-# And a 10-parameter version:
-res_n10 <- stats::optim(par = cheby$x0(n = 10), fn = cheby$fn, gr = cheby$gr,
-method = "L-BFGS-B")
-
-# Set m independently by passing it to the factory, subject to m >= n.
-cheby_m10 <- chebyquad(m = 10)
-res_m10_n5 <- stats::optim(
-  par = cheby_m10$x0(n = 5), fn = cheby_m10$fn, gr = cheby_m10$gr,
-  method = "L-BFGS-B"
+# Rosenbrock has n = m = 2.
+p <- rosen()
+fit <- stats::optim(
+  p$x0, p$fn, p$gr, method = "L-BFGS-B"
 )
+p$fn(fit$par)
+#> [1] 2.267775e-13
 
-# Multiple m, multiple n
-# The linear function full rank function requires both m and n to be
-# specified:
-lf_m10 <- linfun_fr(m = 10)
+# Gulf has n = 3. Choose m.
+g <- gulf(m = 10)
+g$fn(g$x0)
+#> [1] 4.130387
 
-# The n = 10, m = 10 solution:
-res_m10_n10 <- stats::optim(par = lf_m10$x0(n = 10), fn = lf_m10$fn, gr =
-lf_m10$gr, method = "L-BFGS-B")
+# Chebyquad defaults to m = n.
+ch <- chebyquad()
+ch$fn(ch$x0(5))
+#> [1] 0.05094345
+ch$fn(ch$x0(10))
+#> [1] 0.03376327
 
-# The n = 5, m = 10 solution:
-res_m10_n5 <- stats::optim(par = lf_m10$x0(n = 5), fn = lf_m10$fn, gr =
-lf_m10$gr, method = "L-BFGS-B")
+# Keep m = 10 and vary n.
+lf <- linfun_fr(m = 10)
+lf$fn(lf$x0(5))
+#> [1] 25
+lf$fn(lf$x0(10))
+#> [1] 40
 
-# Repeat the above, but this time with m = 20
-lf_m20 <- linfun_fr(m = 20)
-
-# The n = 10, m = 20 solution:
-res_m20_n10 <- stats::optim(par = lf_m20$x0(n = 10), fn = lf_m20$fn, gr =
-lf_m20$gr, method = "L-BFGS-B")
-
-# The n = 5, m = 20 solution:
-res_m20_n5 <- stats::optim(par = lf_m20$x0(n = 5), fn = lf_m20$fn, gr =
-lf_m20$gr, method = "L-BFGS-B")
+# A Hessian-vector product for large n
+q <- funconstrain_problem(
+  "dixon3dq", n = 10000
+)
+v <- rep(1, length(q$x0))
+head(q$hvp(q$x0, v))
+#> [1] 2 0 0 0 0 0
 ```

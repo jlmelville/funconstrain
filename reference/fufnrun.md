@@ -1,7 +1,7 @@
 # Run Optimx Using RFO Data
 
 Use the information in an RFO file to run methods from optimx on the
-functions in this package and report the results.
+numbered Moré–Garbow–Hillstrom problems and report the results.
 
 ## Usage
 

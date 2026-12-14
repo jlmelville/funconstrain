@@ -12,8 +12,8 @@
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
 <meta property="og:title" content="Functions for Testing Unconstrained Numerical Optimization">
-<meta name="description" content="Functions for testing unconstrained numerical optimization, taken from Moré, Garbow and Hillstrom's paper &quot;Testing Unconstrained Optimization Software&quot;.">
-<meta property="og:description" content="Functions for testing unconstrained numerical optimization, taken from Moré, Garbow and Hillstrom's paper &quot;Testing Unconstrained Optimization Software&quot;.">
+<meta name="description" content="Test unconstrained optimization methods using the 35 problems from Moré, Garbow and Hillstroms &quot;Testing Unconstrained Optimization Software&quot; and selected problems from the CUTEst' collection. Pure R functions provide starting points, objectives, analytic derivatives and Hessian-vector products.">
+<meta property="og:description" content="Test unconstrained optimization methods using the 35 problems from Moré, Garbow and Hillstroms &quot;Testing Unconstrained Optimization Software&quot; and selected problems from the CUTEst' collection. Pure R functions provide starting points, objectives, analytic derivatives and Hessian-vector products.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="index.html">funconstrain</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.2</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,7 +61,7 @@
 </h1></div>
 <p>An R Package of Functions for Testing Unconstrained Numerical Optimization.</p>
 <p><a href="https://github.com/jlmelville/funconstrain/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/jlmelville/funconstrain/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a> <a href="https://app.codecov.io/gh/jlmelville/funconstrain" class="external-link"><img src="https://codecov.io/gh/jlmelville/funconstrain/graph/badge.svg?token=eR44zzwo9V" alt="codecov"></a></p>
-<p><code>funconstrain</code> is a pure R implementation of the 35 test functions in the paper by <a href="https://doi.org/10.1145/355934.355936" class="external-link">Moré, Garbow, and Hillstrom</a>, useful (to varying degrees) for testing unconstrained numerical optimization methods such as steepest descent, Newton, BFGS, L-BFGS, and conjugate gradient.</p>
+<p><code>funconstrain</code> provides pure R test problems for unconstrained optimization. The default collection contains the 35 problems from <a href="https://doi.org/10.1145/355934.355936" class="external-link">Moré, Garbow, and Hillstrom</a> (MGH) in paper order. A second collection offers variable-dimensional problems from <a href="https://github.com/ralna/CUTEst" class="external-link">CUTEst</a>.</p>
 <div class="section level2">
 <h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
 </h2>
@@ -74,12 +74,12 @@
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">package</span><span class="op">?</span><span class="va">funconstrain</span></span></code></pre></div>
-<p>The <a href="https://jlmelville.github.io/funconstrain/articles/getting-started.html">getting-started article</a> shows how to discover problems, resolve dimensions, run an optimizer, and interpret stored references.</p>
+<p>The <a href="https://jlmelville.github.io/funconstrain/articles/getting-started.html">getting-started article</a> shows how to choose a problem, set its dimensions, run an optimizer and check the result against a known minimum.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
 </h2>
-<p>Use <code><a href="reference/funconstrain_catalog.html">funconstrain_problem()</a></code> to resolve a named problem to one numeric starting point, dimension-checked callbacks, and metadata for the effective configuration:</p>
+<p>To try out BFGS on Rosenbrock’s function, use <code><a href="reference/funconstrain_catalog.html">funconstrain_problem()</a></code> to get the starting point, objective function and gradient.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://jlmelville.github.io/funconstrain/">funconstrain</a></span><span class="op">)</span></span>
 <span></span>
@@ -94,44 +94,62 @@
 <span><span class="va">result</span><span class="op">$</span><span class="va">convergence</span></span>
 <span><span class="va">problem</span><span class="op">$</span><span class="fu">fn</span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">par</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">problem</span><span class="op">$</span><span class="fu">gr</span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">par</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Direct factories remain available when you want the lower-level interface:</p>
+<p>You can also call the function for a particular problem directly.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">raw_problem</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/rosen.html">rosen</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">raw_problem</span><span class="op">)</span></span></code></pre></div>
-<p>See <code><a href="reference/funconstrain_catalog.html">?funconstrain_catalog</a></code> for the resolver contract and <code><a href="reference/funconstrain.html">package?funconstrain</a></code> for the raw factory contract and full function list.</p>
+<p>See <code><a href="reference/funconstrain.html">package?funconstrain</a></code> for the full list of problems and <code><a href="reference/funconstrain_catalog.html">?funconstrain_catalog</a></code> for how to choose the dimensions.</p>
+</div>
+<div class="section level2">
+<h2 id="selected-cutest-problems">Selected CUTEst problems<a class="anchor" aria-label="anchor" href="#selected-cutest-problems"></a>
+</h2>
+<p>You can run these problems without installing CUTEst. Each defaults to 100 parameters. Suppose you’d like to try CURLY10 with 10,000 parameters. That’s 100 million entries in the Hessian. If you just need the Hessian times a vector, <code>hvp()</code> computes the 10,000 entries of the product directly.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://jlmelville.github.io/funconstrain/">funconstrain</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/funconstrain_catalog.html">funconstrain_catalog</a></span><span class="op">(</span><span class="st">"cutest"</span><span class="op">)</span><span class="op">$</span><span class="va">name</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/funconstrain_catalog.html">funconstrain_problem</a></span><span class="op">(</span></span>
+<span>  <span class="st">"curly10"</span>, n <span class="op">=</span> <span class="fl">10000</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">x0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">product</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">hvp</span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">x0</span>, <span class="va">v</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">v</span> <span class="op">*</span> <span class="va">product</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">v</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span></code></pre></div>
+<p>The result is negative, so the objective curves downwards along this direction at the starting point. See the <a href="https://jlmelville.github.io/funconstrain/articles/getting-started.html#selected-cutest-problems">getting-started article</a> for help choosing a problem.</p>
 </div>
 <div class="section level2">
 <h2 id="why-do-this">Why do this?<a class="anchor" aria-label="anchor" href="#why-do-this"></a>
 </h2>
-<p>For testing numerical optimization routines, the go-to set of test problems is <a href="https://github.com/ralna/CUTEst" class="external-link">CUTEst</a>. However, if you aren’t compiling and linking to it directly, you’d have to write a parser for the SIF file format it uses. Neither of those possibilities appealed.</p>
-<p>Instead, I re-implemented the functions as provided in the paper and also calculated analytical gradients for them. I did look to see if all 35 problems were implemented in one place in R, but failed to find such a package.</p>
-<p><a href="https://github.com/nashjc" class="external-link">John Nash</a> contributed the Hessians.</p>
+<p>I wanted to test numerical optimization routines in R without compiling CUTEst or writing a parser for its SIF file format. I couldn’t find all 35 MGH problems together in one R package, so I implemented the functions from the paper and calculated their analytical gradients. <a href="https://github.com/nashjc" class="external-link">John Nash</a> contributed the MGH Hessians.</p>
 </div>
 <div class="section level2">
 <h2 id="are-the-functions-correct">Are the functions correct?<a class="anchor" aria-label="anchor" href="#are-the-functions-correct"></a>
 </h2>
-<p>The tests compare all 35 standard starting points and initial objective values at the package defaults with values from <a href="https://netlib.org/toms/566.gz" class="external-link">Netlib Algorithm 566</a>. They also check the callbacks against each other, compare derivatives with finite differences at selected points, and evaluate stored solutions at the dimensions they describe.</p>
+<p>The tests compare all 35 MGH starting points and initial objective values at the package defaults with values from <a href="https://netlib.org/toms/566.gz" class="external-link">Netlib Algorithm 566</a>. For both collections the tests compare derivatives with finite differences at selected points, check Hessian-vector products against the full Hessian on small problems and evaluate stored solutions at the dimensions they describe.</p>
 <p>An optimizer can report success at a local minimum or stop at a saddle point. The <a href="https://jlmelville.github.io/funconstrain/articles/getting-started.html">getting-started article</a> shows how to check the result.</p>
-<p>In a separate check on July 7, 2026, I compared the analytical gradients and Hessians at the test locations with automatic differentiation in PyTorch.</p>
+<p>In a separate check on July 7, 2026, I compared the analytical MGH gradients and Hessians at the test locations with automatic differentiation in PyTorch.</p>
 </div>
 <div class="section level2">
 <h2 id="is-the-implementation-efficient">Is the implementation efficient?<a class="anchor" aria-label="anchor" href="#is-the-implementation-efficient"></a>
 </h2>
-<p>I aim to keep the mathematics easy to follow and translate into other languages. The implementations use vectorized arithmetic and explicit loops. When an optimizer needs both the objective and gradient at the same point, <code>fg()</code> can save work by sharing intermediate results. Hessians are dense matrices, so their storage grows quadratically with the number of parameters. If you only need the Hessian times a vector, use <code>hvp(par, v)</code>. All 35 problems provide it. The variable-dimensional problems compute the product directly, while the small fixed-dimensional problems reuse <code>he(par)</code>.</p>
+<p>I aim to keep the mathematics easy to follow and translate into other languages. The implementations use vectorized arithmetic and explicit loops. When an optimizer needs both the objective and gradient at the same point, <code>fg()</code> can save work by sharing intermediate results. Hessians are dense matrices, so their storage grows quadratically with the number of parameters. If you only need the Hessian times a vector, use <code>hvp(par, v)</code>. All problems provide it. The variable-dimensional problems compute the product directly, while the small fixed-dimensional problems reuse <code>he(par)</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a>
 </h2>
 <ul>
-<li>The aforementioned <a href="https://github.com/ralna/CUTEst" class="external-link">CUTEst</a>. I believe all or nearly all of the test problems in this package are implemented in CUTEst, but I make no representation that you will get the same results (if there are any differences, assume it’s a bug in <code>funconstrain</code>).</li>
+<li>
+<a href="https://github.com/ralna/CUTEst" class="external-link">CUTEst</a> provides a much larger collection. Check the problem definition, dimensions and starting point before comparing results across implementations.</li>
 <li>I made ample use of the excellent <a href="https://www.derivative-calculator.net/" class="external-link">Derivative Calculator</a> to calculate the analytical gradients.</li>
-<li>Shameless plug: I wrote this package to test <a href="https://github.com/jlmelville/mize" class="external-link">mize</a>, an R package for doing numerical optimization.</li>
+<li>
+<a href="https://cran.r-project.org/package=optimx" class="external-link">optimx</a> lets you try several optimizers on the same problem. The <a href="https://jlmelville.github.io/funconstrain/articles/optimx-bridge.html">optimx bridge</a> accepts the original MGH problem numbers.</li>
+<li>I wrote this package to test <a href="https://jlmelville.github.io/mize/" class="external-link">mize</a>, my own R package for numerical optimization (shameless plug).</li>
 </ul>
 </div>
 <div class="section level2">
 <h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>
 </h2>
-<p><a href="https://opensource.org/licenses/MIT" class="external-link">MIT License</a>.</p>
+<p><code>funconstrain</code> is distributed under the <a href="https://opensource.org/license/mit" class="external-link">MIT License</a>.</p>
+<p>The selected CUTEst problems are independent R implementations. Each help page links to the corresponding problem definition in Standard Input Format (SIF). The SIF files have their own <a href="https://github.com/ralna/SIF/blob/54588673de0b7105a0e78d432a767236cbfd27a4/LICENSE" class="external-link">BSD 3-Clause license</a> and aren’t bundled with the package.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

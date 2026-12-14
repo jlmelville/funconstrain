@@ -12,7 +12,25 @@ Find a problem, construct its callbacks, or run the optimx interface.
 - [`fufnrun()`](https://jlmelville.github.io/funconstrain/reference/fufnrun.md)
   : Run Optimx Using RFO Data
 
-## Fixed parameter dimension
+## Selected CUTEst problems
+
+Pure R implementations with variable dimensions and direct
+Hessian-vector products.
+
+- [`dixon3dq()`](https://jlmelville.github.io/funconstrain/reference/dixon3dq.md)
+  : DIXON3DQ quadratic
+- [`arwhead()`](https://jlmelville.github.io/funconstrain/reference/arwhead.md)
+  : ARWHEAD quartic
+- [`bdqrtic()`](https://jlmelville.github.io/funconstrain/reference/bdqrtic.md)
+  : BDQRTIC banded quartic
+- [`curly10()`](https://jlmelville.github.io/funconstrain/reference/curly10.md)
+  [`curly20()`](https://jlmelville.github.io/funconstrain/reference/curly10.md)
+  [`curly30()`](https://jlmelville.github.io/funconstrain/reference/curly10.md)
+  : CURLY10, CURLY20 and CURLY30 quartics
+- [`extrosnb()`](https://jlmelville.github.io/funconstrain/reference/extrosnb.md)
+  : EXTROSNB nonseparable Rosenbrock function
+
+## MGH problems with fixed parameter dimension
 
 Test problems with a fixed number of parameters; some allow a variable
 number of residuals.
@@ -56,7 +74,7 @@ number of residuals.
 - [`osborne_2()`](https://jlmelville.github.io/funconstrain/reference/osborne_2.md)
   : Osborne 2 Function
 
-## Variable parameter dimension
+## MGH problems with variable parameter dimension
 
 Problems whose parameter dimension can be selected within documented
 bounds.

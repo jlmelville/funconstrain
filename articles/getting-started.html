@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">funconstrain</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.2</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,16 +71,17 @@
 
     
     
-<p><code>funconstrain</code> collects the 35 nonlinear least-squares
-problems used by Moré, Garbow, and Hillstrom to test optimization
-software. We will start by fitting Rosenbrock with
-<code><a href="https://rdrr.io/r/stats/optim.html" class="external-link">stats::optim()</a></code>, then see how to choose dimensions and use
-the stored reference values.</p>
+<p>Let’s try out <code><a href="https://rdrr.io/r/stats/optim.html" class="external-link">stats::optim()</a></code> on Rosenbrock’s function.
+It’s one of the 35 nonlinear least-squares problems collected by Moré,
+Garbow and Hillstrom (MGH). We’ll also try a much larger problem from
+CUTEst and see how to check an optimizer’s results against a known
+minimum.</p>
 <div class="section level2">
 <h2 id="solve-your-first-problem">Solve your first problem<a class="anchor" aria-label="anchor" href="#solve-your-first-problem"></a>
 </h2>
-<p><code><a href="../reference/funconstrain_catalog.html">funconstrain_problem()</a></code> returns a starting point and the
-functions needed by an optimizer:</p>
+<p><code><a href="../reference/funconstrain_catalog.html">funconstrain_problem()</a></code> gives us the starting point
+(<code>x0</code>), the objective function (<code>fn</code>) and its
+gradient (<code>gr</code>). That’s all we need to try BFGS.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://jlmelville.github.io/funconstrain/">funconstrain</a></span><span class="op">)</span></span>
 <span></span>
@@ -105,16 +106,14 @@ functions needed by an optimizer:</p>
 <p>A convergence code of zero means that <code><a href="https://rdrr.io/r/stats/optim.html" class="external-link">stats::optim()</a></code>
 reports successful completion. The small objective and gradient norm
 provide a second check on the returned point.</p>
-<p>The three fields used by <code><a href="https://rdrr.io/r/stats/optim.html" class="external-link">optim()</a></code> have direct roles:
-<code>x0</code> is the starting vector, <code>fn</code> is the
-objective, and <code>gr</code> is its gradient.</p>
 </div>
 <div class="section level2">
 <h2 id="browse-the-catalogue">Browse the catalogue<a class="anchor" aria-label="anchor" href="#browse-the-catalogue"></a>
 </h2>
-<p><code><a href="../reference/funconstrain_catalog.html">funconstrain_catalog()</a></code> lists all 35 problems in paper
-order. Here <code>n</code> is the number of parameters and
-<code>m</code> is the number of residual functions:</p>
+<p><code><a href="../reference/funconstrain_catalog.html">funconstrain_catalog()</a></code> and
+<code>funconstrain_catalog(collection = "mgh")</code> list the same 35
+problems in paper order. Here <code>n</code> counts parameters and
+<code>m</code> counts residuals.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">catalog</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/funconstrain_catalog.html">funconstrain_catalog</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">catalog_view</span> <span class="op">&lt;-</span> <span class="va">catalog</span><span class="op">[</span></span>
@@ -177,16 +176,86 @@ order. Here <code>n</code> is the number of parameters and
 </tbody>
 </table>
 <p>The <a href="problem-definitions.html">mathematical definitions</a>
-give the exact supported dimensions, standard start, and equations for
-every catalogue entry.</p>
+give the supported dimensions, standard start and equations for every
+MGH problem.</p>
+<div class="section level3">
+<h3 id="selected-cutest-problems">Selected CUTEst problems<a class="anchor" aria-label="anchor" href="#selected-cutest-problems"></a>
+</h3>
+<p>How about a problem with 10,000 parameters? You can choose the size
+of any of the seven problems in the <code>"cutest"</code> collection.
+They run entirely in R. For a more modest starting point, the default of
+100 parameters follows the <a href="https://github.com/JuliaSmoothOptimizers/OptimizationProblems.jl/blob/76667422fbbccca76b891fd271a1d3a2d4872d24/src/ADNLPProblems/ADNLPProblems.jl#L3" class="external-link">ADNLPProblems
+default in OptimizationProblems.jl</a>.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cases</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/funconstrain_catalog.html">funconstrain_catalog</a></span><span class="op">(</span><span class="st">"cutest"</span><span class="op">)</span></span>
+<span><span class="va">cases</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"m_default"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;       name m_default</span></span>
+<span><span class="co">#&gt; 1 dixon3dq       100</span></span>
+<span><span class="co">#&gt; 2  arwhead        NA</span></span>
+<span><span class="co">#&gt; 3  bdqrtic       192</span></span>
+<span><span class="co">#&gt; 4  curly10        NA</span></span>
+<span><span class="co">#&gt; 5  curly20        NA</span></span>
+<span><span class="co">#&gt; 6  curly30        NA</span></span>
+<span><span class="co">#&gt; 7 extrosnb       100</span></span></code></pre></div>
+<p>You can leave out <code>m</code> for all seven. DIXON3DQ and EXTROSNB
+each have <code>n</code> residuals and BDQRTIC has
+<code>2 * (n - 4)</code>. For ARWHEAD and the CURLY problems the
+catalogue gives <code>NA</code> because there’s no residual count to
+set.</p>
+<p>Which one should you try?</p>
+<ul>
+<li>
+<a href="../reference/dixon3dq.html">DIXON3DQ</a> is a good first
+check on a Hessian-vector product. The Hessian is tridiagonal and stays
+the same wherever you evaluate it.</li>
+<li>
+<a href="../reference/arwhead.html">ARWHEAD</a> lets you see what
+happens when changing just one parameter (the last one) affects every
+term in the sum.</li>
+<li>
+<a href="../reference/bdqrtic.html">BDQRTIC</a> adds overlapping
+groups of four parameters to that shared last parameter. Try it to check
+how your optimizer decides when to stop if the sum of squares can never
+reach zero.</li>
+<li>
+<a href="../reference/extrosnb.html">EXTROSNB</a> is a way to make
+Rosenbrock’s function bigger. The MGH <a href="../reference/ex_rosen.html">extended Rosenbrock</a> uses
+independent pairs of parameters. EXTROSNB links each pair to the next,
+so a long chain can have very little curvature in some directions near
+the minimum.</li>
+<li>
+<a href="../reference/curly10.html">CURLY10, CURLY20 and CURLY30</a>
+let you vary how many neighbours interact while keeping <code>n</code>
+fixed. Each term uses up to 11, 21 or 31 consecutive parameters,
+respectively. All three have negative curvature at the starting
+point.</li>
+</ul>
+<p>Let’s check that last claim for CURLY10. Pick a direction
+<code>v</code> and use <code>hvp()</code> to multiply the Hessian by
+<code>v</code>. Take the dot product of <code>v</code> with the result
+and divide by the squared length of <code>v</code>. That gives us the
+second derivative along a unit vector in that direction.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">large</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/funconstrain_catalog.html">funconstrain_problem</a></span><span class="op">(</span></span>
+<span>  <span class="st">"curly10"</span>,</span>
+<span>  n <span class="op">=</span> <span class="fl">10000</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">large</span><span class="op">$</span><span class="va">x0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">hv</span> <span class="op">&lt;-</span> <span class="va">large</span><span class="op">$</span><span class="fu">hvp</span><span class="op">(</span><span class="va">large</span><span class="op">$</span><span class="va">x0</span>, <span class="va">v</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">v</span> <span class="op">*</span> <span class="va">hv</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">v</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] -86.65347</span></span></code></pre></div>
+<p>The negative result tells us the objective curves downwards in this
+direction. We only needed the 10,000 entries of <code>hv</code> to find
+that out. The full Hessian would contain 100 million.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="choose-n-or-m">Choose <code>n</code> or <code>m</code><a class="anchor" aria-label="anchor" href="#choose-n-or-m"></a>
 </h2>
-<p>For a variable-dimension problem, supply <code>n</code>. For a
-problem whose residual count can be chosen independently, supply
-<code>m</code>:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<p>For MGH problems, check the catalogue to see which dimensions you can
+choose. Here we’ll change the number of parameters in one problem and
+the number of residuals in another.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">extended</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/funconstrain_catalog.html">funconstrain_problem</a></span><span class="op">(</span><span class="st">"ex_rosen"</span>, n <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">sampled</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/funconstrain_catalog.html">funconstrain_problem</a></span><span class="op">(</span><span class="st">"jenn_samp"</span>, m <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span></span>
@@ -212,7 +281,7 @@ problem whose residual count can be chosen independently, supply
 before timing a solver. Even with a finite starting vector, the
 exponentials in Jennrich–Sampson can overflow as <code>m</code>
 grows.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">initial</span> <span class="op">&lt;-</span> <span class="va">sampled</span><span class="op">$</span><span class="fu">fg</span><span class="op">(</span><span class="va">sampled</span><span class="op">$</span><span class="va">x0</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">initial</span><span class="op">$</span><span class="va">fn</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">initial</span><span class="op">$</span><span class="va">gr</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -221,7 +290,7 @@ grows.</p>
 </h2>
 <p>Before comparing a result with a stored minimum, check that the
 reference applies to the problem you resolved:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fmin_reference</span> <span class="op">&lt;-</span> <span class="va">problem</span><span class="op">$</span><span class="va">reference</span><span class="op">$</span><span class="va">fmin</span></span>
 <span><span class="va">objective_gap</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">fmin_reference</span><span class="op">$</span><span class="va">status</span>, <span class="st">"applicable"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">final_objective</span> <span class="op">-</span> <span class="va">fmin_reference</span><span class="op">$</span><span class="va">value</span></span>
@@ -237,7 +306,7 @@ reference applies to the problem you resolved:</p>
 <span><span class="co">#&gt; 1       applicable      9.59e-18</span></span></code></pre></div>
 <p>Minimum values and minimizer locations are checked separately.
 Extended Rosenbrock at <code>n = 4</code> shows why:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  reference <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Minimum value"</span>, <span class="st">"Minimizer location"</span><span class="op">)</span>,</span>
 <span>  status <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -254,9 +323,9 @@ Extended Rosenbrock at <code>n = 4</code> shows why:</p>
 <span><span class="co">#&gt; 2 Minimizer location not_applicable         TRUE</span></span></code></pre></div>
 <p>The minimum value zero applies at <code>n = 4</code>, while the
 stored minimizer belongs to the package’s <code>n = 8</code> example.
-Check the status of the particular reference you intend to use. The <a href="../reference/funconstrain_catalog.html"><code>funconstrain_problem()</code>
-reference</a> documents the complete status and diagnostic
-vocabulary.</p>
+For BDQRTIC, the package has neither a stored minimum nor a minimizer,
+so both have status <code>"unavailable"</code>. See <a href="../reference/funconstrain_catalog.html"><code>funconstrain_problem()</code></a>
+for the meaning of each status.</p>
 </div>
 <div class="section level2">
 <h2 id="when-success-is-hard-to-interpret">When success is hard to interpret<a class="anchor" aria-label="anchor" href="#when-success-is-hard-to-interpret"></a>
@@ -266,7 +335,7 @@ vocabulary.</p>
 </h3>
 <p>Try BFGS from the standard Freudenstein and Roth start. Compare the
 result with the known global value of zero.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/funconstrain_catalog.html">funconstrain_problem</a></span><span class="op">(</span><span class="st">"freud_roth"</span><span class="op">)</span></span>
 <span><span class="va">local_fit</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/optim.html" class="external-link">optim</a></span><span class="op">(</span><span class="va">fr</span><span class="op">$</span><span class="va">x0</span>, <span class="va">fr</span><span class="op">$</span><span class="va">fn</span>, <span class="va">fr</span><span class="op">$</span><span class="va">gr</span>, method <span class="op">=</span> <span class="st">"BFGS"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -289,7 +358,7 @@ global minimum is at <code>(5, 4)</code>.</p>
 vanishes at <code>(0, 0, 4)</code>. A small step along
 <code>(1, 1, -3)</code> keeps the two linear residuals zero and reduces
 the squared product residual.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bal</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/funconstrain_catalog.html">funconstrain_problem</a></span><span class="op">(</span><span class="st">"brown_al"</span>, n <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">saddle</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">bal</span><span class="op">$</span><span class="fu">fg</span><span class="op">(</span><span class="va">saddle</span><span class="op">)</span></span>
@@ -309,7 +378,7 @@ precision depends on the problem. A rounded minimum value can even give
 a slightly negative objective gap. On Meyer, rounding the solution
 coordinates barely changes the objective but has a dramatic effect on
 the gradient.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_problem</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/funconstrain_catalog.html">funconstrain_problem</a></span><span class="op">(</span><span class="st">"meyer"</span><span class="op">)</span></span>
 <span><span class="va">solution</span> <span class="op">&lt;-</span> <span class="va">fit_problem</span><span class="op">$</span><span class="va">reference</span><span class="op">$</span><span class="va">xmin</span><span class="op">$</span><span class="va">value</span></span>
 <span><span class="va">quality</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
@@ -331,7 +400,7 @@ evaluate its gradient. Round the numbers for display afterwards.</p>
 <div class="section level2">
 <h2 id="next-steps">Next steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
 </h2>
-<p>For equations and supported dimensions, continue with <a href="problem-definitions.html">Mathematical definitions of the test
+<p>For equations and supported dimensions, continue with <a href="problem-definitions.html">Mathematical definitions of the MGH
 problems</a>. For optimizer examples, see <a href="mize-integration.html">Using funconstrain with mize</a> or <a href="optimx-bridge.html">Using the optimx bridge</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
