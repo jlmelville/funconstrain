@@ -1,5 +1,8 @@
 # funconstrain (development version)
 
+- `linfun_r1()` and `linfun_r1z()` now lose less precision when large
+  terms in the weighted sum cancel. This can change when an optimizer
+  meets its gradient tolerance.
 - Four more CUTEst problems are available. For `msqrtbls()` choose a
   perfect square of at least nine parameters, for `broydn7d()` an even
   number and for `dixmaanl()` a multiple of three. Their defaults are

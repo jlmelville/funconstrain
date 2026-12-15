@@ -67,7 +67,7 @@ linfun_r1z <- function(m = 100) {
         )
       }
       interior <- if (n > 2) 2:(n - 1) else integer(0)
-      sum_jx <- sum(interior * par[interior])
+      sum_jx <- rank_one_sum(interior, par[interior])
       fi <- 0:(m - 1) * sum_jx - 1
       fi[c(1, m)] <- -1
       sum(fi * fi)
@@ -85,7 +85,7 @@ linfun_r1z <- function(m = 100) {
         )
       }
       interior <- if (n > 2) 2:(n - 1) else integer(0)
-      sum_jx <- sum(interior * par[interior])
+      sum_jx <- rank_one_sum(interior, par[interior])
       fi <- 0:(m - 1) * sum_jx - 1
       fi[c(1, m)] <- -1
 
@@ -149,7 +149,7 @@ linfun_r1z <- function(m = 100) {
         )
       }
       interior <- if (n > 2) 2:(n - 1) else integer(0)
-      sum_jx <- sum(interior * par[interior])
+      sum_jx <- rank_one_sum(interior, par[interior])
       fi <- 0:(m - 1) * sum_jx - 1
       fi[c(1, m)] <- -1
       fsum <- sum(fi * fi)
@@ -192,11 +192,12 @@ linfun_r1z <- function(m = 100) {
           " m must be >= n"
         )
       }
-      j <- seq_len(n)
-      j[c(1, n)] <- 0
+      j <- if (n > 2) 2:(n - 1) else integer(0)
       k <- max(0, m - 2)
       scale <- k * (k + 1) * (2 * k + 1) / 3
-      scale * sum(j * v) * j
+      out <- numeric(n)
+      out[j] <- scale * rank_one_sum(j, v[j]) * j
+      out
     }
   )
 }

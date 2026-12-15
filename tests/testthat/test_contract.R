@@ -136,6 +136,26 @@ test_that("stored rank-one solutions satisfy the weighted sum constraints", {
   }
 })
 
+test_that("rank-one callbacks retain small terms when large products cancel", {
+  # Both weighted sums are 1/4. The second also needs the low bits of 3*x[3].
+  a <- 2^50
+  points <- list(
+    c(0, 1 / 8, a, -3 * a / 4, 0),
+    c(0, -1 / 4, a + 1 / 4, -3 * a / 4, 0)
+  )
+  # Both problems have five varying residuals and sum(i^2) = 55.
+  residuals <- (1:5) / 4 - 1
+  for (x in points) {
+    for (p in list(linfun_r1(5), linfun_r1z(7))) {
+      j <- if (p$m == 5) 1:5 else c(0, 2, 3, 4, 0)
+      expect_equal(p$fn(x), sum(residuals^2) + (p$m - 5))
+      expect_equal(p$gr(x), 2 * sum(1:5 * residuals) * j)
+      expect_identical(p$fg(x), list(fn = p$fn(x), gr = p$gr(x)))
+      expect_equal(p$hvp(x, x), 2 * 55 / 4 * j)
+    }
+  }
+})
+
 test_that("linfun_r1z handles empty interiors at n=1 and n=2", {
   m_values <- c(1, 100)
   actual <- lapply(1:2, function(n) {

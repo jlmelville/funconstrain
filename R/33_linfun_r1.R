@@ -54,7 +54,7 @@ linfun_r1 <- function(m = 100) {
       if (m < n) {
         stop("Linear Function - Rank 1: m must be >= n")
       }
-      sum_jx <- sum(1:n * par)
+      sum_jx <- rank_one_sum(1:n, par)
       fi <- 1:m * sum_jx - 1
       sum(fi * fi)
     },
@@ -64,7 +64,7 @@ linfun_r1 <- function(m = 100) {
       if (m < n) {
         stop("Linear Function - Rank 1: m must be >= n")
       }
-      sum_jx <- sum(1:n * par)
+      sum_jx <- rank_one_sum(1:n, par)
       fi <- 1:m * sum_jx - 1
       2 * 1:n * sum(1:m * fi)
     },
@@ -103,7 +103,7 @@ linfun_r1 <- function(m = 100) {
       if (m < n) {
         stop("Linear Function - Rank 1: m must be >= n")
       }
-      sum_jx <- sum(1:n * par)
+      sum_jx <- rank_one_sum(1:n, par)
       fi <- 1:m * sum_jx - 1
       fsum <- sum(fi * fi)
       grad <- 2 * 1:n * sum(1:m * fi)
@@ -131,7 +131,22 @@ linfun_r1 <- function(m = 100) {
       j <- seq_len(n)
       # Twice the sum of squares from 1 to m.
       scale <- m * (m + 1) * (2 * m + 1) / 3
-      scale * sum(j * v) * j
+      scale * rank_one_sum(j, v) * j
     }
   )
+}
+
+# Near a minimum, large terms can cancel. Split before multiplying since
+# even an accurate sum cannot recover bits lost when forming j * x.
+# With j >= 1, the offset dominates each x and every weighted partial sum.
+# Adding it and subtracting it rounds x to a common scale, leaving room
+# for the integer weights. Accumulate the discarded bits separately.
+rank_one_sum <- function(j, x) {
+  offset <- 4 * sum(j * abs(x))
+  # Fall back if adding the offset could overflow.
+  if (!is.finite(2 * offset)) {
+    return(sum(j * x))
+  }
+  high <- (offset + x) - offset
+  sum(j * high) + sum(j * (x - high))
 }
