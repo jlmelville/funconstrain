@@ -65,10 +65,11 @@ problems, <code>m</code> is the number of residuals.</p>
 
 
 
-<p><code>funconstrain_catalog(collection = "cutest")</code> lists seven problems you
+<p><code>funconstrain_catalog(collection = "cutest")</code> lists 16 problems you
 can run in R without installing <a href="https://github.com/ralna/CUTEst" class="external-link">CUTEst</a>.
-Each defaults to 100 parameters. Set <code>n</code> to change the size and leave
-<code>m</code> at its default.</p><ul><li><p><code><a href="dixon3dq.html">dixon3dq()</a></code> is a quadratic with a constant tridiagonal Hessian.
+HIMMELBB has two parameters and TOINTGOR has 50. Choose <code>n</code> for the
+other problems. The default is 100, except for DIXMAANL (90).
+You can omit <code>m</code> for all 16.</p><ul><li><p><code><a href="dixon3dq.html">dixon3dq()</a></code> is a quadratic with a constant tridiagonal Hessian.
 The first parameter is independent of the others.</p></li>
 <li><p><code><a href="arwhead.html">arwhead()</a></code> couples each of the first <code>n - 1</code> parameters to the last.
 This gives the Hessian its arrowhead shape.</p></li>
@@ -78,9 +79,22 @@ one. Its residuals can't all vanish at the same point.</p></li>
 the start. Each term involves up to 11, 21 or 31 parameters, respectively.</p></li>
 <li><p><code><a href="extrosnb.html">extrosnb()</a></code> links adjacent parameters in one long Rosenbrock chain.
 The MGH problem <code><a href="ex_rosen.html">ex_rosen()</a></code> uses independent pairs.</p></li>
-</ul><p>DIXON3DQ and EXTROSNB each have <code>m = n</code> residuals and BDQRTIC has
-<code>m = 2 * (n - 4)</code>. ARWHEAD and the CURLY problems have no residual
-count, so their <code>m_default</code> entries are <code>NA</code>.</p>
+<li><p><code><a href="himmelbb.html">himmelbb()</a></code> has whole curves of minimizers, including both axes.</p></li>
+<li><p><code><a href="cosine.html">cosine()</a></code> has a tridiagonal Hessian that depends on the parameters.</p></li>
+<li><p><code><a href="tointgss.html">tointgss()</a></code> uses overlapping triples and has a known minimum of 10.</p></li>
+<li><p><code><a href="sinquad.html">sinquad()</a></code> couples each interior parameter to both ends of the vector.</p></li>
+<li><p><code><a href="qing.html">qing()</a></code> has a diagonal Hessian and two choices of sign per parameter
+at a minimum.</p></li>
+<li><p><code><a href="msqrtbls.html">msqrtbls()</a></code> finds a matrix square root by least squares.
+Use a perfect square <code>n &gt;= 9</code>.</p></li>
+<li><p><code><a href="tointgor.html">tointgor()</a></code> penalizes 33 network imbalances. The second derivative
+of the penalty jumps when a balance crosses zero.</p></li>
+<li><p><code><a href="broydn7d.html">broydn7d()</a></code> couples opposite halves of a vector of even length.</p></li>
+<li><p><code><a href="dixmaanl.html">dixmaanl()</a></code> divides the vector into three equal blocks. Use a
+multiple of three for <code>n</code>.</p></li>
+</ul><p>DIXON3DQ, EXTROSNB, QING and MSQRTBLS each have <code>m = n</code> residuals.
+HIMMELBB has one and BDQRTIC has <code>2 * (n - 4)</code>. The other CUTEst problems
+have no residual count, so their <code>m_default</code> entries are <code>NA</code>.</p>
 <p>The help page for each problem links to its definition in the
 <a href="https://github.com/ralna/SIF/tree/54588673de0b7105a0e78d432a767236cbfd27a4" class="external-link">CUTEst SIF collection</a>.</p>
     </div>
@@ -137,8 +151,9 @@ values if the factory doesn't store a particular minimizer.</p></li>
 </ul><p>Changing <code>n</code> or <code>m</code> doesn't recalculate <code>fmin</code> or <code>xmin</code>. A minimum
 value can apply to more sizes than its stored location. Check the
 problem's <em>Minima</em> section or use <code><a href="funconstrain_catalog.html">funconstrain_problem()</a></code> to check
-each reference for your chosen dimensions. For <code><a href="bdqrtic.html">bdqrtic()</a></code> both
-references have status <code>"unavailable"</code> and value <code>NULL</code>.</p>
+each reference for your chosen dimensions. For <code><a href="bdqrtic.html">bdqrtic()</a></code>, <code><a href="sinquad.html">sinquad()</a></code>
+and <code><a href="broydn7d.html">broydn7d()</a></code> both references have status <code>"unavailable"</code> and
+value <code>NULL</code>. For <code><a href="tointgor.html">tointgor()</a></code> only the location is unavailable.</p>
 <p>Some MGH factories also return a field called <code>m</code>. It's numeric for
 <code><a href="linfun_fr.html">linfun_fr()</a></code>, <code><a href="linfun_r1.html">linfun_r1()</a></code>, <code><a href="linfun_r1z.html">linfun_r1z()</a></code> and <code><a href="trigon.html">trigon()</a></code>, and <code>NA</code>
 for <code><a href="beale.html">beale()</a></code>, <code><a href="brown_bs.html">brown_bs()</a></code>, <code><a href="chebyquad.html">chebyquad()</a></code>, <code><a href="freud_roth.html">freud_roth()</a></code>, <code><a href="jenn_samp.html">jenn_samp()</a></code>,

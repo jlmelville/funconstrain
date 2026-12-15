@@ -77,15 +77,18 @@ pass to an optimizer.</p>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
-<dd><p>Optional number of parameters. <code>NULL</code> uses the problem default.</p></dd>
+<dd><p>Optional number of parameters. <code>NULL</code> uses the problem default.
+For <code><a href="msqrtbls.html">msqrtbls()</a></code> choose a perfect square of at least nine.
+For <code><a href="broydn7d.html">broydn7d()</a></code> choose an even number and for <code><a href="dixmaanl.html">dixmaanl()</a></code> a
+multiple of three. <code><a href="tointgor.html">tointgor()</a></code> has exactly 50 parameters.</p></dd>
 
 
 <dt id="arg-m">m<a class="anchor" aria-label="anchor" href="#arg-m"></a></dt>
 <dd><p>Optional number of residuals. <code>NULL</code> uses the default for the
 chosen <code>n</code>. When <code>m_configurable</code> is <code>TRUE</code>, you can choose <code>m</code> within
 the range given in the problem's help. Otherwise an explicit <code>m</code> must match
-the fixed count or the count derived from <code>n</code>. Omit <code>m</code> for <code><a href="arwhead.html">arwhead()</a></code>
-and the <a href="curly10.html">CURLY problems</a>, which have no residual count.</p></dd>
+the fixed count or the count derived from <code>n</code>. Omit <code>m</code> when the
+catalogue lists <code>NA</code> for <code>m_default</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -115,10 +118,10 @@ returned even when it is not applicable so that its documented source
 configuration remains inspectable. Unavailable values are <code>NULL</code>.
 Reasons currently distinguish documented applicability, a source
 configuration mismatch, no single stored minimizer, a missing reference
-(<code>"no_stored_reference"</code> for <code><a href="bdqrtic.html">bdqrtic()</a></code>), and an unencoded applicability
-rule. In <code>source_configuration</code>, <code>n</code> and <code>m</code> are exact values,
-<code>_min</code> and <code>_max</code> suffixes are inclusive bounds, and an omitted
-component applies to every package-supported value.</p>
+(<code>"no_stored_reference"</code>, e.g. the location for <code><a href="tointgor.html">tointgor()</a></code>), and an
+unencoded applicability rule. In <code>source_configuration</code>, <code>n</code> and <code>m</code>
+are exact values, <code>_min</code> and <code>_max</code> suffixes are inclusive bounds,
+and an omitted component applies to every package-supported value.</p>
 <p>An applicable reference matches the chosen dimensions. Stored values can
 be rounded. Evaluate the gradient at the solver's own result when checking
 convergence.</p>
@@ -144,14 +147,23 @@ Testing unconstrained optimization software.
 <span class="r-out co"><span class="r-pr">#&gt;</span> 20        31</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 35        50</span>
 <span class="r-in"><span><span class="fu">funconstrain_catalog</span><span class="op">(</span>collection <span class="op">=</span> <span class="st">"cutest"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   number     name    title   n_kind n_default m_configurable m_default</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     NA dixon3dq DIXON3DQ variable       100          FALSE       100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     NA  arwhead  ARWHEAD variable       100          FALSE        NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3     NA  bdqrtic  BDQRTIC variable       100          FALSE       192</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4     NA  curly10  CURLY10 variable       100          FALSE        NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5     NA  curly20  CURLY20 variable       100          FALSE        NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6     NA  curly30  CURLY30 variable       100          FALSE        NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7     NA extrosnb EXTROSNB variable       100          FALSE       100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    number     name    title   n_kind n_default m_configurable m_default</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1      NA dixon3dq DIXON3DQ variable       100          FALSE       100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2      NA  arwhead  ARWHEAD variable       100          FALSE        NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      NA  bdqrtic  BDQRTIC variable       100          FALSE       192</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4      NA  curly10  CURLY10 variable       100          FALSE        NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5      NA  curly20  CURLY20 variable       100          FALSE        NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6      NA  curly30  CURLY30 variable       100          FALSE        NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7      NA extrosnb EXTROSNB variable       100          FALSE       100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8      NA himmelbb HIMMELBB    fixed         2          FALSE         1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9      NA   cosine   COSINE variable       100          FALSE        NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10     NA tointgss TOINTGSS variable       100          FALSE        NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11     NA  sinquad  SINQUAD variable       100          FALSE        NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12     NA     qing     QING variable       100          FALSE       100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13     NA msqrtbls MSQRTBLS variable       100          FALSE       100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14     NA tointgor TOINTGOR    fixed        50          FALSE        NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15     NA broydn7d BROYDN7D variable       100          FALSE        NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16     NA dixmaanl DIXMAANL variable        90          FALSE        NA</span>
 <span class="r-in"><span><span class="va">quadratic</span> <span class="op">&lt;-</span> <span class="fu">funconstrain_problem</span><span class="op">(</span><span class="st">"dixon3dq"</span>, n <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">quadratic</span><span class="op">$</span><span class="fu">fg</span><span class="op">(</span><span class="va">quadratic</span><span class="op">$</span><span class="va">x0</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $fn</span>

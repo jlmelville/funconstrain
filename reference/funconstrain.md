@@ -11,10 +11,11 @@ For least-squares problems, `m` is the number of residuals.
 
 ## Selected CUTEst problems
 
-`funconstrain_catalog(collection = "cutest")` lists seven problems you
-can run in R without installing
-[CUTEst](https://github.com/ralna/CUTEst). Each defaults to 100
-parameters. Set `n` to change the size and leave `m` at its default.
+`funconstrain_catalog(collection = "cutest")` lists 16 problems you can
+run in R without installing [CUTEst](https://github.com/ralna/CUTEst).
+HIMMELBB has two parameters and TOINTGOR has 50. Choose `n` for the
+other problems. The default is 100, except for DIXMAANL (90). You can
+omit `m` for all 16.
 
 - [`dixon3dq()`](https://jlmelville.github.io/funconstrain/reference/dixon3dq.md)
   is a quadratic with a constant tridiagonal Hessian. The first
@@ -41,9 +42,40 @@ parameters. Set `n` to change the size and leave `m` at its default.
   [`ex_rosen()`](https://jlmelville.github.io/funconstrain/reference/ex_rosen.md)
   uses independent pairs.
 
-DIXON3DQ and EXTROSNB each have `m = n` residuals and BDQRTIC has
-`m = 2 * (n - 4)`. ARWHEAD and the CURLY problems have no residual
-count, so their `m_default` entries are `NA`.
+- [`himmelbb()`](https://jlmelville.github.io/funconstrain/reference/himmelbb.md)
+  has whole curves of minimizers, including both axes.
+
+- [`cosine()`](https://jlmelville.github.io/funconstrain/reference/cosine.md)
+  has a tridiagonal Hessian that depends on the parameters.
+
+- [`tointgss()`](https://jlmelville.github.io/funconstrain/reference/tointgss.md)
+  uses overlapping triples and has a known minimum of 10.
+
+- [`sinquad()`](https://jlmelville.github.io/funconstrain/reference/sinquad.md)
+  couples each interior parameter to both ends of the vector.
+
+- [`qing()`](https://jlmelville.github.io/funconstrain/reference/qing.md)
+  has a diagonal Hessian and two choices of sign per parameter at a
+  minimum.
+
+- [`msqrtbls()`](https://jlmelville.github.io/funconstrain/reference/msqrtbls.md)
+  finds a matrix square root by least squares. Use a perfect square
+  `n >= 9`.
+
+- [`tointgor()`](https://jlmelville.github.io/funconstrain/reference/tointgor.md)
+  penalizes 33 network imbalances. The second derivative of the penalty
+  jumps when a balance crosses zero.
+
+- [`broydn7d()`](https://jlmelville.github.io/funconstrain/reference/broydn7d.md)
+  couples opposite halves of a vector of even length.
+
+- [`dixmaanl()`](https://jlmelville.github.io/funconstrain/reference/dixmaanl.md)
+  divides the vector into three equal blocks. Use a multiple of three
+  for `n`.
+
+DIXON3DQ, EXTROSNB, QING and MSQRTBLS each have `m = n` residuals.
+HIMMELBB has one and BDQRTIC has `2 * (n - 4)`. The other CUTEst
+problems have no residual count, so their `m_default` entries are `NA`.
 
 The help page for each problem links to its definition in the [CUTEst
 SIF
@@ -115,8 +147,13 @@ value can apply to more sizes than its stored location. Check the
 problem's *Minima* section or use
 [`funconstrain_problem()`](https://jlmelville.github.io/funconstrain/reference/funconstrain_catalog.md)
 to check each reference for your chosen dimensions. For
-[`bdqrtic()`](https://jlmelville.github.io/funconstrain/reference/bdqrtic.md)
-both references have status `"unavailable"` and value `NULL`.
+[`bdqrtic()`](https://jlmelville.github.io/funconstrain/reference/bdqrtic.md),
+[`sinquad()`](https://jlmelville.github.io/funconstrain/reference/sinquad.md)
+and
+[`broydn7d()`](https://jlmelville.github.io/funconstrain/reference/broydn7d.md)
+both references have status `"unavailable"` and value `NULL`. For
+[`tointgor()`](https://jlmelville.github.io/funconstrain/reference/tointgor.md)
+only the location is unavailable.
 
 Some MGH factories also return a field called `m`. It's numeric for
 [`linfun_fr()`](https://jlmelville.github.io/funconstrain/reference/linfun_fr.md),

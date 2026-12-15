@@ -9,8 +9,8 @@ Optimization.
 `funconstrain` provides pure R test problems for unconstrained
 optimization. The default collection contains the 35 problems from
 [Moré, Garbow, and Hillstrom](https://doi.org/10.1145/355934.355936)
-(MGH) in paper order. A second collection offers variable-dimensional
-problems from [CUTEst](https://github.com/ralna/CUTEst).
+(MGH) in paper order. A second collection offers selected problems from
+[CUTEst](https://github.com/ralna/CUTEst).
 
 ## Install
 
@@ -71,11 +71,11 @@ for how to choose the dimensions.
 
 ## Selected CUTEst problems
 
-You can run these problems without installing CUTEst. Each defaults to
-100 parameters. Suppose you’d like to try CURLY10 with 10,000
-parameters. That’s 100 million entries in the Hessian. If you just need
-the Hessian times a vector, `hvp()` computes the 10,000 entries of the
-product directly.
+You can run all 16 problems without installing CUTEst. HIMMELBB has two
+parameters and TOINTGOR has 50. For the other 14 you can choose `n`.
+Suppose you’d like to try CURLY10 with 10,000 parameters. That’s 100
+million entries in the Hessian. If you just need the Hessian times a
+vector, `hvp()` computes the 10,000 entries of the product directly.
 
 ``` r
 
@@ -154,8 +154,12 @@ problems reuse `he(par)`.
 `funconstrain` is distributed under the [MIT
 License](https://opensource.org/license/mit).
 
-The selected CUTEst problems are independent R implementations. Each
-help page links to the corresponding problem definition in Standard
-Input Format (SIF). The SIF files have their own [BSD 3-Clause
-license](https://github.com/ralna/SIF/blob/54588673de0b7105a0e78d432a767236cbfd27a4/LICENSE)
-and aren’t bundled with the package.
+Each CUTEst help page links to its problem definition in Standard Input
+Format (SIF). The package implements the objectives and derivatives in
+R. The fixed data in
+[`tointgor()`](https://jlmelville.github.io/funconstrain/reference/tointgor.md)
+come from the SIF collection under its [BSD 3-Clause
+license](https://github.com/ralna/SIF/blob/54588673de0b7105a0e78d432a767236cbfd27a4/LICENSE).
+Find the installed notice with
+`system.file("COPYRIGHTS", package = "funconstrain")`. The SIF files
+themselves aren’t bundled with the package.

@@ -14,8 +14,8 @@ Find a problem, construct its callbacks, or run the optimx interface.
 
 ## Selected CUTEst problems
 
-Pure R implementations with variable dimensions and direct
-Hessian-vector products.
+Pure R implementations with analytic derivatives and Hessian-vector
+products.
 
 - [`dixon3dq()`](https://jlmelville.github.io/funconstrain/reference/dixon3dq.md)
   : DIXON3DQ quadratic
@@ -29,6 +29,24 @@ Hessian-vector products.
   : CURLY10, CURLY20 and CURLY30 quartics
 - [`extrosnb()`](https://jlmelville.github.io/funconstrain/reference/extrosnb.md)
   : EXTROSNB nonseparable Rosenbrock function
+- [`himmelbb()`](https://jlmelville.github.io/funconstrain/reference/himmelbb.md)
+  : HIMMELBB two-variable function
+- [`cosine()`](https://jlmelville.github.io/funconstrain/reference/cosine.md)
+  : COSINE function
+- [`tointgss()`](https://jlmelville.github.io/funconstrain/reference/tointgss.md)
+  : Toint's Gaussian function
+- [`sinquad()`](https://jlmelville.github.io/funconstrain/reference/sinquad.md)
+  : SINQUAD function
+- [`qing()`](https://jlmelville.github.io/funconstrain/reference/qing.md)
+  : Qing function
+- [`msqrtbls()`](https://jlmelville.github.io/funconstrain/reference/msqrtbls.md)
+  : Dense matrix square root by least squares
+- [`tointgor()`](https://jlmelville.github.io/funconstrain/reference/tointgor.md)
+  : Toint's operations research problem
+- [`broydn7d()`](https://jlmelville.github.io/funconstrain/reference/broydn7d.md)
+  : Seven-diagonal Broyden function
+- [`dixmaanl()`](https://jlmelville.github.io/funconstrain/reference/dixmaanl.md)
+  : Dixon-Maany function, version L
 
 ## MGH problems with fixed parameter dimension
 

@@ -1,5 +1,32 @@
 # Changelog
 
+## funconstrain (development version)
+
+- Four more CUTEst problems are available. For
+  [`msqrtbls()`](https://jlmelville.github.io/funconstrain/reference/msqrtbls.md)
+  choose a perfect square of at least nine parameters, for
+  [`broydn7d()`](https://jlmelville.github.io/funconstrain/reference/broydn7d.md)
+  an even number and for
+  [`dixmaanl()`](https://jlmelville.github.io/funconstrain/reference/dixmaanl.md)
+  a multiple of three. Their defaults are 100, 100 and 90, respectively.
+  [`tointgor()`](https://jlmelville.github.io/funconstrain/reference/tointgor.md)
+  has 50 parameters.
+- The CUTEst collection now includes
+  [`himmelbb()`](https://jlmelville.github.io/funconstrain/reference/himmelbb.md),
+  [`cosine()`](https://jlmelville.github.io/funconstrain/reference/cosine.md),
+  [`tointgss()`](https://jlmelville.github.io/funconstrain/reference/tointgss.md),
+  [`sinquad()`](https://jlmelville.github.io/funconstrain/reference/sinquad.md)
+  and
+  [`qing()`](https://jlmelville.github.io/funconstrain/reference/qing.md).
+  HIMMELBB has two parameters. The other four accept a choice of
+  dimension and default to 100 parameters.
+- [`himmelbb()`](https://jlmelville.github.io/funconstrain/reference/himmelbb.md)
+  includes the missing product-rule term in the published SIF element
+  Hessian.
+  [`sinquad()`](https://jlmelville.github.io/funconstrain/reference/sinquad.md)
+  follows the historical SINQUAD definition with unsquared interior
+  terms.
+
 ## funconstrain 0.2.0
 
 - Use `funconstrain_catalog(collection = "cutest")` to discover

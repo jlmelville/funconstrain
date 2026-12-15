@@ -15,16 +15,13 @@ funconstrain](https://jlmelville.github.io/funconstrain/articles/getting-started
 or the [`funconstrain_problem()`
 reference](https://jlmelville.github.io/funconstrain/reference/funconstrain_catalog.md).
 
-For the selected CUTEst problems, see the definitions of
-[DIXON3DQ](https://jlmelville.github.io/funconstrain/reference/dixon3dq.md),
-[ARWHEAD](https://jlmelville.github.io/funconstrain/reference/arwhead.md),
-[BDQRTIC](https://jlmelville.github.io/funconstrain/reference/bdqrtic.md),
-the [CURLY
-family](https://jlmelville.github.io/funconstrain/reference/curly10.md)
-and
-[EXTROSNB](https://jlmelville.github.io/funconstrain/reference/extrosnb.md).
-EXTROSNB links every adjacent pair of parameters. The MGH extended
-Rosenbrock problem below uses independent pairs.
+For the [selected CUTEst
+problems](https://jlmelville.github.io/funconstrain/articles/getting-started.html#selected-cutest-problems),
+each function’s help page gives the formula and starting point. For
+example,
+[EXTROSNB](https://jlmelville.github.io/funconstrain/reference/extrosnb.md)
+links every adjacent pair of parameters. The MGH extended Rosenbrock
+problem below uses independent pairs.
 
 For x=(x_1,\ldots,x_n)\in\mathbb{R}^n, every problem below defines m
 residuals. The scalar callback returned by the package is

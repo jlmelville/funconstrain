@@ -181,27 +181,36 @@ MGH problem.</p>
 <div class="section level3">
 <h3 id="selected-cutest-problems">Selected CUTEst problems<a class="anchor" aria-label="anchor" href="#selected-cutest-problems"></a>
 </h3>
-<p>How about a problem with 10,000 parameters? You can choose the size
-of any of the seven problems in the <code>"cutest"</code> collection.
-They run entirely in R. For a more modest starting point, the default of
-100 parameters follows the <a href="https://github.com/JuliaSmoothOptimizers/OptimizationProblems.jl/blob/76667422fbbccca76b891fd271a1d3a2d4872d24/src/ADNLPProblems/ADNLPProblems.jl#L3" class="external-link">ADNLPProblems
-default in OptimizationProblems.jl</a>.</p>
+<p>How about a problem with 10,000 parameters? Fourteen of the 16
+problems in the <code>"cutest"</code> collection let you choose the
+size. HIMMELBB always has two parameters and TOINTGOR has 50. They all
+run entirely in R. Most variable-size problems follow the <a href="https://github.com/JuliaSmoothOptimizers/OptimizationProblems.jl/blob/76667422fbbccca76b891fd271a1d3a2d4872d24/src/ADNLPProblems/ADNLPProblems.jl#L3" class="external-link">ADNLPProblems
+default of 100 parameters</a>. DIXMAANL defaults to 90 so its three
+blocks have equal sizes.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cases</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/funconstrain_catalog.html">funconstrain_catalog</a></span><span class="op">(</span><span class="st">"cutest"</span><span class="op">)</span></span>
-<span><span class="va">cases</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"m_default"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;       name m_default</span></span>
-<span><span class="co">#&gt; 1 dixon3dq       100</span></span>
-<span><span class="co">#&gt; 2  arwhead        NA</span></span>
-<span><span class="co">#&gt; 3  bdqrtic       192</span></span>
-<span><span class="co">#&gt; 4  curly10        NA</span></span>
-<span><span class="co">#&gt; 5  curly20        NA</span></span>
-<span><span class="co">#&gt; 6  curly30        NA</span></span>
-<span><span class="co">#&gt; 7 extrosnb       100</span></span></code></pre></div>
-<p>You can leave out <code>m</code> for all seven. DIXON3DQ and EXTROSNB
-each have <code>n</code> residuals and BDQRTIC has
-<code>2 * (n - 4)</code>. For ARWHEAD and the CURLY problems the
-catalogue gives <code>NA</code> because there’s no residual count to
-set.</p>
+<span><span class="va">cases</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"n_default"</span>, <span class="st">"m_default"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;        name n_default m_default</span></span>
+<span><span class="co">#&gt; 1  dixon3dq       100       100</span></span>
+<span><span class="co">#&gt; 2   arwhead       100        NA</span></span>
+<span><span class="co">#&gt; 3   bdqrtic       100       192</span></span>
+<span><span class="co">#&gt; 4   curly10       100        NA</span></span>
+<span><span class="co">#&gt; 5   curly20       100        NA</span></span>
+<span><span class="co">#&gt; 6   curly30       100        NA</span></span>
+<span><span class="co">#&gt; 7  extrosnb       100       100</span></span>
+<span><span class="co">#&gt; 8  himmelbb         2         1</span></span>
+<span><span class="co">#&gt; 9    cosine       100        NA</span></span>
+<span><span class="co">#&gt; 10 tointgss       100        NA</span></span>
+<span><span class="co">#&gt; 11  sinquad       100        NA</span></span>
+<span><span class="co">#&gt; 12     qing       100       100</span></span>
+<span><span class="co">#&gt; 13 msqrtbls       100       100</span></span>
+<span><span class="co">#&gt; 14 tointgor        50        NA</span></span>
+<span><span class="co">#&gt; 15 broydn7d       100        NA</span></span>
+<span><span class="co">#&gt; 16 dixmaanl        90        NA</span></span></code></pre></div>
+<p>You can leave out <code>m</code> for all 16. DIXON3DQ, EXTROSNB, QING
+and MSQRTBLS each have <code>n</code> residuals. HIMMELBB has one and
+BDQRTIC has <code>2 * (n - 4)</code>. For the others the catalogue gives
+<code>NA</code> because there’s no residual count to set.</p>
 <p>Which one should you try?</p>
 <ul>
 <li>
@@ -223,6 +232,43 @@ Rosenbrock’s function bigger. The MGH <a href="../reference/ex_rosen.html">ext
 independent pairs of parameters. EXTROSNB links each pair to the next,
 so a long chain can have very little curvature in some directions near
 the minimum.</li>
+<li>
+<a href="../reference/himmelbb.html">HIMMELBB</a> is small enough to
+plot. Try different starts and see where you end up along its curves of
+minima.</li>
+<li>
+<a href="../reference/qing.html">QING</a> has a diagonal Hessian.
+Try starting at the origin and checking the curvature. The gradient
+vanishes there, but the point is a local maximum.</li>
+<li>
+<a href="../reference/cosine.html">COSINE</a> couples adjacent
+parameters. Each term is at least <code>-1</code>, so at the minimum the
+objective is <code>1 - n</code>.</li>
+<li>
+<a href="../reference/tointgss.html">TOINTGSS</a> has a minimum of
+10. How close does your optimizer get by the time it reports a small
+gradient?</li>
+<li>
+<a href="../reference/sinquad.html">SINQUAD</a> couples every
+interior parameter to both ends of the vector. The objective can be
+negative.</li>
+<li>
+<a href="../reference/msqrtbls.html">MSQRTBLS</a> asks for a matrix
+square root. Try <code>funconstrain_problem("msqrtbls", n = 49)</code>
+for a seven-by-seven matrix. The parameters fill the matrix one row at a
+time.</li>
+<li>
+<a href="../reference/tointgor.html">TOINTGOR</a> penalizes
+imbalances in a network. Try it when you want a continuous gradient with
+jumps in the Hessian.</li>
+<li>
+<a href="../reference/broydn7d.html">BROYDN7D</a> pairs the first
+half of the parameters with the second half. Choose an even
+<code>n</code>.</li>
+<li>
+<a href="../reference/dixmaanl.html">DIXMAANL</a> has much less
+curvature near the minimum in the first coordinate than in the last.
+Choose a multiple of three for <code>n</code>.</li>
 <li>
 <a href="../reference/curly10.html">CURLY10, CURLY20 and CURLY30</a>
 let you vary how many neighbours interact while keeping <code>n</code>

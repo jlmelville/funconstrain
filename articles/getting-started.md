@@ -79,30 +79,40 @@ MGH problem.
 
 ### Selected CUTEst problems
 
-How about a problem with 10,000 parameters? You can choose the size of
-any of the seven problems in the `"cutest"` collection. They run
-entirely in R. For a more modest starting point, the default of 100
-parameters follows the [ADNLPProblems default in
-OptimizationProblems.jl](https://github.com/JuliaSmoothOptimizers/OptimizationProblems.jl/blob/76667422fbbccca76b891fd271a1d3a2d4872d24/src/ADNLPProblems/ADNLPProblems.jl#L3).
+How about a problem with 10,000 parameters? Fourteen of the 16 problems
+in the `"cutest"` collection let you choose the size. HIMMELBB always
+has two parameters and TOINTGOR has 50. They all run entirely in R. Most
+variable-size problems follow the [ADNLPProblems default of 100
+parameters](https://github.com/JuliaSmoothOptimizers/OptimizationProblems.jl/blob/76667422fbbccca76b891fd271a1d3a2d4872d24/src/ADNLPProblems/ADNLPProblems.jl#L3).
+DIXMAANL defaults to 90 so its three blocks have equal sizes.
 
 ``` r
 
 cases <- funconstrain_catalog("cutest")
-cases[c("name", "m_default")]
-#>       name m_default
-#> 1 dixon3dq       100
-#> 2  arwhead        NA
-#> 3  bdqrtic       192
-#> 4  curly10        NA
-#> 5  curly20        NA
-#> 6  curly30        NA
-#> 7 extrosnb       100
+cases[c("name", "n_default", "m_default")]
+#>        name n_default m_default
+#> 1  dixon3dq       100       100
+#> 2   arwhead       100        NA
+#> 3   bdqrtic       100       192
+#> 4   curly10       100        NA
+#> 5   curly20       100        NA
+#> 6   curly30       100        NA
+#> 7  extrosnb       100       100
+#> 8  himmelbb         2         1
+#> 9    cosine       100        NA
+#> 10 tointgss       100        NA
+#> 11  sinquad       100        NA
+#> 12     qing       100       100
+#> 13 msqrtbls       100       100
+#> 14 tointgor        50        NA
+#> 15 broydn7d       100        NA
+#> 16 dixmaanl        90        NA
 ```
 
-You can leave out `m` for all seven. DIXON3DQ and EXTROSNB each have `n`
-residuals and BDQRTIC has `2 * (n - 4)`. For ARWHEAD and the CURLY
-problems the catalogue gives `NA` because there’s no residual count to
-set.
+You can leave out `m` for all 16. DIXON3DQ, EXTROSNB, QING and MSQRTBLS
+each have `n` residuals. HIMMELBB has one and BDQRTIC has `2 * (n - 4)`.
+For the others the catalogue gives `NA` because there’s no residual
+count to set.
 
 Which one should you try?
 
@@ -122,6 +132,35 @@ Which one should you try?
   uses independent pairs of parameters. EXTROSNB links each pair to the
   next, so a long chain can have very little curvature in some
   directions near the minimum.
+- [HIMMELBB](https://jlmelville.github.io/funconstrain/reference/himmelbb.md)
+  is small enough to plot. Try different starts and see where you end up
+  along its curves of minima.
+- [QING](https://jlmelville.github.io/funconstrain/reference/qing.md)
+  has a diagonal Hessian. Try starting at the origin and checking the
+  curvature. The gradient vanishes there, but the point is a local
+  maximum.
+- [COSINE](https://jlmelville.github.io/funconstrain/reference/cosine.md)
+  couples adjacent parameters. Each term is at least `-1`, so at the
+  minimum the objective is `1 - n`.
+- [TOINTGSS](https://jlmelville.github.io/funconstrain/reference/tointgss.md)
+  has a minimum of 10. How close does your optimizer get by the time it
+  reports a small gradient?
+- [SINQUAD](https://jlmelville.github.io/funconstrain/reference/sinquad.md)
+  couples every interior parameter to both ends of the vector. The
+  objective can be negative.
+- [MSQRTBLS](https://jlmelville.github.io/funconstrain/reference/msqrtbls.md)
+  asks for a matrix square root. Try
+  `funconstrain_problem("msqrtbls", n = 49)` for a seven-by-seven
+  matrix. The parameters fill the matrix one row at a time.
+- [TOINTGOR](https://jlmelville.github.io/funconstrain/reference/tointgor.md)
+  penalizes imbalances in a network. Try it when you want a continuous
+  gradient with jumps in the Hessian.
+- [BROYDN7D](https://jlmelville.github.io/funconstrain/reference/broydn7d.md)
+  pairs the first half of the parameters with the second half. Choose an
+  even `n`.
+- [DIXMAANL](https://jlmelville.github.io/funconstrain/reference/dixmaanl.md)
+  has much less curvature near the minimum in the first coordinate than
+  in the last. Choose a multiple of three for `n`.
 - [CURLY10, CURLY20 and
   CURLY30](https://jlmelville.github.io/funconstrain/reference/curly10.md)
   let you vary how many neighbours interact while keeping `n` fixed.

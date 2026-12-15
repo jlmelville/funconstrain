@@ -27,18 +27,23 @@ funconstrain_problem(name, n = NULL, m = NULL)
 
 - n:
 
-  Optional number of parameters. `NULL` uses the problem default.
+  Optional number of parameters. `NULL` uses the problem default. For
+  [`msqrtbls()`](https://jlmelville.github.io/funconstrain/reference/msqrtbls.md)
+  choose a perfect square of at least nine. For
+  [`broydn7d()`](https://jlmelville.github.io/funconstrain/reference/broydn7d.md)
+  choose an even number and for
+  [`dixmaanl()`](https://jlmelville.github.io/funconstrain/reference/dixmaanl.md)
+  a multiple of three.
+  [`tointgor()`](https://jlmelville.github.io/funconstrain/reference/tointgor.md)
+  has exactly 50 parameters.
 
 - m:
 
   Optional number of residuals. `NULL` uses the default for the chosen
   `n`. When `m_configurable` is `TRUE`, you can choose `m` within the
   range given in the problem's help. Otherwise an explicit `m` must
-  match the fixed count or the count derived from `n`. Omit `m` for
-  [`arwhead()`](https://jlmelville.github.io/funconstrain/reference/arwhead.md)
-  and the [CURLY
-  problems](https://jlmelville.github.io/funconstrain/reference/curly10.md),
-  which have no residual count.
+  match the fixed count or the count derived from `n`. Omit `m` when the
+  catalogue lists `NA` for `m_default`.
 
 ## Value
 
@@ -79,8 +84,8 @@ returned even when it is not applicable so that its documented source
 configuration remains inspectable. Unavailable values are `NULL`.
 Reasons currently distinguish documented applicability, a source
 configuration mismatch, no single stored minimizer, a missing reference
-(`"no_stored_reference"` for
-[`bdqrtic()`](https://jlmelville.github.io/funconstrain/reference/bdqrtic.md)),
+(`"no_stored_reference"`, e.g. the location for
+[`tointgor()`](https://jlmelville.github.io/funconstrain/reference/tointgor.md)),
 and an unencoded applicability rule. In `source_configuration`, `n` and
 `m` are exact values, `_min` and `_max` suffixes are inclusive bounds,
 and an omitted component applies to every package-supported value.
@@ -109,14 +114,23 @@ catalog[c(1, 20, 35), ]
 #> 20        31
 #> 35        50
 funconstrain_catalog(collection = "cutest")
-#>   number     name    title   n_kind n_default m_configurable m_default
-#> 1     NA dixon3dq DIXON3DQ variable       100          FALSE       100
-#> 2     NA  arwhead  ARWHEAD variable       100          FALSE        NA
-#> 3     NA  bdqrtic  BDQRTIC variable       100          FALSE       192
-#> 4     NA  curly10  CURLY10 variable       100          FALSE        NA
-#> 5     NA  curly20  CURLY20 variable       100          FALSE        NA
-#> 6     NA  curly30  CURLY30 variable       100          FALSE        NA
-#> 7     NA extrosnb EXTROSNB variable       100          FALSE       100
+#>    number     name    title   n_kind n_default m_configurable m_default
+#> 1      NA dixon3dq DIXON3DQ variable       100          FALSE       100
+#> 2      NA  arwhead  ARWHEAD variable       100          FALSE        NA
+#> 3      NA  bdqrtic  BDQRTIC variable       100          FALSE       192
+#> 4      NA  curly10  CURLY10 variable       100          FALSE        NA
+#> 5      NA  curly20  CURLY20 variable       100          FALSE        NA
+#> 6      NA  curly30  CURLY30 variable       100          FALSE        NA
+#> 7      NA extrosnb EXTROSNB variable       100          FALSE       100
+#> 8      NA himmelbb HIMMELBB    fixed         2          FALSE         1
+#> 9      NA   cosine   COSINE variable       100          FALSE        NA
+#> 10     NA tointgss TOINTGSS variable       100          FALSE        NA
+#> 11     NA  sinquad  SINQUAD variable       100          FALSE        NA
+#> 12     NA     qing     QING variable       100          FALSE       100
+#> 13     NA msqrtbls MSQRTBLS variable       100          FALSE       100
+#> 14     NA tointgor TOINTGOR    fixed        50          FALSE        NA
+#> 15     NA broydn7d BROYDN7D variable       100          FALSE        NA
+#> 16     NA dixmaanl DIXMAANL variable        90          FALSE        NA
 quadratic <- funconstrain_problem("dixon3dq", n = 4)
 quadratic$fg(quadratic$x0)
 #> $fn
