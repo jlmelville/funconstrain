@@ -1,0 +1,51 @@
+The fixed coefficients and network in R/tointgor.R are adapted from
+TOINTGOR.SIF by Ph. L. Toint in the CUTEst SIF collection.
+https://github.com/ralna/SIF/blob/54588673de0b7105a0e78d432a767236cbfd27a4/TOINTGOR.SIF
+
+The CUTEst set of optimization test problems expressed in Standard Input
+Format (SIF).
+Copyright (C) 2000 Nick Gould, Dominique Orban and Philippe Toint.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+1. Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Nick I. M. Gould <nick.gould@stfc.ac.uk>
+Computational Mathematics Theme
+Rutherford Appleton Laboratory
+Chilton, Oxfordshire, UK
+
+Dominique Orban <Dominique.Orban@polymtl.ca>
+Ecole Polytechnique de Montreal
+Department of Mathematics and Industrial Engineering
+Montreal QC, Canada
+
+Philippe L. Toint <Philippe.Toint@unamur.be>
+Department of Mathematics
+Univeristy of Namur
+Namur, Belgium.
+
+Licence: BSD 2.0 (3-Clause)

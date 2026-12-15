@@ -1,3 +1,16 @@
+# funconstrain (development version)
+
+- Four more CUTEst problems are available. For `msqrtbls()` choose a
+  perfect square of at least nine parameters, for `broydn7d()` an even
+  number and for `dixmaanl()` a multiple of three. Their defaults are
+  100, 100 and 90, respectively. `tointgor()` has 50 parameters.
+- The CUTEst collection now includes `himmelbb()`, `cosine()`, `tointgss()`,
+  `sinquad()` and `qing()`. HIMMELBB has two parameters. The other four
+  accept a choice of dimension and default to 100 parameters.
+- `himmelbb()` includes the missing product-rule term in the published
+  SIF element Hessian. `sinquad()` follows the historical SINQUAD definition
+  with unsquared interior terms.
+
 # funconstrain 0.2.0
 
 - Use `funconstrain_catalog(collection = "cutest")` to discover `dixon3dq()`,

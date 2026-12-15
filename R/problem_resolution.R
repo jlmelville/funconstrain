@@ -10,11 +10,14 @@
 #' @param name A single exact factory name from the `name` column of
 #'   `funconstrain_catalog()`.
 #' @param n Optional number of parameters. `NULL` uses the problem default.
+#'   For [msqrtbls()] choose a perfect square of at least nine.
+#'   For [broydn7d()] choose an even number and for [dixmaanl()] a
+#'   multiple of three. [tointgor()] has exactly 50 parameters.
 #' @param m Optional number of residuals. `NULL` uses the default for the
 #'   chosen `n`. When `m_configurable` is `TRUE`, you can choose `m` within
 #'   the range given in the problem's help. Otherwise an explicit `m` must match
-#'   the fixed count or the count derived from `n`. Omit `m` for [arwhead()]
-#'   and the [CURLY problems][curly10()], which have no residual count.
+#'   the fixed count or the count derived from `n`. Omit `m` when the
+#'   catalogue lists `NA` for `m_default`.
 #'
 #' @return `funconstrain_catalog()` returns a data frame with one row per
 #'   problem. The columns describe the problem and its default dimensions.
@@ -46,10 +49,10 @@
 #'   configuration remains inspectable. Unavailable values are `NULL`.
 #'   Reasons currently distinguish documented applicability, a source
 #'   configuration mismatch, no single stored minimizer, a missing reference
-#'   (`"no_stored_reference"` for [bdqrtic()]), and an unencoded applicability
-#'   rule. In `source_configuration`, `n` and `m` are exact values,
-#'   `_min` and `_max` suffixes are inclusive bounds, and an omitted
-#'   component applies to every package-supported value.
+#'   (`"no_stored_reference"`, e.g. the location for [tointgor()]), and an
+#'   unencoded applicability rule. In `source_configuration`, `n` and `m`
+#'   are exact values, `_min` and `_max` suffixes are inclusive bounds,
+#'   and an omitted component applies to every package-supported value.
 #'
 #'   An applicable reference matches the chosen dimensions. Stored values can
 #'   be rounded. Evaluate the gradient at the solver's own result when checking

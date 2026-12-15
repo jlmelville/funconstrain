@@ -9,10 +9,11 @@
 #'
 #' @section Selected CUTEst problems:
 #'
-#' `funconstrain_catalog(collection = "cutest")` lists seven problems you
+#' `funconstrain_catalog(collection = "cutest")` lists 16 problems you
 #' can run in R without installing [CUTEst](https://github.com/ralna/CUTEst).
-#' Each defaults to 100 parameters. Set `n` to change the size and leave
-#' `m` at its default.
+#' HIMMELBB has two parameters and TOINTGOR has 50. Choose `n` for the
+#' other problems. The default is 100, except for DIXMAANL (90).
+#' You can omit `m` for all 16.
 #'
 #' - [dixon3dq()] is a quadratic with a constant tridiagonal Hessian.
 #'   The first parameter is independent of the others.
@@ -24,10 +25,23 @@
 #'   the start. Each term involves up to 11, 21 or 31 parameters, respectively.
 #' - [extrosnb()] links adjacent parameters in one long Rosenbrock chain.
 #'   The MGH problem [ex_rosen()] uses independent pairs.
+#' - [himmelbb()] has whole curves of minimizers, including both axes.
+#' - [cosine()] has a tridiagonal Hessian that depends on the parameters.
+#' - [tointgss()] uses overlapping triples and has a known minimum of 10.
+#' - [sinquad()] couples each interior parameter to both ends of the vector.
+#' - [qing()] has a diagonal Hessian and two choices of sign per parameter
+#'   at a minimum.
+#' - [msqrtbls()] finds a matrix square root by least squares.
+#'   Use a perfect square `n >= 9`.
+#' - [tointgor()] penalizes 33 network imbalances. The second derivative
+#'   of the penalty jumps when a balance crosses zero.
+#' - [broydn7d()] couples opposite halves of a vector of even length.
+#' - [dixmaanl()] divides the vector into three equal blocks. Use a
+#'   multiple of three for `n`.
 #'
-#' DIXON3DQ and EXTROSNB each have `m = n` residuals and BDQRTIC has
-#' `m = 2 * (n - 4)`. ARWHEAD and the CURLY problems have no residual
-#' count, so their `m_default` entries are `NA`.
+#' DIXON3DQ, EXTROSNB, QING and MSQRTBLS each have `m = n` residuals.
+#' HIMMELBB has one and BDQRTIC has `2 * (n - 4)`. The other CUTEst problems
+#' have no residual count, so their `m_default` entries are `NA`.
 #'
 #' The help page for each problem links to its definition in the
 #' [CUTEst SIF collection](https://github.com/ralna/SIF/tree/54588673de0b7105a0e78d432a767236cbfd27a4).
@@ -83,8 +97,9 @@
 #' Changing `n` or `m` doesn't recalculate `fmin` or `xmin`. A minimum
 #' value can apply to more sizes than its stored location. Check the
 #' problem's *Minima* section or use [funconstrain_problem()] to check
-#' each reference for your chosen dimensions. For [bdqrtic()] both
-#' references have status `"unavailable"` and value `NULL`.
+#' each reference for your chosen dimensions. For [bdqrtic()], [sinquad()]
+#' and [broydn7d()] both references have status `"unavailable"` and
+#' value `NULL`. For [tointgor()] only the location is unavailable.
 #'
 #' Some MGH factories also return a field called `m`. It's numeric for
 #' [linfun_fr()], [linfun_r1()], [linfun_r1z()] and [trigon()], and `NA`

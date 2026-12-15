@@ -12,49 +12,93 @@ test_that("collection names are exact", {
   expect_error(funconstrain_problem("DIXON3DQ"), "exact name")
 })
 
-cutest_min_n <- c(
+variable_min_n <- c(
   dixon3dq = 2L,
   arwhead = 2L,
   bdqrtic = 5L,
   curly10 = 1L,
   curly20 = 1L,
   curly30 = 1L,
-  extrosnb = 2L
+  extrosnb = 2L,
+  cosine = 2L,
+  tointgss = 3L,
+  sinquad = 2L,
+  qing = 1L,
+  msqrtbls = 9L,
+  broydn7d = 2L,
+  dixmaanl = 3L
 )
+
+cutest_sizes <- function(name) {
+  minimum <- variable_min_n[[name]]
+  switch(
+    name,
+    msqrtbls = c(9L, 16L, 49L),
+    broydn7d = c(2L, 4L, 100L),
+    dixmaanl = c(3L, 6L, 90L),
+    # Include more than one full window even for CURLY30.
+    c(minimum, minimum + 1L, 34L)
+  )
+}
 
 test_that("CUTEst reports only defined residual counts and no MGH numbers", {
   catalog <- funconstrain_catalog("cutest")
   expect_named(catalog, names(funconstrain_catalog()))
-  expect_setequal(catalog$name, names(cutest_min_n))
+  fixed_n <- c(himmelbb = 2L, tointgor = 50L)
+  expect_setequal(catalog$name, c(names(variable_min_n), names(fixed_n)))
   expect_identical(catalog$number, rep(NA_integer_, nrow(catalog)))
-  expect_identical(catalog$n_default, rep(100L, nrow(catalog)))
+  fixed <- catalog$name %in% names(fixed_n)
+  expect_identical(catalog$n_kind, ifelse(fixed, "fixed", "variable"))
+  defaults <- setNames(catalog$n_default, catalog$name)
+  expect_identical(defaults[names(fixed_n)], fixed_n)
+  expect_identical(defaults[["dixmaanl"]], 90L)
+  expect_true(all(defaults[!fixed & catalog$name != "dixmaanl"] == 100L))
   expect_false(any(catalog$m_configurable))
   counts <- setNames(catalog$m_default, catalog$name)
   expect_identical(counts[["dixon3dq"]], 100L)
   expect_identical(counts[["bdqrtic"]], 192L)
   expect_identical(counts[["extrosnb"]], 100L)
-  for (name in names(cutest_min_n)) {
-    m <- switch(name, dixon3dq = 9L, bdqrtic = 10L, extrosnb = 9L, NA_integer_)
-    p <- funconstrain_problem(name, n = 9)
-    expect_identical(p$configuration$effective, list(n = 9L, m = m))
+  expect_identical(counts[["qing"]], 100L)
+  expect_identical(counts[["msqrtbls"]], 100L)
+  expect_identical(counts[["tointgor"]], NA_integer_)
+  expect_error(funconstrain_problem("tointgor", n = 49), "n is outside")
+  expect_error(funconstrain_problem("tointgor", m = 33), "m is undefined")
+  expect_identical(counts[["himmelbb"]], 1L)
+  p <- funconstrain_problem("himmelbb", n = 2, m = 1)
+  expect_identical(p$configuration$effective, list(n = 2L, m = 1L))
+  expect_error(funconstrain_problem("himmelbb", n = 3), "n is outside")
+  expect_error(funconstrain_problem("himmelbb", m = 2), "m is outside")
+  for (name in names(variable_min_n)) {
+    n <- if (name == "broydn7d") 10L else 9L
+    m <- switch(
+      name,
+      dixon3dq = 9L,
+      bdqrtic = 10L,
+      extrosnb = 9L,
+      qing = 9L,
+      msqrtbls = 9L,
+      NA_integer_
+    )
+    p <- funconstrain_problem(name, n = n)
+    expect_identical(p$configuration$effective, list(n = n, m = m))
     if (is.na(m)) {
       expect_identical(counts[[name]], NA_integer_)
-      expect_error(funconstrain_problem(name, n = 9, m = 10), "m is undefined")
+      expect_error(funconstrain_problem(name, n = n, m = 10), "m is undefined")
     } else {
-      explicit <- funconstrain_problem(name, n = 9, m = m)
-      expect_identical(explicit$configuration$requested, list(n = 9L, m = m))
-      expect_error(funconstrain_problem(name, n = 9, m = m + 1), "m is outside")
+      explicit <- funconstrain_problem(name, n = n, m = m)
+      expect_identical(explicit$configuration$requested, list(n = n, m = m))
+      expect_error(funconstrain_problem(name, n = n, m = m + 1), "m is outside")
     }
   }
 })
 
 test_that("raw CUTEst callbacks vary in size while resolved ones stay pinned", {
-  for (name in names(cutest_min_n)) {
-    n <- cutest_min_n[[name]]
+  for (name in names(variable_min_n)) {
+    n <- variable_min_n[[name]]
     raw <- get_problem_factory(name)()
     p <- funconstrain_problem(name, n = n)
     short <- numeric(n - 1L)
-    long <- raw$x0(n + 1L)
+    long <- raw$x0(cutest_sizes(name)[2L])
     expect_identical(raw$x0(n), p$x0)
     expect_error(raw$x0(n - 1L), "n is outside")
     expect_error(funconstrain_problem(name, n = n - 1L), "n is outside")
@@ -71,11 +115,24 @@ test_that("raw CUTEst callbacks vary in size while resolved ones stay pinned", {
   }
 })
 
+test_that("CUTEst sizes respect square matrices and equal blocks", {
+  rules <- c(
+    msqrtbls = "perfect square",
+    broydn7d = "multiple of 2",
+    dixmaanl = "multiple of 3"
+  )
+  for (name in names(rules)) {
+    n <- variable_min_n[[name]] + 1L
+    raw <- get_problem_factory(name)()
+    expect_error(funconstrain_problem(name, n), rules[[name]])
+    expect_error(raw$x0(n), rules[[name]])
+    expect_error(raw$fn(numeric(n)), rules[[name]])
+  }
+})
+
 test_that("CUTEst derivatives agree with differences and matrix products", {
-  for (name in names(cutest_min_n)) {
-    minimum <- cutest_min_n[[name]]
-    # Include more than one full window even for CURLY30.
-    for (n in c(minimum, minimum + 1L, 34L)) {
+  for (name in names(variable_min_n)) {
+    for (n in cutest_sizes(name)) {
       p <- funconstrain_problem(name, n = n)
       x <- sin(seq_len(n) * 0.73)
       x[n %/% 2L + 1L] <- 0
@@ -170,12 +227,12 @@ test_that("EXTROSNB links every adjacent pair with one penalty at the start", {
 })
 
 test_that("CUTEst minimum values and locations have independent scopes", {
-  for (name in names(cutest_min_n)) {
+  for (name in names(variable_min_n)) {
     p <- funconstrain_problem(name)
     ref <- p$reference
-    small <- funconstrain_problem(name, n = cutest_min_n[[name]])
+    small <- funconstrain_problem(name, n = variable_min_n[[name]])
     other <- small$reference
-    if (name == "bdqrtic") {
+    if (name %in% c("bdqrtic", "sinquad", "broydn7d")) {
       for (record in c(ref, other)) {
         expect_identical(record$status, "unavailable")
         expect_null(record$value)
@@ -188,17 +245,30 @@ test_that("CUTEst minimum values and locations have independent scopes", {
     expect_equal(p$fn(ref$xmin$value), ref$fmin$value, tolerance = 1e-13)
     expect_lt(max(abs(p$gr(ref$xmin$value))), 1e-11)
     expect_identical(other$xmin$status, "not_applicable")
-    expect_identical(other$xmin$source_configuration, list(n = 100L))
+    expect_identical(other$xmin$source_configuration, list(n = length(p$x0)))
     expect_identical(other$xmin$value, ref$xmin$value)
-    if (startsWith(name, "curly")) {
+    if (startsWith(name, "curly") || name == "cosine") {
       expect_identical(other$fmin$status, "not_applicable")
       expect_identical(other$fmin$source_configuration, list(n = 100L))
-      expect_lt(abs(ref$fmin$value / 100 + 100.31629024133106), 1e-12)
+      if (name == "cosine") {
+        expect_identical(ref$fmin$value, -99)
+      } else {
+        expect_lt(abs(ref$fmin$value / 100 + 100.31629024133106), 1e-12)
+      }
     } else {
       expect_identical(other$fmin$status, "applicable")
-      expect_identical(other$fmin$value, 0)
-      optimum <- if (name == "arwhead") c(1, 0) else c(1, 1)
-      expect_identical(small$fn(optimum), 0)
+      expected <- switch(name, tointgss = 10, dixmaanl = 1, 0)
+      expect_identical(other$fmin$value, expected)
+      optimum <- switch(
+        name,
+        arwhead = c(1, 0),
+        qing = 1,
+        tointgss = numeric(3),
+        dixmaanl = numeric(3),
+        msqrtbls = replace(sin((1:9)^2), 7, 0),
+        c(1, 1)
+      )
+      expect_identical(small$fn(optimum), expected)
     }
   }
 })

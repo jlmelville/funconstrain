@@ -31,12 +31,10 @@ shown. To run a problem, see
 [Getting started with funconstrain](getting-started.html) or the
 [`funconstrain_problem()` reference](../reference/funconstrain_catalog.html).
 
-For the selected CUTEst problems, see the definitions of
-[DIXON3DQ](../reference/dixon3dq.html), [ARWHEAD](../reference/arwhead.html),
-[BDQRTIC](../reference/bdqrtic.html), the [CURLY family](../reference/curly10.html)
-and [EXTROSNB](../reference/extrosnb.html). EXTROSNB links every adjacent
-pair of parameters. The MGH extended Rosenbrock problem below uses independent
-pairs.
+For the [selected CUTEst problems](getting-started.html#selected-cutest-problems),
+each function's help page gives the formula and starting point. For example,
+[EXTROSNB](../reference/extrosnb.html) links every adjacent pair of
+parameters. The MGH extended Rosenbrock problem below uses independent pairs.
 
 For $x=(x_1,\ldots,x_n)\in\mathbb{R}^n$, every problem below defines
 $m$ residuals. The scalar callback returned by the package is

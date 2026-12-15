@@ -15,13 +15,16 @@ funconstrain_problem(name, n = NULL, m = NULL)
 \item{name}{A single exact factory name from the \code{name} column of
 \code{funconstrain_catalog()}.}
 
-\item{n}{Optional number of parameters. \code{NULL} uses the problem default.}
+\item{n}{Optional number of parameters. \code{NULL} uses the problem default.
+For \code{\link[=msqrtbls]{msqrtbls()}} choose a perfect square of at least nine.
+For \code{\link[=broydn7d]{broydn7d()}} choose an even number and for \code{\link[=dixmaanl]{dixmaanl()}} a
+multiple of three. \code{\link[=tointgor]{tointgor()}} has exactly 50 parameters.}
 
 \item{m}{Optional number of residuals. \code{NULL} uses the default for the
 chosen \code{n}. When \code{m_configurable} is \code{TRUE}, you can choose \code{m} within
 the range given in the problem's help. Otherwise an explicit \code{m} must match
-the fixed count or the count derived from \code{n}. Omit \code{m} for \code{\link[=arwhead]{arwhead()}}
-and the \link[=curly10]{CURLY problems}, which have no residual count.}
+the fixed count or the count derived from \code{n}. Omit \code{m} when the
+catalogue lists \code{NA} for \code{m_default}.}
 }
 \value{
 \code{funconstrain_catalog()} returns a data frame with one row per
@@ -55,10 +58,10 @@ returned even when it is not applicable so that its documented source
 configuration remains inspectable. Unavailable values are \code{NULL}.
 Reasons currently distinguish documented applicability, a source
 configuration mismatch, no single stored minimizer, a missing reference
-(\code{"no_stored_reference"} for \code{\link[=bdqrtic]{bdqrtic()}}), and an unencoded applicability
-rule. In \code{source_configuration}, \code{n} and \code{m} are exact values,
-\verb{_min} and \verb{_max} suffixes are inclusive bounds, and an omitted
-component applies to every package-supported value.
+(\code{"no_stored_reference"}, e.g. the location for \code{\link[=tointgor]{tointgor()}}), and an
+unencoded applicability rule. In \code{source_configuration}, \code{n} and \code{m}
+are exact values, \verb{_min} and \verb{_max} suffixes are inclusive bounds,
+and an omitted component applies to every package-supported value.
 
 An applicable reference matches the chosen dimensions. Stored values can
 be rounded. Evaluate the gradient at the solver's own result when checking

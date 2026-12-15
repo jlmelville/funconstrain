@@ -16,10 +16,11 @@ problems, \code{m} is the number of residuals.
 \section{Selected CUTEst problems}{
 
 
-\code{funconstrain_catalog(collection = "cutest")} lists seven problems you
+\code{funconstrain_catalog(collection = "cutest")} lists 16 problems you
 can run in R without installing \href{https://github.com/ralna/CUTEst}{CUTEst}.
-Each defaults to 100 parameters. Set \code{n} to change the size and leave
-\code{m} at its default.
+HIMMELBB has two parameters and TOINTGOR has 50. Choose \code{n} for the
+other problems. The default is 100, except for DIXMAANL (90).
+You can omit \code{m} for all 16.
 \itemize{
 \item \code{\link[=dixon3dq]{dixon3dq()}} is a quadratic with a constant tridiagonal Hessian.
 The first parameter is independent of the others.
@@ -31,11 +32,24 @@ one. Its residuals can't all vanish at the same point.
 the start. Each term involves up to 11, 21 or 31 parameters, respectively.
 \item \code{\link[=extrosnb]{extrosnb()}} links adjacent parameters in one long Rosenbrock chain.
 The MGH problem \code{\link[=ex_rosen]{ex_rosen()}} uses independent pairs.
+\item \code{\link[=himmelbb]{himmelbb()}} has whole curves of minimizers, including both axes.
+\item \code{\link[=cosine]{cosine()}} has a tridiagonal Hessian that depends on the parameters.
+\item \code{\link[=tointgss]{tointgss()}} uses overlapping triples and has a known minimum of 10.
+\item \code{\link[=sinquad]{sinquad()}} couples each interior parameter to both ends of the vector.
+\item \code{\link[=qing]{qing()}} has a diagonal Hessian and two choices of sign per parameter
+at a minimum.
+\item \code{\link[=msqrtbls]{msqrtbls()}} finds a matrix square root by least squares.
+Use a perfect square \code{n >= 9}.
+\item \code{\link[=tointgor]{tointgor()}} penalizes 33 network imbalances. The second derivative
+of the penalty jumps when a balance crosses zero.
+\item \code{\link[=broydn7d]{broydn7d()}} couples opposite halves of a vector of even length.
+\item \code{\link[=dixmaanl]{dixmaanl()}} divides the vector into three equal blocks. Use a
+multiple of three for \code{n}.
 }
 
-DIXON3DQ and EXTROSNB each have \code{m = n} residuals and BDQRTIC has
-\code{m = 2 * (n - 4)}. ARWHEAD and the CURLY problems have no residual
-count, so their \code{m_default} entries are \code{NA}.
+DIXON3DQ, EXTROSNB, QING and MSQRTBLS each have \code{m = n} residuals.
+HIMMELBB has one and BDQRTIC has \code{2 * (n - 4)}. The other CUTEst problems
+have no residual count, so their \code{m_default} entries are \code{NA}.
 
 The help page for each problem links to its definition in the
 \href{https://github.com/ralna/SIF/tree/54588673de0b7105a0e78d432a767236cbfd27a4}{CUTEst SIF collection}.
@@ -98,8 +112,9 @@ values if the factory doesn't store a particular minimizer.
 Changing \code{n} or \code{m} doesn't recalculate \code{fmin} or \code{xmin}. A minimum
 value can apply to more sizes than its stored location. Check the
 problem's \emph{Minima} section or use \code{\link[=funconstrain_problem]{funconstrain_problem()}} to check
-each reference for your chosen dimensions. For \code{\link[=bdqrtic]{bdqrtic()}} both
-references have status \code{"unavailable"} and value \code{NULL}.
+each reference for your chosen dimensions. For \code{\link[=bdqrtic]{bdqrtic()}}, \code{\link[=sinquad]{sinquad()}}
+and \code{\link[=broydn7d]{broydn7d()}} both references have status \code{"unavailable"} and
+value \code{NULL}. For \code{\link[=tointgor]{tointgor()}} only the location is unavailable.
 
 Some MGH factories also return a field called \code{m}. It's numeric for
 \code{\link[=linfun_fr]{linfun_fr()}}, \code{\link[=linfun_r1]{linfun_r1()}}, \code{\link[=linfun_r1z]{linfun_r1z()}} and \code{\link[=trigon]{trigon()}}, and \code{NA}

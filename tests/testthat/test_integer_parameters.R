@@ -42,7 +42,16 @@ integer_parameter_cases <- list(
   curly10 = c(2000000000L, 2000000000L),
   curly20 = c(2000000000L, 2000000000L),
   curly30 = c(2000000000L, 2000000000L),
-  extrosnb = c(50000L, -50000L, 1L)
+  extrosnb = c(50000L, -50000L, 1L),
+  himmelbb = c(50000L, 50000L),
+  cosine = c(50000L, -50000L, 1L),
+  tointgss = c(2000000000L, -2000000000L, 1L, 3L),
+  sinquad = c(50000L, 1L, -50000L),
+  qing = c(50000L, 1L),
+  msqrtbls = rep(c(50000L, -1L, 2L), 3L),
+  tointgor = rep(c(2000000000L, -2000000000L), 25L),
+  broydn7d = c(50000L, -50000L, 1L, 2L),
+  dixmaanl = c(50000L, -50000L, 1L)
 )
 
 test_that("all factories promote integer arithmetic consistently in every callback", {

@@ -64,7 +64,9 @@ test_that("fixed-dimensional callbacks reject wrong-length parameters", {
     list(name = "brown_den", n = 4L, problem = "Brown Dennis"),
     list(name = "osborne_1", n = 5L, problem = "Osborne 1"),
     list(name = "biggs_exp6", n = 6L, problem = "Biggs EXP6"),
-    list(name = "osborne_2", n = 11L, problem = "Osborne 2")
+    list(name = "osborne_2", n = 11L, problem = "Osborne 2"),
+    list(name = "himmelbb", n = 2L, problem = "HIMMELBB"),
+    list(name = "tointgor", n = 50L, problem = "TOINTGOR")
   )
 
   actual <- character()
@@ -98,9 +100,14 @@ test_that("reported xmin values evaluate to reported fmin values", {
   )
   expect_true(anyNA(factories$box_3d$xmin))
   factories$box_3d <- NULL
-  expect_identical(factories$bdqrtic$fmin, NA_real_)
-  expect_identical(factories$bdqrtic$xmin, rep(NA_real_, 100L))
-  factories$bdqrtic <- NULL
+  expect_identical(factories$tointgor$fmin, 1373.90546067)
+  expect_identical(factories$tointgor$xmin, rep(NA_real_, 50L))
+  factories$tointgor <- NULL
+  for (name in c("bdqrtic", "sinquad", "broydn7d")) {
+    expect_identical(factories[[name]]$fmin, NA_real_)
+    expect_identical(factories[[name]]$xmin, rep(NA_real_, 100L))
+    factories[[name]] <- NULL
+  }
   factories[["gulf m=10"]] <- gulf(m = 10)
 
   checks <- lapply(factories, function(testfun) {

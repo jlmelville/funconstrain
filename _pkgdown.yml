@@ -32,13 +32,22 @@ reference:
       - fufn
       - fufnrun
   - title: Selected CUTEst problems
-    desc: Pure R implementations with variable dimensions and direct Hessian-vector products.
+    desc: Pure R implementations with analytic derivatives and Hessian-vector products.
     contents:
       - dixon3dq
       - arwhead
       - bdqrtic
       - curly10
       - extrosnb
+      - himmelbb
+      - cosine
+      - tointgss
+      - sinquad
+      - qing
+      - msqrtbls
+      - tointgor
+      - broydn7d
+      - dixmaanl
   - title: MGH problems with fixed parameter dimension
     desc: Test problems with a fixed number of parameters; some allow a variable number of residuals.
     contents:
