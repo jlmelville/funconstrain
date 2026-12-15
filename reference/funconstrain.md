@@ -325,7 +325,7 @@ fit <- stats::optim(
   p$x0, p$fn, p$gr, method = "L-BFGS-B"
 )
 p$fn(fit$par)
-#> [1] 2.267775e-13
+#> [1] 2.267535e-13
 
 # Gulf has n = 3. Choose m.
 g <- gulf(m = 10)

@@ -2,6 +2,11 @@
 
 ## funconstrain (development version)
 
+- [`linfun_r1()`](https://jlmelville.github.io/funconstrain/reference/linfun_r1.md)
+  and
+  [`linfun_r1z()`](https://jlmelville.github.io/funconstrain/reference/linfun_r1z.md)
+  now lose less precision when large terms in the weighted sum cancel.
+  This can change when an optimizer meets its gradient tolerance.
 - Four more CUTEst problems are available. For
   [`msqrtbls()`](https://jlmelville.github.io/funconstrain/reference/msqrtbls.md)
   choose a perfect square of at least nine parameters, for
