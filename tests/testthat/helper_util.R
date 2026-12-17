@@ -27,6 +27,10 @@ problem_factory_names <- function() {
   all_problem_catalog()$name
 }
 
+manufactured_factory_names <- function() {
+  c("nonlinear_springs", "psd_factorization")
+}
+
 capture_error_message <- function(expr) {
   tryCatch(
     {

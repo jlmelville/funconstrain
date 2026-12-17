@@ -85,6 +85,25 @@ direction at the starting point. See the
 [getting-started article](https://jlmelville.github.io/funconstrain/articles/getting-started.html#selected-cutest-problems)
 for help choosing a problem.
 
+## Manufactured problems
+
+How close is the optimizer's answer to the solution? Call
+`nonlinear_springs()` or `psd_factorization()` directly to generate a
+problem with a known solution. Both provide `hvp(par, v)` and an extra
+callback to check the returned parameters.
+
+```R
+library(funconstrain)
+
+p <- nonlinear_springs(target = "rough")
+fit <- stats::optim(p$x0, p$fn, p$gr, method = "BFGS")
+p$quality(fit$par)
+```
+
+For springs, check the displacements and edge slopes separately. For
+factorization, even a small overall matrix error can hide a missing
+component. See the [worked examples](https://jlmelville.github.io/funconstrain/articles/getting-started.html#manufactured-problems).
+
 ## Why do this?
 
 I wanted to test numerical optimization routines in R without compiling

@@ -67,7 +67,7 @@ expected_problem_titles <- function() {
   )
 }
 
-test_that("the default catalog preserves MGH order and both cover all factories", {
+test_that("the catalogs preserve MGH order and exclude manufactured problems", {
   catalog <- funconstrain_catalog()
   expect_identical(funconstrain_catalog(collection = "mgh"), catalog)
   expected_titles <- expected_problem_titles()
@@ -93,7 +93,12 @@ test_that("the default catalog preserves MGH order and both cover all factories"
   expect_identical(setNames(catalog$title, catalog$name), expected_titles)
   all_names <- problem_factory_names()
   expect_identical(anyDuplicated(all_names), 0L)
-  expect_setequal(all_names, exported_factories)
+  standalone <- manufactured_factory_names()
+  expect_false(any(standalone %in% all_names))
+  expect_setequal(c(all_names, standalone), exported_factories)
+  for (name in standalone) {
+    expect_error(funconstrain_problem(name), "Unknown funconstrain problem")
+  }
 })
 
 test_that("catalog defaults agree with the factories", {

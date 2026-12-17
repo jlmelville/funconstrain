@@ -1,6 +1,6 @@
 test_that("problem factories expose documented core fields", {
   core_fields <- problem_factory_core_fields()
-  factory_names <- problem_factory_names()
+  factory_names <- c(problem_factory_names(), manufactured_factory_names())
   actual <- lapply(factory_names, function(name) {
     testfun <- get_problem_factory(name)()
     x0 <- standard_x0(testfun)
@@ -26,7 +26,7 @@ test_that("problem factories expose documented core fields", {
 
 test_that("gradient labels follow parameter order when present", {
   checks <- list()
-  for (name in problem_factory_names()) {
+  for (name in c(problem_factory_names(), manufactured_factory_names())) {
     problem <- get_problem_factory(name)()
     x <- standard_x0(problem)
     expected <- unname(problem$gr(x))
@@ -91,7 +91,7 @@ test_that("fixed-dimensional callbacks reject wrong-length parameters", {
 })
 
 test_that("reported xmin values evaluate to reported fmin values", {
-  factory_names <- problem_factory_names()
+  factory_names <- c(problem_factory_names(), manufactured_factory_names())
   factories <- setNames(
     lapply(factory_names, function(name) {
       get_problem_factory(name)()

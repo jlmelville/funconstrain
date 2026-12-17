@@ -13,6 +13,21 @@ objective function and its derivatives for your optimizer.
 In both collections, \code{n} is the number of parameters. For least-squares
 problems, \code{m} is the number of residuals.
 }
+\section{Manufactured problems}{
+
+
+Call \code{\link[=nonlinear_springs]{nonlinear_springs()}} or \code{\link[=psd_factorization]{psd_factorization()}} directly. These
+families sit outside both catalogues and the numbered optimx interface.
+Choose the size when you construct the problem. You get a numeric
+start \code{x0}, a solution \code{xmin} with \code{fmin = 0} for that configuration,
+and the usual \code{fn}, \code{gr}, \code{fg}, \code{he} and \code{hvp(par, v)} callbacks. Both
+families compute Hessian-vector products directly.
+
+Use \code{quality(par)} on the optimizer's result. For springs, check both
+the displacements and the slopes along edges. For factorization, check
+both the matrix product and its action on each target eigenvector.
+}
+
 \section{Selected CUTEst problems}{
 
 
@@ -85,7 +100,7 @@ If it's \code{TRUE}, you can pass \code{m} to the factory or to
 \code{m = n} and allows any \code{m >= n}.
 }
 
-\section{What a factory returns}{
+\section{What a catalogue factory returns}{
 
 
 Each factory returns a list. To pass a problem to \code{\link[stats:optim]{stats::optim()}},

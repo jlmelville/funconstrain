@@ -1,5 +1,10 @@
 # funconstrain (development version)
 
+- `nonlinear_springs()` and `psd_factorization()` provide known solutions,
+  direct Hessian-vector products and `quality(par)` to check what an
+  optimizer recovered. Choose `target = "rough"` in the spring problem
+  to alternate the signs of the smooth solution while keeping the same
+  seeded start. Call these constructors directly outside the catalogues.
 - `linfun_r1()` and `linfun_r1z()` now lose less precision when large
   terms in the weighted sum cancel. This can change when an optimizer
   meets its gradient tolerance.
