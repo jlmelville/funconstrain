@@ -123,9 +123,10 @@ test_that("manufactured problems restore RNG settings and the Inversion stream",
       expect_identical(c(stats::rnorm(3), stats::runif(3)), expected)
     }
     set.seed(811, "L'Ecuyer-CMRG", "Box-Muller", "Rejection")
+    saved_kind <- RNGkind()
     saved <- globalenv()[[".Random.seed"]]
     q <- factory(seed = 7)
-    expect_identical(RNGkind(), c("L'Ecuyer-CMRG", "Box-Muller", "Rejection"))
+    expect_identical(RNGkind(), saved_kind)
     expect_identical(globalenv()[[".Random.seed"]], saved)
     expect_identical(p$x0, q$x0)
     expect_identical(p$xmin, q$xmin)
