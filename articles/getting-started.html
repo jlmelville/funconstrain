@@ -444,6 +444,83 @@ evaluate its gradient. Round the numbers for display afterwards.</p>
 </div>
 </div>
 <div class="section level2">
+<h2 id="manufactured-problems">Manufactured problems<a class="anchor" aria-label="anchor" href="#manufactured-problems"></a>
+</h2>
+<p>How much of a solution can we miss when the objective looks small? We
+can choose a solution first and build a problem around it. Call <a href="../reference/nonlinear_springs.html"><code>nonlinear_springs()</code></a>
+or <a href="../reference/psd_factorization.html"><code>psd_factorization()</code></a>
+directly. Both give us a starting vector, a known solution for the size
+we chose and a <code>quality(par)</code> callback. Neither belongs to
+the MGH or CUTEst catalogue.</p>
+<div class="section level3">
+<h3 id="check-the-displacements-and-the-slopes">Check the displacements and the slopes<a class="anchor" aria-label="anchor" href="#check-the-displacements-and-the-slopes"></a>
+</h3>
+<p>The spring problem gives us a square grid with a fixed boundary. The
+default solution varies smoothly across the grid. For the rough target
+we flip the signs at alternate points and rescale to keep the largest
+absolute edge slope at one. Both problems start in exactly the same
+place.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">smooth</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nonlinear_springs.html">nonlinear_springs</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">rough</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nonlinear_springs.html">nonlinear_springs</a></span><span class="op">(</span>target <span class="op">=</span> <span class="st">"rough"</span><span class="op">)</span></span>
+<span><span class="va">check_springs</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/optim.html" class="external-link">optim</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">x0</span>, <span class="va">p</span><span class="op">$</span><span class="va">fn</span>, <span class="va">p</span><span class="op">$</span><span class="va">gr</span>, method <span class="op">=</span> <span class="st">"BFGS"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>code <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">convergence</span>, value <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">value</span>, <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="fu">quality</span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">par</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>smooth <span class="op">=</span> <span class="fu">check_springs</span><span class="op">(</span><span class="va">smooth</span><span class="op">)</span>, rough <span class="op">=</span> <span class="fu">check_springs</span><span class="op">(</span><span class="va">rough</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;        code    value relative_field_error relative_edge_error</span></span>
+<span><span class="co">#&gt; smooth    0 3.31e-18             6.68e-10            1.83e-09</span></span>
+<span><span class="co">#&gt; rough     0 1.34e-18             4.91e-09            1.32e-09</span></span></code></pre></div>
+<p>Why check both errors? Add a little of each solution to the
+other.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">alternating</span> <span class="op">&lt;-</span> <span class="va">smooth</span><span class="op">$</span><span class="fu">quality</span><span class="op">(</span><span class="va">smooth</span><span class="op">$</span><span class="va">xmin</span> <span class="op">+</span> <span class="fl">0.01</span> <span class="op">*</span> <span class="va">rough</span><span class="op">$</span><span class="va">xmin</span><span class="op">)</span></span>
+<span><span class="va">gradual</span> <span class="op">&lt;-</span> <span class="va">rough</span><span class="op">$</span><span class="fu">quality</span><span class="op">(</span><span class="va">rough</span><span class="op">$</span><span class="va">xmin</span> <span class="op">+</span> <span class="fl">0.01</span> <span class="op">*</span> <span class="va">smooth</span><span class="op">$</span><span class="va">xmin</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>alternating <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">alternating</span><span class="op">)</span>, gradual <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">gradual</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;             relative_field_error relative_edge_error</span></span>
+<span><span class="co">#&gt; alternating          0.001963504         0.010856911</span></span>
+<span><span class="co">#&gt; gradual              0.050929361         0.009210723</span></span></code></pre></div>
+<p>The alternating error changes neighbouring displacements in opposite
+directions. The field error is below 1%, but the edge error exceeds 1%.
+The gradual error moves neighbours together. Now the edge error is below
+1% and the field error exceeds 1%. Each error uses the corresponding
+target norm as its denominator.</p>
+</div>
+<div class="section level3">
+<h3 id="look-for-a-missing-component">Look for a missing component<a class="anchor" aria-label="anchor" href="#look-for-a-missing-component"></a>
+</h3>
+<p>In the factorization problem, we want the product <span class="math inline">UU^T</span> to match a positive semidefinite matrix.
+Rotating the columns of <span class="math inline">U</span> preserves
+that product, so comparing the entries of a fitted factor with
+<code>xmin</code> can penalize a correct answer.</p>
+<p>Here’s a factor with the weakest component missing. The two target
+eigenvalues are 1 and one millionth.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">psd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/psd_factorization.html">psd_factorization</a></span><span class="op">(</span>matrix_size <span class="op">=</span> <span class="fl">8</span>, rank <span class="op">=</span> <span class="fl">2</span>, kappa <span class="op">=</span> <span class="fl">1e6</span><span class="op">)</span></span>
+<span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="va">psd</span><span class="op">$</span><span class="va">xmin</span>, nrow <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
+<span><span class="va">u</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span><span class="va">incomplete</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="va">u</span><span class="op">)</span></span>
+<span><span class="va">psd</span><span class="op">$</span><span class="fu">fn</span><span class="op">(</span><span class="va">incomplete</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 2.5e-13</span></span>
+<span><span class="va">errors</span> <span class="op">&lt;-</span> <span class="va">psd</span><span class="op">$</span><span class="fu">quality</span><span class="op">(</span><span class="va">incomplete</span><span class="op">)</span></span>
+<span><span class="va">errors</span></span>
+<span><span class="co">#&gt; $relative_product_error</span></span>
+<span><span class="co">#&gt; [1] 1e-06</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $max_relative_mode_error</span></span>
+<span><span class="co">#&gt; [1] 1</span></span></code></pre></div>
+<p>The relative error in the whole product is about one part per
+million. But <code>max_relative_mode_error</code> is one. It measures
+how accurately the product acts on each target eigenvector, divides each
+error by the corresponding eigenvalue and reports the worst result. The
+missing component has 100% relative error.</p>
+<p>Both families provide <code>hvp(par, v)</code> for a direct
+Hessian-vector product. The factorization objective and quality checks
+still form a dense residual, so keep the row count in mind when choosing
+a size.</p>
+</div>
+</div>
+<div class="section level2">
 <h2 id="next-steps">Next steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
 </h2>
 <p>For equations and supported dimensions, continue with <a href="problem-definitions.html">Mathematical definitions of the MGH

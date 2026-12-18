@@ -9,6 +9,22 @@ to get a starting point, an objective function and its derivatives for
 your optimizer. In both collections, `n` is the number of parameters.
 For least-squares problems, `m` is the number of residuals.
 
+## Manufactured problems
+
+Call
+[`nonlinear_springs()`](https://jlmelville.github.io/funconstrain/reference/nonlinear_springs.md)
+or
+[`psd_factorization()`](https://jlmelville.github.io/funconstrain/reference/psd_factorization.md)
+directly. These families sit outside both catalogues and the numbered
+optimx interface. Choose the size when you construct the problem. You
+get a numeric start `x0`, a solution `xmin` with `fmin = 0` for that
+configuration, and the usual `fn`, `gr`, `fg`, `he` and `hvp(par, v)`
+callbacks. Both families compute Hessian-vector products directly.
+
+Use `quality(par)` on the optimizer's result. For springs, check both
+the displacements and the slopes along edges. For factorization, check
+both the matrix product and its action on each target eigenvector.
+
 ## Selected CUTEst problems
 
 `funconstrain_catalog(collection = "cutest")` lists 16 problems you can
@@ -112,7 +128,7 @@ For example,
 [`chebyquad()`](https://jlmelville.github.io/funconstrain/reference/chebyquad.md)
 defaults to `m = n` and allows any `m >= n`.
 
-## What a factory returns
+## What a catalogue factory returns
 
 Each factory returns a list. To pass a problem to
 [`stats::optim()`](https://rdrr.io/r/stats/optim.html), you'll usually
@@ -325,7 +341,7 @@ fit <- stats::optim(
   p$x0, p$fn, p$gr, method = "L-BFGS-B"
 )
 p$fn(fit$par)
-#> [1] 2.267535e-13
+#> [1] 2.267775e-13
 
 # Gulf has n = 3. Choose m.
 g <- gulf(m = 10)

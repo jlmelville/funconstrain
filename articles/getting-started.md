@@ -354,6 +354,94 @@ comparison
 Keep the full precision of the solver’s returned parameters when you
 evaluate its gradient. Round the numbers for display afterwards.
 
+## Manufactured problems
+
+How much of a solution can we miss when the objective looks small? We
+can choose a solution first and build a problem around it. Call
+[`nonlinear_springs()`](https://jlmelville.github.io/funconstrain/reference/nonlinear_springs.md)
+or
+[`psd_factorization()`](https://jlmelville.github.io/funconstrain/reference/psd_factorization.md)
+directly. Both give us a starting vector, a known solution for the size
+we chose and a `quality(par)` callback. Neither belongs to the MGH or
+CUTEst catalogue.
+
+### Check the displacements and the slopes
+
+The spring problem gives us a square grid with a fixed boundary. The
+default solution varies smoothly across the grid. For the rough target
+we flip the signs at alternate points and rescale to keep the largest
+absolute edge slope at one. Both problems start in exactly the same
+place.
+
+``` r
+
+smooth <- nonlinear_springs()
+rough <- nonlinear_springs(target = "rough")
+check_springs <- function(p) {
+  fit <- stats::optim(p$x0, p$fn, p$gr, method = "BFGS")
+  c(code = fit$convergence, value = fit$value, unlist(p$quality(fit$par)))
+}
+signif(rbind(smooth = check_springs(smooth), rough = check_springs(rough)), 3)
+#>        code    value relative_field_error relative_edge_error
+#> smooth    0 3.31e-18             6.68e-10            1.83e-09
+#> rough     0 1.34e-18             4.91e-09            1.32e-09
+```
+
+Why check both errors? Add a little of each solution to the other.
+
+``` r
+
+alternating <- smooth$quality(smooth$xmin + 0.01 * rough$xmin)
+gradual <- rough$quality(rough$xmin + 0.01 * smooth$xmin)
+rbind(alternating = unlist(alternating), gradual = unlist(gradual))
+#>             relative_field_error relative_edge_error
+#> alternating          0.001963504         0.010856911
+#> gradual              0.050929361         0.009210723
+```
+
+The alternating error changes neighbouring displacements in opposite
+directions. The field error is below 1%, but the edge error exceeds 1%.
+The gradual error moves neighbours together. Now the edge error is below
+1% and the field error exceeds 1%. Each error uses the corresponding
+target norm as its denominator.
+
+### Look for a missing component
+
+In the factorization problem, we want the product UU^T to match a
+positive semidefinite matrix. Rotating the columns of U preserves that
+product, so comparing the entries of a fitted factor with `xmin` can
+penalize a correct answer.
+
+Here’s a factor with the weakest component missing. The two target
+eigenvalues are 1 and one millionth.
+
+``` r
+
+psd <- psd_factorization(matrix_size = 8, rank = 2, kappa = 1e6)
+u <- matrix(psd$xmin, nrow = 8)
+u[, 2] <- 0
+incomplete <- as.vector(u)
+psd$fn(incomplete)
+#> [1] 2.5e-13
+errors <- psd$quality(incomplete)
+errors
+#> $relative_product_error
+#> [1] 1e-06
+#> 
+#> $max_relative_mode_error
+#> [1] 1
+```
+
+The relative error in the whole product is about one part per million.
+But `max_relative_mode_error` is one. It measures how accurately the
+product acts on each target eigenvector, divides each error by the
+corresponding eigenvalue and reports the worst result. The missing
+component has 100% relative error.
+
+Both families provide `hvp(par, v)` for a direct Hessian-vector product.
+The factorization objective and quality checks still form a dense
+residual, so keep the row count in mind when choosing a size.
+
 ## Next steps
 
 For equations and supported dimensions, continue with [Mathematical

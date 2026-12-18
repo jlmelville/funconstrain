@@ -12,6 +12,15 @@ Find a problem, construct its callbacks, or run the optimx interface.
 - [`fufnrun()`](https://jlmelville.github.io/funconstrain/reference/fufnrun.md)
   : Run Optimx Using RFO Data
 
+## Manufactured problems
+
+Construct a problem with a known solution and measure its recovery.
+
+- [`nonlinear_springs()`](https://jlmelville.github.io/funconstrain/reference/nonlinear_springs.md)
+  : Manufactured Nonlinear Springs Problem
+- [`psd_factorization()`](https://jlmelville.github.io/funconstrain/reference/psd_factorization.md)
+  : Symmetric Positive Semidefinite Factorization Problem
+
 ## Selected CUTEst problems
 
 Pure R implementations with analytic derivatives and Hessian-vector

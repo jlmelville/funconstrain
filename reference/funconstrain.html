@@ -61,6 +61,21 @@ problems, <code>m</code> is the number of residuals.</p>
 
 
     <div class="section level2">
+    <h2 id="manufactured-problems">Manufactured problems<a class="anchor" aria-label="anchor" href="#manufactured-problems"></a></h2>
+
+
+
+<p>Call <code><a href="nonlinear_springs.html">nonlinear_springs()</a></code> or <code><a href="psd_factorization.html">psd_factorization()</a></code> directly. These
+families sit outside both catalogues and the numbered optimx interface.
+Choose the size when you construct the problem. You get a numeric
+start <code>x0</code>, a solution <code>xmin</code> with <code>fmin = 0</code> for that configuration,
+and the usual <code>fn</code>, <code>gr</code>, <code>fg</code>, <code>he</code> and <code>hvp(par, v)</code> callbacks. Both
+families compute Hessian-vector products directly.</p>
+<p>Use <code>quality(par)</code> on the optimizer's result. For springs, check both
+the displacements and the slopes along edges. For factorization, check
+both the matrix product and its action on each target eigenvector.</p>
+    </div>
+    <div class="section level2">
     <h2 id="selected-cutest-problems">Selected CUTEst problems<a class="anchor" aria-label="anchor" href="#selected-cutest-problems"></a></h2>
 
 
@@ -127,7 +142,7 @@ If it's <code>TRUE</code>, you can pass <code>m</code> to the factory or to
 <code>m = n</code> and allows any <code>m &gt;= n</code>.</p>
     </div>
     <div class="section level2">
-    <h2 id="what-a-factory-returns">What a factory returns<a class="anchor" aria-label="anchor" href="#what-a-factory-returns"></a></h2>
+    <h2 id="what-a-catalogue-factory-returns">What a catalogue factory returns<a class="anchor" aria-label="anchor" href="#what-a-catalogue-factory-returns"></a></h2>
 
 
 
@@ -232,7 +247,7 @@ Testing unconstrained optimization software.
 <span class="r-in"><span>  <span class="va">p</span><span class="op">$</span><span class="va">x0</span>, <span class="va">p</span><span class="op">$</span><span class="va">fn</span>, <span class="va">p</span><span class="op">$</span><span class="va">gr</span>, method <span class="op">=</span> <span class="st">"L-BFGS-B"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">p</span><span class="op">$</span><span class="fu">fn</span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">par</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2.267535e-13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2.267775e-13</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Gulf has n = 3. Choose m.</span></span></span>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="gulf.html">gulf</a></span><span class="op">(</span>m <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>

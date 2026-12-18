@@ -2,6 +2,14 @@
 
 ## funconstrain (development version)
 
+- [`nonlinear_springs()`](https://jlmelville.github.io/funconstrain/reference/nonlinear_springs.md)
+  and
+  [`psd_factorization()`](https://jlmelville.github.io/funconstrain/reference/psd_factorization.md)
+  provide known solutions, direct Hessian-vector products and
+  `quality(par)` to check what an optimizer recovered. Choose
+  `target = "rough"` in the spring problem to alternate the signs of the
+  smooth solution while keeping the same seeded start. Call these
+  constructors directly outside the catalogues.
 - [`linfun_r1()`](https://jlmelville.github.io/funconstrain/reference/linfun_r1.md)
   and
   [`linfun_r1z()`](https://jlmelville.github.io/funconstrain/reference/linfun_r1z.md)
