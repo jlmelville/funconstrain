@@ -36,6 +36,8 @@ reference:
     contents:
       - nonlinear_springs
       - psd_factorization
+      - mannel
+      - spd_quadratic
   - title: Selected CUTEst problems
     desc: Pure R implementations with analytic derivatives and Hessian-vector products.
     contents:

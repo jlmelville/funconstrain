@@ -28,7 +28,7 @@ problem_factory_names <- function() {
 }
 
 manufactured_factory_names <- function() {
-  c("nonlinear_springs", "psd_factorization")
+  c("nonlinear_springs", "psd_factorization", "mannel", "spd_quadratic")
 }
 
 capture_error_message <- function(expr) {

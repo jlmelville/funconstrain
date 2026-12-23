@@ -9,16 +9,21 @@
 #'
 #' @section Manufactured problems:
 #'
-#' Call [nonlinear_springs()] or [psd_factorization()] directly. These
-#' families sit outside both catalogues and the numbered optimx interface.
-#' Choose the size when you construct the problem. You get a numeric
-#' start `x0`, a solution `xmin` with `fmin = 0` for that configuration,
-#' and the usual `fn`, `gr`, `fg`, `he` and `hvp(par, v)` callbacks. Both
-#' families compute Hessian-vector products directly.
+#' Call these constructors directly, outside both catalogues and the
+#' numbered optimx interface. Choose the size when you construct the
+#' problem. You get a numeric start `x0`, a solution `xmin` and its value
+#' `fmin`, the usual `fn`, `gr`, `fg` and `he` callbacks, and a direct
+#' Hessian-vector product `hvp(par, v)`.
 #'
-#' Use `quality(par)` on the optimizer's result. For springs, check both
-#' the displacements and the slopes along edges. For factorization, check
-#' both the matrix product and its action on each target eigenvector.
+#' Use `quality(par)` to check the optimizer's result.
+#'
+#' - [nonlinear_springs()] checks displacements and slopes along edges.
+#' - [psd_factorization()] checks the matrix product and its action on
+#'   each target eigenvector.
+#' - [mannel()] checks the objective gap and the error in coordinates
+#'   where the minimizer lies at a jump in curvature.
+#' - [spd_quadratic()] compares the distance to the solution with the
+#'   gradient norm as you vary the Hessian spectrum and orientation.
 #'
 #' @section Selected CUTEst problems:
 #'

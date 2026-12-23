@@ -16,16 +16,22 @@ problems, \code{m} is the number of residuals.
 \section{Manufactured problems}{
 
 
-Call \code{\link[=nonlinear_springs]{nonlinear_springs()}} or \code{\link[=psd_factorization]{psd_factorization()}} directly. These
-families sit outside both catalogues and the numbered optimx interface.
-Choose the size when you construct the problem. You get a numeric
-start \code{x0}, a solution \code{xmin} with \code{fmin = 0} for that configuration,
-and the usual \code{fn}, \code{gr}, \code{fg}, \code{he} and \code{hvp(par, v)} callbacks. Both
-families compute Hessian-vector products directly.
+Call these constructors directly, outside both catalogues and the
+numbered optimx interface. Choose the size when you construct the
+problem. You get a numeric start \code{x0}, a solution \code{xmin} and its value
+\code{fmin}, the usual \code{fn}, \code{gr}, \code{fg} and \code{he} callbacks, and a direct
+Hessian-vector product \code{hvp(par, v)}.
 
-Use \code{quality(par)} on the optimizer's result. For springs, check both
-the displacements and the slopes along edges. For factorization, check
-both the matrix product and its action on each target eigenvector.
+Use \code{quality(par)} to check the optimizer's result.
+\itemize{
+\item \code{\link[=nonlinear_springs]{nonlinear_springs()}} checks displacements and slopes along edges.
+\item \code{\link[=psd_factorization]{psd_factorization()}} checks the matrix product and its action on
+each target eigenvector.
+\item \code{\link[=mannel]{mannel()}} checks the objective gap and the error in coordinates
+where the minimizer lies at a jump in curvature.
+\item \code{\link[=spd_quadratic]{spd_quadratic()}} compares the distance to the solution with the
+gradient norm as you vary the Hessian spectrum and orientation.
+}
 }
 
 \section{Selected CUTEst problems}{

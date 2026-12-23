@@ -10,9 +10,10 @@ Authors@R: c(
     )
 Description: Test unconstrained optimization methods using the 35 problems
     from Moré, Garbow and Hillstrom's "Testing Unconstrained Optimization
-    Software" and selected problems from the 'CUTEst' collection. Two
-    additional families use known solutions to measure accuracy in spring
-    networks and positive semidefinite matrix factorization. Pure R functions
+    Software" and selected problems from the 'CUTEst' collection. Additional
+    problems with known solutions include spring networks, positive
+    semidefinite matrix factorization, a piecewise quadratic function and
+    positive-definite quadratics with adjustable spectra. Pure R functions
     provide starting points, objectives, analytic derivatives and
     Hessian-vector products.
 License: MIT + file LICENSE

@@ -3,7 +3,8 @@ validate_family_whole <- function(
   problem,
   label,
   min,
-  max = .Machine$integer.max
+  max = .Machine$integer.max,
+  multiple = 1L
 ) {
   if (!is.null(dim(value))) {
     stop(
@@ -19,12 +20,13 @@ validate_family_whole <- function(
     problem = problem,
     min = min,
     max = max,
+    multiple = multiple,
     label = label
   )
   as.integer(value)
 }
 
-validate_family_scalar <- function(value, problem, label, min) {
+validate_family_scalar <- function(value, problem, label, min = -Inf) {
   valid <- is.numeric(value) &&
     !is.logical(value) &&
     !is.complex(value) &&
@@ -37,8 +39,8 @@ validate_family_scalar <- function(value, problem, label, min) {
       problem,
       ": ",
       label,
-      " must be a finite numeric scalar greater than or equal to ",
-      min,
+      " must be a finite numeric scalar",
+      if (is.finite(min)) paste(" greater than or equal to", min),
       call. = FALSE
     )
   }
@@ -58,7 +60,7 @@ validate_family_product <- function(left, right, problem, label) {
   as.integer(left * right)
 }
 
-validate_family_parameter <- function(par, n, problem) {
+validate_family_parameter <- function(par, n, problem, label = "par") {
   par <- promote_integer(par)
   valid <- is.numeric(par) &&
     !is.logical(par) &&
@@ -69,7 +71,9 @@ validate_family_parameter <- function(par, n, problem) {
   if (!valid) {
     stop(
       problem,
-      ": par must be a finite real numeric vector of length ",
+      ": ",
+      label,
+      " must be a finite real numeric vector of length ",
       n,
       call. = FALSE
     )

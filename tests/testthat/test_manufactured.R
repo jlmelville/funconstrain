@@ -5,7 +5,13 @@ test_that("manufactured callbacks agree at small and default dimensions", {
     nonlinear_springs(),
     psd_factorization(2, 2, kappa = 1),
     psd_factorization(3, 2),
-    psd_factorization()
+    psd_factorization(),
+    mannel(3),
+    mannel(6, start = "sine"),
+    mannel(),
+    spd_quadratic(2, kappa = 1),
+    spd_quadratic(3, angle = pi / 6),
+    spd_quadratic()
   )) {
     n <- p$configuration$n
     x <- p$x0
@@ -16,7 +22,7 @@ test_that("manufactured callbacks agree at small and default dimensions", {
     expect_identical(dim(p$he(x)), c(n, n))
     v <- cos(seq_along(x))
     expect_equal(p$hvp(x, v), as.vector(p$he(x) %*% v), tolerance = 1e-12)
-    expect_identical(p$fn(p$xmin), 0)
+    expect_identical(p$fn(p$xmin), p$fmin)
     expect_lt(max(abs(p$gr(p$xmin))), 1e-13)
     expect_equal(unlist(p$quality(p$xmin), use.names = FALSE), c(0, 0))
   }
@@ -27,7 +33,9 @@ test_that("manufactured derivatives agree with independent differences at severa
     nonlinear_springs(3, gamma = 0),
     nonlinear_springs(3, seed = 3),
     nonlinear_springs(4, seed = 3, target = "rough"),
-    psd_factorization(4, 2, seed = 3)
+    psd_factorization(4, 2, seed = 3),
+    mannel(6, start = "sine"),
+    spd_quadratic(5, kappa = 10, angle = -pi / 5)
   )) {
     v <- cos(seq_along(p$x0))
     v <- v / sqrt(sum(v^2))
@@ -51,7 +59,9 @@ test_that("manufactured derivatives agree with independent differences at severa
 test_that("manufactured products work beyond the dense Hessian size limit", {
   for (p in list(
     nonlinear_springs(216, target = "rough"),
-    psd_factorization(12000, 4)
+    psd_factorization(12000, 4),
+    mannel(48000, start = "sine"),
+    spd_quadratic(48000, angle = pi / 6)
   )) {
     x <- p$x0
     v <- sin(seq_along(x))
@@ -66,12 +76,17 @@ test_that("manufactured products work beyond the dense Hessian size limit", {
   }
 })
 
-test_that("manufactured problems validate seeds, parameters and directions", {
+test_that("seeded problems validate seeds", {
   for (factory in list(nonlinear_springs, psd_factorization)) {
     for (bad in list(-1, 1.5, matrix(1), 2^31)) {
       expect_error(factory(seed = bad), "seed")
     }
-    p <- factory()
+  }
+})
+
+test_that("manufactured problems validate parameters and directions", {
+  for (name in manufactured_factory_names()) {
+    p <- get_problem_factory(name)()
     n <- length(p$x0)
     integer_par <- seq_len(n)
     x <- as.numeric(integer_par)
@@ -140,7 +155,9 @@ test_that("manufactured problems restore RNG settings and the Inversion stream",
 test_that("manufactured problems retain callbacks across serialization", {
   for (p in list(
     nonlinear_springs(4, target = "rough"),
-    psd_factorization(4, 2)
+    psd_factorization(4, 2),
+    mannel(6, start = "sine"),
+    spd_quadratic(5, angle = pi / 7)
   )) {
     restored <- unserialize(serialize(p, NULL))
     x <- restored$x0

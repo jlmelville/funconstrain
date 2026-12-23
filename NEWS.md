@@ -1,5 +1,9 @@
 # funconstrain (development version)
 
+- `mannel()` provides a piecewise quadratic with a continuous gradient
+  and jumps in curvature. Choose the paper's start or `start = "sine"`.
+- `spd_quadratic()` lets you vary the condition number, eigenvalue
+  spacing, rotation and starting gradient of a positive-definite quadratic.
 - `nonlinear_springs()` and `psd_factorization()` provide known solutions,
   direct Hessian-vector products and `quality(par)` to check what an
   optimizer recovered. Choose `target = "rough"` in the spring problem
