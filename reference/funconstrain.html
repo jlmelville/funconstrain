@@ -65,16 +65,19 @@ problems, <code>m</code> is the number of residuals.</p>
 
 
 
-<p>Call <code><a href="nonlinear_springs.html">nonlinear_springs()</a></code> or <code><a href="psd_factorization.html">psd_factorization()</a></code> directly. These
-families sit outside both catalogues and the numbered optimx interface.
-Choose the size when you construct the problem. You get a numeric
-start <code>x0</code>, a solution <code>xmin</code> with <code>fmin = 0</code> for that configuration,
-and the usual <code>fn</code>, <code>gr</code>, <code>fg</code>, <code>he</code> and <code>hvp(par, v)</code> callbacks. Both
-families compute Hessian-vector products directly.</p>
-<p>Use <code>quality(par)</code> on the optimizer's result. For springs, check both
-the displacements and the slopes along edges. For factorization, check
-both the matrix product and its action on each target eigenvector.</p>
-    </div>
+<p>Call these constructors directly, outside both catalogues and the
+numbered optimx interface. Choose the size when you construct the
+problem. You get a numeric start <code>x0</code>, a solution <code>xmin</code> and its value
+<code>fmin</code>, the usual <code>fn</code>, <code>gr</code>, <code>fg</code> and <code>he</code> callbacks, and a direct
+Hessian-vector product <code>hvp(par, v)</code>.</p>
+<p>Use <code>quality(par)</code> to check the optimizer's result.</p><ul><li><p><code><a href="nonlinear_springs.html">nonlinear_springs()</a></code> checks displacements and slopes along edges.</p></li>
+<li><p><code><a href="psd_factorization.html">psd_factorization()</a></code> checks the matrix product and its action on
+each target eigenvector.</p></li>
+<li><p><code><a href="mannel.html">mannel()</a></code> checks the objective gap and the error in coordinates
+where the minimizer lies at a jump in curvature.</p></li>
+<li><p><code><a href="spd_quadratic.html">spd_quadratic()</a></code> compares the distance to the solution with the
+gradient norm as you vary the Hessian spectrum and orientation.</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="selected-cutest-problems">Selected CUTEst problems<a class="anchor" aria-label="anchor" href="#selected-cutest-problems"></a></h2>
 

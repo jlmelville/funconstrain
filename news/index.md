@@ -2,6 +2,12 @@
 
 ## funconstrain (development version)
 
+- [`mannel()`](https://jlmelville.github.io/funconstrain/reference/mannel.md)
+  provides a piecewise quadratic with a continuous gradient and jumps in
+  curvature. Choose the paper’s start or `start = "sine"`.
+- [`spd_quadratic()`](https://jlmelville.github.io/funconstrain/reference/spd_quadratic.md)
+  lets you vary the condition number, eigenvalue spacing, rotation and
+  starting gradient of a positive-definite quadratic.
 - [`nonlinear_springs()`](https://jlmelville.github.io/funconstrain/reference/nonlinear_springs.md)
   and
   [`psd_factorization()`](https://jlmelville.github.io/funconstrain/reference/psd_factorization.md)

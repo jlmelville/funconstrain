@@ -356,22 +356,19 @@ evaluate its gradient. Round the numbers for display afterwards.
 
 ## Manufactured problems
 
-How much of a solution can we miss when the objective looks small? We
-can choose a solution first and build a problem around it. Call
-[`nonlinear_springs()`](https://jlmelville.github.io/funconstrain/reference/nonlinear_springs.md)
-or
-[`psd_factorization()`](https://jlmelville.github.io/funconstrain/reference/psd_factorization.md)
-directly. Both give us a starting vector, a known solution for the size
-we chose and a `quality(par)` callback. Neither belongs to the MGH or
-CUTEst catalogue.
+How much of a solution can we miss when the objective looks close to its
+minimum? We can choose a solution first and build a problem around it.
+Call the constructors below directly, outside the MGH and CUTEst
+catalogues. Each gives us a starting vector, a known solution for the
+size we chose and a `quality(par)` callback.
 
 ### Check the displacements and the slopes
 
-The spring problem gives us a square grid with a fixed boundary. The
-default solution varies smoothly across the grid. For the rough target
-we flip the signs at alternate points and rescale to keep the largest
-absolute edge slope at one. Both problems start in exactly the same
-place.
+[`nonlinear_springs()`](https://jlmelville.github.io/funconstrain/reference/nonlinear_springs.md)
+gives us a square grid with a fixed boundary. The default solution
+varies smoothly across the grid. For the rough target we flip the signs
+at alternate points and rescale to keep the largest absolute edge slope
+at one. Both problems start in exactly the same place.
 
 ``` r
 
@@ -407,10 +404,11 @@ target norm as its denominator.
 
 ### Look for a missing component
 
-In the factorization problem, we want the product UU^T to match a
-positive semidefinite matrix. Rotating the columns of U preserves that
-product, so comparing the entries of a fitted factor with `xmin` can
-penalize a correct answer.
+In
+[`psd_factorization()`](https://jlmelville.github.io/funconstrain/reference/psd_factorization.md),
+we want the product UU^T to match a positive semidefinite matrix.
+Rotating the columns of U preserves that product, so comparing the
+entries of a fitted factor with `xmin` can penalize a correct answer.
 
 Here’s a factor with the weakest component missing. The two target
 eigenvalues are 1 and one millionth.
@@ -438,9 +436,85 @@ product acts on each target eigenvector, divides each error by the
 corresponding eigenvalue and reports the worst result. The missing
 component has 100% relative error.
 
-Both families provide `hvp(par, v)` for a direct Hessian-vector product.
-The factorization objective and quality checks still form a dense
-residual, so keep the row count in mind when choosing a size.
+Like the other manufactured problems, this one computes Hessian-vector
+products directly. The factorization objective and quality checks still
+form a dense residual, so keep the row count in mind when choosing a
+size.
+
+### Cross a jump in curvature
+
+Every third coordinate in
+[`mannel()`](https://jlmelville.github.io/funconstrain/reference/mannel.md)
+starts at zero, which is exactly where we want it to end up. Try
+`mannel(start = "sine")` if you’d like the optimizer to have some work
+to do on those coordinates.
+
+What’s special about zero? Let’s move just the third coordinate a tiny
+distance either side of the solution.
+
+``` r
+
+m <- mannel()
+check_gap <- function(delta) {
+  x <- m$xmin
+  x[3] <- delta
+  c(
+    difference = m$fn(x) - m$fmin,
+    gap = m$quality(x)$objective_gap
+  )
+}
+gaps <- rbind(
+  left = check_gap(-1e-10),
+  right = check_gap(1e-10)
+)
+gaps
+#>       difference   gap
+#> left           0 5e-21
+#> right          0 5e-19
+```
+
+Subtracting the minimum, 49.5, gives us zero both times. But `quality()`
+computes the gap directly. The same distance costs us 100 times as much
+on the positive side. The gradient is continuous at zero, but there’s no
+second derivative there. If you ask for a Hessian or a Hessian-vector
+product, you’ll get the curvature from the positive side.
+
+### Rotate a quadratic
+
+With
+[`spd_quadratic()`](https://jlmelville.github.io/funconstrain/reference/spd_quadratic.md)
+we can give one axis a million times the curvature of the other. How far
+should we move from the minimum to start with a gradient of `c(1, 1)`?
+
+``` r
+
+axes <- spd_quadratic(n = 2, kappa = 1e6)
+axes$x0
+#> [1] 1e+00 1e-06
+axes$gr(axes$x0)
+#> [1] 1 1
+```
+
+We only need to move a millionth of a unit along the second axis. Now
+rotate the problem through 45 degrees.
+
+``` r
+
+turned <- spd_quadratic(
+  n = 2,
+  kappa = 1e6,
+  angle = pi / 4
+)
+turned$x0
+#> [1] 0.7071061 0.7071075
+zapsmall(turned$gr(turned$x0))
+#> [1] 0.000000 1.414214
+```
+
+The gradient now points along the second axis. What happened to
+`c(1, 1)`? Those are still the components along the two eigenvectors of
+the Hessian, which rotated along with the starting point. To change the
+components themselves, set `g0`.
 
 ## Next steps
 

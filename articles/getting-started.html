@@ -446,20 +446,19 @@ evaluate its gradient. Round the numbers for display afterwards.</p>
 <div class="section level2">
 <h2 id="manufactured-problems">Manufactured problems<a class="anchor" aria-label="anchor" href="#manufactured-problems"></a>
 </h2>
-<p>How much of a solution can we miss when the objective looks small? We
-can choose a solution first and build a problem around it. Call <a href="../reference/nonlinear_springs.html"><code>nonlinear_springs()</code></a>
-or <a href="../reference/psd_factorization.html"><code>psd_factorization()</code></a>
-directly. Both give us a starting vector, a known solution for the size
-we chose and a <code>quality(par)</code> callback. Neither belongs to
-the MGH or CUTEst catalogue.</p>
+<p>How much of a solution can we miss when the objective looks close to
+its minimum? We can choose a solution first and build a problem around
+it. Call the constructors below directly, outside the MGH and CUTEst
+catalogues. Each gives us a starting vector, a known solution for the
+size we chose and a <code>quality(par)</code> callback.</p>
 <div class="section level3">
 <h3 id="check-the-displacements-and-the-slopes">Check the displacements and the slopes<a class="anchor" aria-label="anchor" href="#check-the-displacements-and-the-slopes"></a>
 </h3>
-<p>The spring problem gives us a square grid with a fixed boundary. The
-default solution varies smoothly across the grid. For the rough target
-we flip the signs at alternate points and rescale to keep the largest
-absolute edge slope at one. Both problems start in exactly the same
-place.</p>
+<p><a href="../reference/nonlinear_springs.html"><code>nonlinear_springs()</code></a>
+gives us a square grid with a fixed boundary. The default solution
+varies smoothly across the grid. For the rough target we flip the signs
+at alternate points and rescale to keep the largest absolute edge slope
+at one. Both problems start in exactly the same place.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">smooth</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nonlinear_springs.html">nonlinear_springs</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">rough</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nonlinear_springs.html">nonlinear_springs</a></span><span class="op">(</span>target <span class="op">=</span> <span class="st">"rough"</span><span class="op">)</span></span>
@@ -489,10 +488,11 @@ target norm as its denominator.</p>
 <div class="section level3">
 <h3 id="look-for-a-missing-component">Look for a missing component<a class="anchor" aria-label="anchor" href="#look-for-a-missing-component"></a>
 </h3>
-<p>In the factorization problem, we want the product <span class="math inline">UU^T</span> to match a positive semidefinite matrix.
-Rotating the columns of <span class="math inline">U</span> preserves
-that product, so comparing the entries of a fitted factor with
-<code>xmin</code> can penalize a correct answer.</p>
+<p>In <a href="../reference/psd_factorization.html"><code>psd_factorization()</code></a>,
+we want the product <span class="math inline">UU^T</span> to match a
+positive semidefinite matrix. Rotating the columns of <span class="math inline">U</span> preserves that product, so comparing the
+entries of a fitted factor with <code>xmin</code> can penalize a correct
+answer.</p>
 <p>Here’s a factor with the weakest component missing. The two target
 eigenvalues are 1 and one millionth.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
@@ -514,10 +514,74 @@ million. But <code>max_relative_mode_error</code> is one. It measures
 how accurately the product acts on each target eigenvector, divides each
 error by the corresponding eigenvalue and reports the worst result. The
 missing component has 100% relative error.</p>
-<p>Both families provide <code>hvp(par, v)</code> for a direct
-Hessian-vector product. The factorization objective and quality checks
-still form a dense residual, so keep the row count in mind when choosing
-a size.</p>
+<p>Like the other manufactured problems, this one computes
+Hessian-vector products directly. The factorization objective and
+quality checks still form a dense residual, so keep the row count in
+mind when choosing a size.</p>
+</div>
+<div class="section level3">
+<h3 id="cross-a-jump-in-curvature">Cross a jump in curvature<a class="anchor" aria-label="anchor" href="#cross-a-jump-in-curvature"></a>
+</h3>
+<p>Every third coordinate in <a href="../reference/mannel.html"><code>mannel()</code></a> starts at
+zero, which is exactly where we want it to end up. Try
+<code>mannel(start = "sine")</code> if you’d like the optimizer to have
+some work to do on those coordinates.</p>
+<p>What’s special about zero? Let’s move just the third coordinate a
+tiny distance either side of the solution.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mannel.html">mannel</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">check_gap</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">delta</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="va">m</span><span class="op">$</span><span class="va">xmin</span></span>
+<span>  <span class="va">x</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">delta</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    difference <span class="op">=</span> <span class="va">m</span><span class="op">$</span><span class="fu">fn</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">-</span> <span class="va">m</span><span class="op">$</span><span class="va">fmin</span>,</span>
+<span>    gap <span class="op">=</span> <span class="va">m</span><span class="op">$</span><span class="fu">quality</span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">$</span><span class="va">objective_gap</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">gaps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
+<span>  left <span class="op">=</span> <span class="fu">check_gap</span><span class="op">(</span><span class="op">-</span><span class="fl">1e-10</span><span class="op">)</span>,</span>
+<span>  right <span class="op">=</span> <span class="fu">check_gap</span><span class="op">(</span><span class="fl">1e-10</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">gaps</span></span>
+<span><span class="co">#&gt;       difference   gap</span></span>
+<span><span class="co">#&gt; left           0 5e-21</span></span>
+<span><span class="co">#&gt; right          0 5e-19</span></span></code></pre></div>
+<p>Subtracting the minimum, 49.5, gives us zero both times. But
+<code>quality()</code> computes the gap directly. The same distance
+costs us 100 times as much on the positive side. The gradient is
+continuous at zero, but there’s no second derivative there. If you ask
+for a Hessian or a Hessian-vector product, you’ll get the curvature from
+the positive side.</p>
+</div>
+<div class="section level3">
+<h3 id="rotate-a-quadratic">Rotate a quadratic<a class="anchor" aria-label="anchor" href="#rotate-a-quadratic"></a>
+</h3>
+<p>With <a href="../reference/spd_quadratic.html"><code>spd_quadratic()</code></a>
+we can give one axis a million times the curvature of the other. How far
+should we move from the minimum to start with a gradient of
+<code>c(1, 1)</code>?</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">axes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spd_quadratic.html">spd_quadratic</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">2</span>, kappa <span class="op">=</span> <span class="fl">1e6</span><span class="op">)</span></span>
+<span><span class="va">axes</span><span class="op">$</span><span class="va">x0</span></span>
+<span><span class="co">#&gt; [1] 1e+00 1e-06</span></span>
+<span><span class="va">axes</span><span class="op">$</span><span class="fu">gr</span><span class="op">(</span><span class="va">axes</span><span class="op">$</span><span class="va">x0</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 1 1</span></span></code></pre></div>
+<p>We only need to move a millionth of a unit along the second axis. Now
+rotate the problem through 45 degrees.</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">turned</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spd_quadratic.html">spd_quadratic</a></span><span class="op">(</span></span>
+<span>  n <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  kappa <span class="op">=</span> <span class="fl">1e6</span>,</span>
+<span>  angle <span class="op">=</span> <span class="va">pi</span> <span class="op">/</span> <span class="fl">4</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">turned</span><span class="op">$</span><span class="va">x0</span></span>
+<span><span class="co">#&gt; [1] 0.7071061 0.7071075</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/zapsmall.html" class="external-link">zapsmall</a></span><span class="op">(</span><span class="va">turned</span><span class="op">$</span><span class="fu">gr</span><span class="op">(</span><span class="va">turned</span><span class="op">$</span><span class="va">x0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.000000 1.414214</span></span></code></pre></div>
+<p>The gradient now points along the second axis. What happened to
+<code>c(1, 1)</code>? Those are still the components along the two
+eigenvectors of the Hessian, which rotated along with the starting
+point. To change the components themselves, set <code>g0</code>.</p>
 </div>
 </div>
 <div class="section level2">

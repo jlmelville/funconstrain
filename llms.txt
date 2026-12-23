@@ -97,12 +97,8 @@ for help choosing a problem.
 
 ## Manufactured problems
 
-How close is the optimizer’s answer to the solution? Call
-[`nonlinear_springs()`](https://jlmelville.github.io/funconstrain/reference/nonlinear_springs.md)
-or
-[`psd_factorization()`](https://jlmelville.github.io/funconstrain/reference/psd_factorization.md)
-directly to generate a problem with a known solution. Both provide
-`hvp(par, v)` and an extra callback to check the returned parameters.
+How close is the optimizer’s answer to the solution? Call a manufactured
+problem directly to get a known solution and a `quality(par)` callback.
 
 ``` r
 
@@ -114,8 +110,12 @@ p$quality(fit$par)
 ```
 
 For springs, check the displacements and edge slopes separately. For
-factorization, even a small overall matrix error can hide a missing
-component. See the [worked
+[`psd_factorization()`](https://jlmelville.github.io/funconstrain/reference/psd_factorization.md),
+even a small overall matrix error can hide a missing component. Try
+[`mannel()`](https://jlmelville.github.io/funconstrain/reference/mannel.md)
+for a jump in curvature at the solution or
+[`spd_quadratic()`](https://jlmelville.github.io/funconstrain/reference/spd_quadratic.md)
+to vary the conditioning and orientation of a quadratic. See the [worked
 examples](https://jlmelville.github.io/funconstrain/articles/getting-started.html#manufactured-problems).
 
 ## Why do this?
@@ -209,6 +209,10 @@ Construct a problem with a known solution and measure its recovery.
   : Manufactured Nonlinear Springs Problem
 - [`psd_factorization()`](https://jlmelville.github.io/funconstrain/reference/psd_factorization.md)
   : Symmetric Positive Semidefinite Factorization Problem
+- [`mannel()`](https://jlmelville.github.io/funconstrain/reference/mannel.md)
+  : Mannel's Piecewise Quadratic Problem
+- [`spd_quadratic()`](https://jlmelville.github.io/funconstrain/reference/spd_quadratic.md)
+  : Positive-Definite Quadratic Problem
 
 ## Selected CUTEst problems
 

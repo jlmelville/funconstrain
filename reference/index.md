@@ -20,6 +20,10 @@ Construct a problem with a known solution and measure its recovery.
   : Manufactured Nonlinear Springs Problem
 - [`psd_factorization()`](https://jlmelville.github.io/funconstrain/reference/psd_factorization.md)
   : Symmetric Positive Semidefinite Factorization Problem
+- [`mannel()`](https://jlmelville.github.io/funconstrain/reference/mannel.md)
+  : Mannel's Piecewise Quadratic Problem
+- [`spd_quadratic()`](https://jlmelville.github.io/funconstrain/reference/spd_quadratic.md)
+  : Positive-Definite Quadratic Problem
 
 ## Selected CUTEst problems
 
