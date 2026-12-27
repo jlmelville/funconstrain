@@ -207,7 +207,7 @@ suite_table
 #> 3 jenn_samp 2 20 converged                    74                   74
 #>   final_objective gradient_inf_norm
 #> 1        5.59e-16          6.23e-07
-#> 2        9.64e-24          1.02e-11
+#> 2        9.65e-24          1.02e-11
 #> 3        1.45e+03          4.70e-07
 ```
 
